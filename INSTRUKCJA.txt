@@ -1,0 +1,32 @@
+MENADŻER KOLARSKI - zbieranie danych sezonu 2026
+=================================================
+
+KROK 1. Zakładka "Zapisz kolarza" (komputer, Chrome/Edge/Brave)
+ 1. Naciśnij Ctrl+Shift+B, żeby pokazać pasek zakładek.
+ 2. Kliknij pasek prawym przyciskiem -> "Dodaj stronę..." (Add page).
+ 3. Nazwa: Zapisz kolarza
+    Adres URL: wklej całą linię z pliku ZAKLADKA_KOLARZ.txt (zaczyna się od javascript:)
+ 4. Zapisz.
+
+KROK 2. Ustaw pobieranie bez pytania
+ Ustawienia -> Pobrane pliki -> wyłącz "Pytaj, gdzie zapisać każdy plik".
+ Przy pierwszym zapisie kilku plików Chrome zapyta o "pobieranie wielu plików" - zezwól.
+
+KROK 3. Klikanie
+ 1. Otwórz ranking PCS sezonu 2026: Rankings -> PCS Ranking -> Season individual.
+ 2. Wchodź po kolei na stronę kolarza (zaczynaj od miejsca 1).
+    Na stronie kolarza musi być widoczny sezon 2026.
+ 3. Kliknij zakładkę "Zapisz kolarza". Pobierze się plik np. tadej-pogacar_2026.html.
+ 4. Wstecz -> następny kolarz.
+ Jeśli plik ma w nazwie inny rok niż 2026, wybierz na stronie kolarza sezon 2026 i zapisz ponownie.
+
+KROK 4. Przekazanie
+ Co kilkaset kolarzy spakuj pobrane pliki w zip i wrzuć do czatu.
+ Sprawdzę, czy wszystko się czyta, zanim pójdziesz dalej.
+
+OPCJONALNIE: samodzielne liczenie wartości
+ 1. Zainstaluj Pythona z python.org (przy instalacji zaznacz "Add Python to PATH").
+ 2. Wrzuć pobrane pliki do folderu "kolarze" obok skryptu.
+ 3. Dwuklik na uruchom.bat.
+ 4. Wyniki: wartosci.csv (otwórz w Excelu), szczegoly.csv, problemy.txt.
+ Zapisy z telefonu (.mht) też są czytane.

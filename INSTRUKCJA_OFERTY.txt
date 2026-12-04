@@ -1,0 +1,88 @@
+OFERTY W CIEMNO, LICYTACJE, KASA
+================================
+
+PRZYGOTOWANIE (raz)
+-------------------
+1. Kanał tekstowy #koperty: gracze piszą, nikt nie może edytować cudzych wiadomości.
+   Kanał #licytacje jako FORUM: gracze NIE tworzą postów, piszą w wątkach. Webhook na #licytacje.
+2. config.ini: kanal_koperty (ID kanału), webhook_licytacje,
+   a w sekcji [gra] liczby: budżet startowy, limit składu, debet, próg przewagi, przebicie,
+   opłata za miejsce, cena wywoławcza (%). To liczby [K] - po kalibracji je poprawimy.
+3. wartosci.csv: wynik wartosci.py (z zapisanych stron kolarzy) - skopiuj obok skryptów.
+4. dane\gracze.csv: wszyscy gracze.
+
+KOLEJNOŚĆ PRZED SEZONEM
+-----------------------
+1. python start_sezonu.py        -> każda drużyna dostaje budżet startowy (tylko raz).
+2. python lista_wolnych.py       -> lista_wolnych.csv: wolni kolarze z cenami wywoławczymi.
+   Opublikuj ten plik graczom (np. jako załącznik na #ogloszenia).
+3. Ogłoś termin ofert (np. 31.12 20:00) i link do strony https://timevault.drand.love
+
+   CO ROBI GRACZ (każdy, Ty też):
+   a) Na Timevault wpisuje oferty, jedna w linii:  kolarz kwota
+      np.  Tadej Pogačar 7000   albo   PD00049 1500   (numer PD rozstrzyga zawsze;
+      oferta niejednoznaczna jest nieważna, pkt 4.2)
+   b) Ustawia godzinę otwarcia = termin ofert, szyfruje i wkleja całą kopertę na #koperty.
+      Nie edytuje tej wiadomości. Poprawka = nowa koperta (liczy się ostatnia przed terminem).
+
+4. Po terminie:
+      python oferty.py --termin "2026-12-31 20:00"
+   Skrypt czyta #koperty, odrzuca koperty po terminie, edytowane i z inną godziną otwarcia niż termin
+   (sprawdza to sam z nagłówka koperty), i zapisuje dwa pliki:
+      koperty_do_otwarcia.txt   - koperty wszystkich drużyn,
+      koperty_otwarte.txt       - szablon: pod każdą nazwą drużyny wklejasz odszyfrowane oferty.
+   Każdą kopertę wklejasz na timevault.drand.love w część Decrypt i kopiujesz wynik do koperty_otwarte.txt.
+   Potem podgląd rozstrzygnięcia:
+      python oferty.py --termin "2026-12-31 20:00" --otwarte koperty_otwarte.txt
+   Skrypt dopasowuje kolarzy, sprawdza ceny wywoławcze, limit ofert i budżet,
+   rozstrzyga (jedyna oferta / zasada przewagi / licytacja) i pokazuje PROBLEMY.
+   Każdy gracz może sam otworzyć dowolną kopertę i sprawdzić, że niczego nie zmieniłeś.
+5. Gdy wszystko się zgadza:
+      python oferty.py --termin "2026-12-31 20:00" --otwarte koperty_otwarte.txt --koniec "2027-01-05 20:00" --zapisz --otworz --wyslij
+   (przed kolejną rundą usuń stary koperty_otwarte.txt)
+   -> kupieni trafiają do składów, kasa w dół (cena + opłata za miejsce),
+      na #licytacje powstaje wątek dla każdego licytowanego kolarza,
+      na #wyniki idzie rozstrzygnięcie i WSZYSTKIE oferty z kwotami (pkt 4.3).
+
+LICYTACJE
+---------
+Gracz pisze w wątku kolarza SAMĄ KWOTĘ (np. 7350) albo "pas". Bez edytowania.
+Raz dziennie (albo kiedy chcesz):
+      python licytacje.py                 -> podgląd stanu i błędnych ofert
+      python licytacje.py --wyslij --zapisz
+   -> w każdym wątku pojawia się aktualny stan, zakończone licytacje trafiają do składów i kasy.
+Skrypt pilnuje: minimum przebicia, udziału tylko oferujących, pasów, budżetu z debetem,
+przedłużenia o dobę przy przebiciu w ostatnich 24 h, kary przy wygranej ponad budżet.
+Zakończona licytacja = minął czas albo wszyscy poza prowadzącym spasowali.
+
+POTEM
+-----
+python lista_wolnych.py + kolejna runda ofert (pkt 4.6) - tak samo.
+python tabela.py --wyslij  -> tabela, kasa i liczba kolarzy każdej drużyny.
+
+PRZYJĘTE ZAŁOŻENIA (do potwierdzenia)
+-------------------------------------
+- Oferty rozstrzygane od najwyższych kwot. Gdy drużyna nie ma już miejsca w składzie
+  albo budżetu, jej kolejne (niższe) oferty są pomijane, a kolarza rozstrzygają pozostałe oferty.
+- Remis najwyższych ofert = licytacja bez prowadzącego; pierwsza ważna oferta (min. ta kwota) obejmuje prowadzenie.
+- Licytacja kończy się o tej samej godzinie, co ustalisz w --koniec; przedłużenia liczą się od tej godziny.
+- Prowadzenie w innych licytacjach blokuje budżet przy kolejnych przebiciach.
+
+TRANSFERY I ZWOLNIENIA (pkt 11)
+-------------------------------
+Otwarcie okna: config.ini [gra] okno = 2027-czerwiec   (zamknięcie: okno = puste)
+Gracze uzgadniają transfer między sobą i zgłaszają go Tobie (np. na kanale #transfery).
+Najpierw sprawdzenie, potem wykonanie z --zapisz:
+
+   python transfery.py gotowka "Sprzedający" "Kupujący" kolarz KWOTA
+   python transfery.py wymiana "Drużyna A" kolarzA "Drużyna B" kolarzB
+   python transfery.py zwolnij "Drużyna" kolarz            (koszt 10% kontraktu, min. 10 C)
+   python transfery.py zwolnij "Drużyna" kolarz --doping   (albo --koniec-kariery: bez kosztów)
+
+Skrypt pilnuje: otwartego okna, min. 75% kontraktu, wymiany 1 za 1 z wartościami w granicach ±10%,
+1 transferu między tą samą parą w oknie, maks. 2 zmian drużyny kolarza w sezonie, zakazu powrotu
+w tym samym sezonie (także po zwolnieniu), miejsca w składzie i budżetu z debetem.
+Pieniądze i opłata za miejsce trafiają do księgi, historia do stan\transfery.csv.
+
+Rozliczanie wyścigów samo pilnuje kar za ujemną kasę (pkt 6.5): na minusie limit zgłoszeń −3 bez rezerwowych
+i 2 punktujących w .2/U23 (5 w mistrzostwach); poniżej debetu maks. 3 zgłoszonych i 1 punktujący.

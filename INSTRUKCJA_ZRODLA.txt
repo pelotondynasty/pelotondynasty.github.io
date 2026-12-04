@@ -1,0 +1,27 @@
+CZYTNIKI INNYCH ŹRÓDEŁ (FirstCycling, UCI) - PRZYGOTOWANE NA ZAPAS
+====================================================================
+Plik zrodla.py czyta zapisane strony wyników z FirstCycling i z UCI
+(uci-competition.tech.uci.ch) i zamienia je na ten sam format, co strony PCS.
+Gra JESZCZE Z NICH NIE KORZYSTA - czekamy na zgodę źródła. Po zgodzie
+podłączenie do rozliczania to mała zmiana.
+
+Sprawdzenie na własnych plikach:
+   python zrodla.py plik1.htm plik2.htm
+Pokaże, co skrypt odczytał: wyścig, etap, kategorię, datę, tabele i przykładowy wiersz.
+
+JAK ZAPISYWAĆ (gdy przyjdzie zgoda)
+- FirstCycling: zwykłe Ctrl+S ("Strona internetowa, kompletna" albo "tylko HTML").
+  Jedna strona etapu zawiera od razu wszystkie klasyfikacje (etap, GC, punktowa, górska, młodzieżowa).
+  Etapówka: zapisz stronę każdego etapu.
+- UCI: strona pokazuje jedną klasyfikację naraz. Trzeba zapisać osobno każdą potrzebną zakładkę
+  (Stage Classification, Stage General Classification, Overall Points, Overall Mountain...).
+  Skrypt sam skleja pliki tego samego etapu. Na stronie kolarza przed zapisem kliknij "Expand all".
+  (Po zgodzie zrobię zakładkę, która przeklika zakładki za Ciebie.)
+
+ZNANE OGRANICZENIA
+- Kolarze z FC/UCI mają inne identyfikatory (fc-12345, uci-10007744220) niż w obecnej bazie z PCS.
+  Baza kolarzy zostanie zbudowana od nowa z wybranego źródła.
+- UCI: strona etapu nie podaje klasy wyścigu (np. 2.1) ani listy etapów - weźmiemy je z kalendarza gry.
+- Żadne z nich nie podaje jakości obsady (SQ) jak PCS - mnożnik obsady policzymy z wartości
+  naszych kolarzy na starcie (do ustalenia w regulaminie).
+- Kategorie FC dla mistrzostw (krajowe, MŚ, ME) jeszcze nie sprawdzone na przykładzie.

@@ -1,0 +1,104 @@
+ROZLICZANIE WYŚCIGÓW - wariant A (Discord + skrypt na Twoim komputerze)
+=========================================================================
+
+JEDNORAZOWO: PRZYGOTOWANIE
+--------------------------
+1. Python z python.org (przy instalacji zaznacz "Add Python to PATH").
+
+2. Serwer Discord. Utwórz kanały: #ogloszenia, #wyniki, #koperty, #decyzje-bossa
+   (pełny układ serwera: INSTRUKCJA_DISCORD.txt)
+   oraz #zgloszenia jako kanał typu FORUM (Utwórz kanał -> Forum).
+   Na forum każdy wyścig ma osobny wątek, więc nie ma bałaganu.
+   Ustawienia forum #zgloszenia:
+   - Uprawnienia: gracze NIE mogą "Tworzyć postów", mogą "Wysyłać wiadomości w wątkach".
+     Wątki zakłada tylko skrypt (otworz_watki.bat) albo Ty.
+   - "Wytyczne publikowania" (Post Guidelines): wklej format zgłoszenia z sekcji ZGŁOSZENIA niżej.
+     Discord pokazuje je każdemu, kto pisze na forum.
+
+3. Bot (czyta kanał #zgloszenia tylko wtedy, gdy uruchamiasz rozliczenie):
+   a) Wejdź na https://discord.com/developers/applications -> New Application -> nazwa np. "Sędzia".
+   b) Zakładka Bot -> Reset Token -> skopiuj token do config.ini (token_bota).
+      TOKEN TO HASŁO. Nikomu go nie pokazuj i nie wrzucaj config.ini na Discord.
+   c) Na tej samej stronie włącz "Message Content Intent" i zapisz.
+   d) Zakładka OAuth2 -> URL Generator -> zaznacz "bot", a niżej uprawnienia
+      "View Channels" i "Read Message History". Otwórz wygenerowany adres i dodaj bota do serwera.
+
+4. Identyfikatory (Ustawienia użytkownika -> Zaawansowane -> włącz Tryb dewelopera):
+   - prawy klik na nazwę serwera -> Kopiuj ID serwera -> config.ini (serwer_id)
+   - prawy klik na forum #zgloszenia -> Kopiuj ID kanału -> config.ini (forum_zgloszen)
+
+5. Dwa webhooki (kanał -> Edytuj kanał -> Integracje -> Webhooki -> Nowy webhook -> Kopiuj adres URL):
+   - na forum #zgloszenia -> config.ini (webhook_zgloszenia)  - zakłada wątki wyścigów
+   - na kanale #wyniki     -> config.ini (webhook_wyniki)      - publikuje wyniki i tabelę
+
+6. Folder na strony: w config.ini (strony) wpisz folder, do którego przeglądarka zapisuje
+   pobrane pliki, np. C:\Users\Jan\Downloads. Najlepiej osobny folder ustawiony
+   w Chrome jako folder pobierania na czas rozliczania.
+
+7. Gracze: dane\gracze.csv (przykład: dane\gracze_PRZYKLAD.csv), linia = druzyna;menadzer;discord_id
+   - discord_id: prawy klik na gracza -> Kopiuj ID użytkownika
+   Składy: dane\druzyny.csv, linia = druzyna;pcs_slug;kontrakt - wypełniają je same skrypty
+   ofert i licytacji. KOLEJNOŚĆ kolarzy drużyny w pliku = domyślna kolejność auto-zgłoszeń (pkt 9.5);
+   gracz może Ci podać inną, wtedy przestaw linie.
+
+8. Zakładka "Zapisz wyścig": tak jak zakładka kolarza (INSTRUKCJA.txt),
+   adres z pliku ZAKLADKA_WYSCIG.txt.
+
+9. Kalendarz: dane\kalendarz.csv, linia = wyscig;data_startu, np.
+      Tour de Pologne 2026;2026-08-03
+   Nazwa jak na PCS (np. "Ronde van Vlaanderen", nie "Tour of Flanders") + rok.
+
+CO TYDZIEŃ: OTWIERANIE WĄTKÓW
+-----------------------------
+Dwuklik na otworz_watki.bat: zakłada na forum wątki wszystkich wyścigów z kalendarza,
+które startują w ciągu 10 dni (każdy tylko raz). Wątek ma tytuł z terminem i wzór zgłoszenia.
+Pojedynczy wątek ręcznie: python otworz.py "Tour de Pologne 2026" 2026-08-03
+
+ZGŁOSZENIA - CO PISZĄ GRACZE (w wątku danego wyścigu na forum #zgloszenia)
+---------------------------------------------------------------------------
+   kolarz, kolarz, kolarz | rez: kolarz, kolarz | priorytet
+
+Przykłady:
+   Milan, Brenner, Küng | rez: De Bondt
+   Seixas | priorytet
+   priorytet                               (wyścig .2/U23 - bez składu)
+
+- Nazwy wyścigu nie trzeba pisać - liczy się wątek.
+- Wiadomość, w której skrypt nie rozpozna żadnego kolarza ani priorytetu (pytanie, komentarz),
+  jest pomijana i nie kasuje wcześniejszego zgłoszenia.
+
+- Wystarczy samo nazwisko, wielkość liter i polskie znaki nie mają znaczenia, drobne literówki są wyłapywane.
+- Liczy się OSTATNIA wiadomość gracza do danego wyścigu wysłana przed terminem
+  (poprawka = nowa wiadomość, nie edycja). Edycja po terminie unieważnia zgłoszenie.
+- Wyścigi .2, U23 i mistrzostwa są bez zgłoszeń.
+
+ROZLICZENIE WYŚCIGU
+-------------------
+1. Otwórz na PCS stronę wyniku:
+   - jednodniówka: strona wyniku,
+   - etapówka: strona KAŻDEGO etapu (ostatni etap zawiera klasyfikacje końcowe).
+   Na każdej kliknij zakładkę "Zapisz wyścig". Jakość obsady (SQ) jest na stronie wyniku.
+2. Dwuklik na rozlicz.bat, wpisz identyfikator wyścigu: nazwa z adresu PCS + rok,
+   np. tour-de-pologne-2026, il-lombardia-2026.
+3. Skrypt pokaże wynik i listę PROBLEMÓW (brakujące etapy, nierozpoznane nazwiska,
+   zgłoszenia po terminie, odrzucone priorytety). Sprawdź.
+4. Wpisz t: wynik zapisze się w księdze (stan\ksiega.csv), strony trafią do archiwum\
+   (do publikacji wg pkt 14.4), a wynik i tabela pojawią się na #wyniki.
+   Ten sam wyścig nie zapisze się drugi raz.
+
+HURTEM: zapisz strony kilku wyścigów (np. z całego weekendu) i kliknij rozlicz_wszystko.bat.
+Skrypt rozliczy wszystkie wyścigi z folderu, których nie ma jeszcze w księdze. Etapówkę bez
+kompletu etapów pominie i rozliczy przy następnym uruchomieniu, gdy dołożysz brakujące strony.
+
+Opcje (gdy uruchamiasz ręcznie: python rozlicz.py ID opcje):
+   --termin "2026-08-03 12:00"  inny termin zgłoszeń niż wyliczony
+   --tryb-auto                  tryb automatyczny wyścigu (pkt 9.8)
+   --offline plik.txt           zgłoszenia z pliku zamiast z Discorda (testy)
+
+ZNANE OGRANICZENIA (wersja 1)
+-----------------------------
+- Połączenie z Discordem (bot, webhook) nie było testowane na żywo - pierwsze uruchomienie
+  zrób na testowym wyścigu.
+- Drużynówka (TTT): skrypt ostrzega, sprawdź ręcznie.
+- Termin zgłoszeń: zawsze 12:00 czasu polskiego w dniu startu (etapówka: dzień 1. etapu), data z dane\kalendarz.csv (pkt 9.4).
+- Kary za ujemną kasę (pkt 6.5), urlopy (dane\urlopy.csv) i zakaz priorytetu na mistrzostwach działają w skrypcie.

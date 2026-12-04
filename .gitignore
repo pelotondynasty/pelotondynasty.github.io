@@ -1,0 +1,9 @@
+# sekrety - nigdy do repozytorium
+sekrety.ini
+config_PRYWATNY.ini
+# pliki robocze
+__pycache__/
+*.pyc
+strona/
+dane/kalendarz_poprzedni.csv
+problemy.txt

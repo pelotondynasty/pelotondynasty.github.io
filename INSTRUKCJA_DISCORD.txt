@@ -1,0 +1,136 @@
+PELETON DYNASTY – USTAWIENIE SERWERA DISCORD
+=============================================
+
+Kanały oznaczone [CONFIG] są wpisane w config.ini – bez nich skrypty
+nie zadziałają. Pozostałe służą porządkowi i rozmowom.
+
+
+1. UKŁAD KANAŁÓW (od góry do dołu)
+-----------------------------------
+
+📌 START
+   #powitanie          – czym jest gra, od czego zacząć
+   #regulamin          – link do regulaminu + skrót zasad
+   #ogloszenia         – terminy, okna, zmiany
+   #instrukcje         – jak się zgłaszać, koperty, licytacje
+
+🏁 WYŚCIGI
+   #kalendarz          – najbliższe wyścigi
+   #zgloszenia         [CONFIG] FORUM: jeden wątek = jeden wyścig
+   #wyniki             [CONFIG] wyniki i tabela (wysyła skrypt)
+
+💰 RYNEK
+   #lista-wolnych      – wolni kolarze i ceny wywoławcze
+   #koperty            [CONFIG] zaszyfrowane koperty z ofertami (Timevault)
+   #licytacje          [CONFIG] FORUM: jeden wątek = jeden kolarz
+   #transfery          – wymiany, sprzedaże, zwolnienia
+
+⚖️ UCZCIWOŚĆ
+   #decyzje-bossa      – każda ręczna decyzja z uzasadnieniem
+   #zastrzezenia       – sprzeciwy graczy wobec rozliczeń
+
+💬 PELETON
+   #ogolny             – rozmowy o grze
+   #wyscigi-na-zywo    – rozmowy w trakcie etapów
+   #propozycje         – pomysły na zmiany zasad
+   #poza-peletonem     – luźne rozmowy, nie o kolarstwie
+
+🔒 ADMIN (tylko Ty i bot)
+   #testy              – sprawdzanie skryptów przed publikacją
+   #log                – automatyczne logi Discorda/botów (jeśli jakiś bot je pisze)
+
+Uwaga: #log z wcześniejszej instrukcji NIE jest kanałem dla graczy - jego rolę
+(jawny ślad ręcznych decyzji) przejął #decyzje-bossa. Jeśli nic na #log nie pisze,
+możesz go po prostu usunąć.
+
+
+2. JAK UTWORZYĆ KANAŁ FORUM (#zgloszenia, #licytacje)
+------------------------------------------------------
+"+" przy kategorii -> typ kanału: "Forum" -> nazwa -> Utwórz.
+Zwykłe kanały tekstowe tworzysz tak samo, typ: "Tekstowy".
+Kategorię (np. START) tworzysz: prawy przycisk na serwerze ->
+"Utwórz kategorię".
+
+
+3. UPRAWNIENIA GRACZY
+----------------------
+Ustawiasz: prawy przycisk na kanale/kategorii -> Edytuj kanał ->
+Uprawnienia -> rola @everyone (albo rola "Gracz").
+
+   Kanał                                Gracze piszą?
+   -----------------------------------  -----------------------------
+   cała kategoria START                 NIE (tylko czytają)
+   #kalendarz, #lista-wolnych           NIE
+   #wyniki                              NIE (piszą tam tylko skrypty)
+   #decyzje-bossa                       NIE (sprzeciw -> #zastrzezenia)
+   #zgloszenia, #licytacje              TAK, ale TYLKO w wątkach:
+                                          "Twórz posty"  = WYŁĄCZ
+                                          "Wysyłaj wiadomości w wątkach" = WŁĄCZ
+                                        (wątki zakłada skrypt)
+   #koperty, #transfery    TAK
+   cała kategoria PELETON, #zastrzezenia TAK
+   kategoria ADMIN                      niewidoczna:
+                                          "Wyświetlanie kanału" = WYŁĄCZ
+
+Uwaga: Discord nie pozwala zablokować edytowania własnych wiadomości.
+Nie szkodzi – skrypty sprawdzają, kiedy wiadomość była edytowana,
+i edycja po terminie jest nieważna.
+
+
+4. UPRAWNIENIA BOTA
+--------------------
+Bot musi widzieć i czytać historię kanałów:
+   #zgloszenia, #koperty, #licytacje
+
+Najprościej: na każdym z tych kanałów -> Uprawnienia -> dodaj bota ->
+   "Wyświetlanie kanału"            = WŁĄCZ
+   "Czytanie historii wiadomości"   = WŁĄCZ
+
+W panelu deweloperskim Discorda (zakładka Bot) musi być włączone
+"Message Content Intent" – inaczej bot widzi puste wiadomości.
+
+
+5. CO WPISAĆ W config.ini  (sekcja [discord])
+----------------------------------------------
+
+   Kanał          Pole w config.ini      Co wkleić
+   -------------  ---------------------  ---------------------------
+   #zgloszenia    forum_zgloszen         ID kanału
+   #zgloszenia    webhook_zgloszenia     adres webhooka z tego kanału
+   #wyniki        webhook_wyniki         adres webhooka z tego kanału
+   #koperty       kanal_koperty          ID kanału
+   #licytacje     webhook_licytacje      adres webhooka z tego kanału
+   (serwer)       serwer_id              ID serwera
+   (bot)          token_bota             token bota
+
+ID kanału:   Ustawienia użytkownika -> Zaawansowane -> Tryb dewelopera = WŁ.
+             Potem prawy przycisk na kanale -> "Kopiuj ID kanału".
+ID serwera:  prawy przycisk na ikonie serwera -> "Kopiuj ID serwera".
+Webhook:     Edytuj kanał -> Integracje -> Webhooki -> Nowy webhook ->
+             "Kopiuj adres URL webhooka".
+
+TOKENU BOTA I ADRESÓW WEBHOOKÓW NIKOMU NIE POKAZUJ i nie wklejaj
+config.ini na Discorda – kto ma webhook, może pisać jako skrypt,
+kto ma token, może sterować botem.
+
+
+6. KANAŁ #decyzje-bossa – PO CO
+--------------------------------
+Boss też gra i sam rozstrzyga. Każda ręczna zmiana ma tam ślad:
+   - włączenie trybu automatycznego (spóźniona lista startowa),
+   - ręczna korekta wyniku lub punktów,
+   - dyskwalifikacja i przeliczenie,
+   - każda decyzja nieopisana wprost w regulaminie.
+Format wpisu: data – wyścig/sprawa – decyzja – powód.
+Gracze nie piszą tam nic; sprzeciw zgłaszają w #zastrzezenia.
+
+
+7. SPRZĄTANIE PO TESTACH (przed prawdziwym sezonem)
+----------------------------------------------------
+   - usuń plik stan\ksiega.csv
+   - usuń zawartość folderów archiwum\ i wyniki\
+   - usuń stan\otwarte.csv, stan\priorytety.csv, stan\transfery.csv
+     (jeśli istnieją)
+   - usuń testowe wiadomości z #wyniki i testowe wątki z #zgloszenia
+   - w dane\druzyny.csv i dane\gracze.csv zostaw tylko nagłówki
+     (albo wpisz prawdziwe drużyny)

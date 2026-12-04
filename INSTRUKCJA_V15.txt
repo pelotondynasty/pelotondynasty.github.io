@@ -1,0 +1,111 @@
+PELOTON DYNASTY - CO NOWEGO W PACZCE 15 (do zrobienia raz, przy komputerze)
+
+1. PODMIEŃ PLIKI
+   Rozpakuj paczkę na swój folder gry i zastąp pliki. Nie nadpisuj swoich:
+   config.ini, dane\gracze.csv, dane\druzyny.csv, folderu stan, wartosci.csv.
+
+2. CONFIG.INI - wklej do sekcji [gra] (jeśli jeszcze nie ma) oraz sekcję [obsada_odniesienie] z config.ini z paczki:
+   limit_przedluzen_proc = 60
+   przedluzenie_min = 10
+
+3. BAZA KOLARZY Z NUMERAMI PD (pkt 2.4)
+   W folderze gry, w wierszu poleceń:   python baza_kolarzy.py
+   Powstaje dane\baza_kolarzy.csv: PD00001 = najcenniejszy kolarz itd. Numery są stałe.
+   Szukanie:  python baza_kolarzy.py szukaj milan      albo   python baza_kolarzy.py szukaj PD00049
+   Nowi kolarze z wyników dopisują się sami przy rozlicz ... --zapisz (wartość 1).
+   Duplikat:  python baza_kolarzy.py polacz PD00123 PD01450 --zapisz   (zostaje starszy numer)
+   Wszędzie (zgłoszenia, oferty, transfery, przedłużenia) można podać kolarza numerem PD.
+
+4. URLOPY (pkt 1.10) - plik dane\urlopy.csv (utwórz w Notatniku, kodowanie UTF-8):
+   druzyna;od;do
+   Odra Cycling;2027-07-01;2027-07-14
+   W tym czasie auto-zgłoszenia tej drużyny dają 100% punktów. Pilnuj limitu 21 dni w sezonie i ogłoś
+   urlop na #decyzje-bossa przed jego początkiem.
+
+5. PO SEZONIE - PRZEDŁUŻENIA (pkt 5.4-5.7), [gra] sezon = sezon, który się skończył
+   python przedluzenia.py                                  ceny dla wszystkich (do opublikowania)
+   python przedluzenia.py "Odra Cycling" Pogacar PD00049   sprawdzenie
+   ... --zapisz                                            przedłużenie (kasa w dół, kontrakt = 90% ceny)
+   python przedluzenia.py --zakoncz --zapisz               koniec okna: nieprzedłużeni wracają do wolnych
+   Potem zmień [gra] sezon na następny, policz wartości, lista_wolnych.py, oferty, licytacje.
+
+6. PRZED PIERWSZYM WYŚCIGIEM SEZONU (po wszystkich licytacjach)
+   python przed_sezonem.py            podgląd
+   python przed_sezonem.py --zapisz   opłata za miejsce za przedłużonych, cofnięcie zakupów drużyn na minusie
+                                      (pkt 4.5: zwrot ceny, kara 10% min. 50 C, od ostatniego zakupu),
+                                      zwolnienie nadwyżki ponad limit (od najniższej wartości),
+                                      przydział do minimum składu (pkt 3.5: losowo z najtańszych wolnych,
+                                      cena wywoławcza + opłata za miejsce), lista kolarzy po karierze w składach
+   Uruchom raz, po ostatnim oknie transferowym, przed pierwszym wyścigiem.
+                                      składu (z końca kolejności, za zwykły koszt zwolnienia)
+
+7. CO SKRYPTY PILNUJĄ SAME OD TERAZ
+   - limit zgłoszeń 8 (Wielki Tour) / 7 (reszta) zamiast realnego limitu ekipy,
+   - termin zgłoszeń zawsze 12:00 w dniu startu, data startu z dane\kalendarz.csv,
+   - ujemna kasa: limit −3 bez rezerwowych, w .2/U23 punktuje 2 (mistrzostwa 5); poniżej −500 C: maks. 3
+     zgłoszonych i 1 punktujący,
+   - mistrzostwa nie mogą być priorytetem; mistrzostwa innych kontynentów 100 pkt (na czas 50),
+     ME na czas 150, MŚ/ME U23 na czas 60,
+   - przed sezonem oferty mogą przekroczyć limit składu (skrypt tylko ostrzega); w oknie w trakcie sezonu nie,
+   - oferta, która zeszłaby poniżej debetu, jest nieważna (bez kary), pas w licytacji także przez 0,
+   - licytacje kończące się w tej samej chwili - kolejność według numeru PD,
+   - drużyna nie odkupi w tym sezonie kolarza, którego zwolniła; reguła 150% usunięta,
+   - punkty każdego kolarza zapisują się w stan\punkty_kolarzy.csv (do przedłużeń i cen w oknie),
+   - zwycięstwa w stan\zwyciestwa.csv - tabela.py rozstrzyga nimi remisy (WT, .Pro, .1, .2),
+   - strona pokazuje numery PD,
+   - auto-zgłoszenie bierze najcenniejszych startujących kolarzy (nie ma już domyślnej kolejności),
+   - kara za ujemną kasę liczy się ze stanu kasy z dnia terminu (operacje zapisane przed tym dniem),
+   - tabela.py pokazuje, od kiedy drużyna jest na minusie, i ostrzega po 2 miesiącach (przymusowa licytacja),
+   - MŚ i ME U23 liczą się jak wyścigi U23 (3 najlepszych, startowe, priorytet dozwolony),
+   - wiadomość z samym „priorytet” bez kolarzy w wyścigu ze zgłoszeniami nie jest zgłoszeniem,
+   - oferta na kolarza spoza bazy: gracz wpisuje identyfikator z adresu profilu (np. jan-kowalski);
+     po --zapisz kolarz trafia do bazy - sprawdź jego rocznik i popraw nazwę w dane\baza_kolarzy.csv,
+   - zwolnienie liczy się do limitu 2 zmian drużyny w sezonie,
+   - w oknie w trakcie sezonu ([gra] okno wypełnione) cena wywoławcza liczy się z większej z liczb:
+     wartość albo punkty sezonu × (wyścigi w kalendarzu ÷ wyścigi rozliczone) (pkt 4.7).
+
+8. KOPERTY TIMEVAULT ZAMIAST SEJFU (pkt 14.2)
+   Gracze szyfrują oferty na timevault.drand.love z godziną otwarcia = termin i wklejają kopertę na #koperty.
+   Kanał #ujawnienia nie jest już potrzebny (możesz go usunąć). Przebieg dla Ciebie: INSTRUKCJA_OFERTY.txt pkt 4.
+   Na #instrukcje podmień wiadomość 2/4 na nową z POSTY_DISCORD.txt. Stary Sejf działa zapasowo (opcja --sejf).
+
+9. OCENA TRANSFERU
+   python transfery.py porownaj Pogacar PD00002        porównanie dwóch kolarzy + czy wymiana jest dozwolona
+   python transfery.py porownaj "Jonathan Milan" 1000  ocena transferu za gotówkę (minimum, % wartości i punktów)
+
+10. NOWA PUNKTACJA (skala x10) I PIENIĄDZE
+   - punktacja.py: krzywa x6,5, od 11. miejsca równo do 1 pkt, głębsze etapy (WT 30/25/20/15/10),
+     koszulki (10/8/6/5/5), generalka etap x (2 + 0,5n), mistrzostwa krajowe wg rankingu krajów.
+   - wartosci.py liczy sam ranking krajów (średnia 10 najlepszych, bez mistrzostw) i zapisuje
+     dane\ranking_krajow.csv. Narodowości brakujące na stronach kolarzy są w dane\narodowosci.csv
+     (pcs_slug;kolarz;kraj) - dopisuj tam nowych, gdy problemy.txt pokaże „Bez narodowości”.
+   - Kolejność: python wartosci.py  ->  python baza_kolarzy.py  ->  python lista_wolnych.py
+   - config.ini [gra]: budzet_startowy 25000, cena_wywolawcza_proc 70, oplata_miejsce 50, przebicie_min 10,
+     prog_przewagi 100, zwolnienie_min 50, przedluzenie_min 50. debet 500.
+     [obsada_odniesienie]: nowe mediany WO (x4,5) - skopiuj całą sekcję z config_WZOR.ini.
+
+11. CZEGO JESZCZE NIE MA
+   - kolejny licytujący po wygranej ponad limit w sezonie - skrypt unieważnia, decyzję podejmujesz Ty,
+
+12. FLAGI (strona)
+   - Folder flagi\ (271 flag SVG, licencja MIT - plik flagi\LICENSE_flag-icons.txt) wrzuć obok strona.py.
+   - dane\kraje.csv łączy nazwę kraju (np. great-britain) z kodem flagi (gb). Nowy kraj bez flagi -> dopisz wiersz.
+   - strona.py kopiuje do strona\flagi tylko użyte flagi. Kraj kolarza bierze najpierw z wartosci.csv.
+
+13. KALENDARZ (kalendarz.py)
+   - Raz w miesiącu zapisz strony kalendarza sezonu z PCS (Ctrl+S, każdy miesiąc osobno) do kalendarz_strony\.
+   - python kalendarz.py            -> podgląd: nowe wyścigi, zmiany dat/kategorii, wyścigi znikające
+     python kalendarz.py --zapisz   -> zapis dane\kalendarz.csv (kopia: dane\kalendarz_poprzedni.csv)
+   - Skrypt niczego nie usuwa. Odwołany wyścig usuń ręcznie.
+   - Wyścig z zepsutym linkiem na PCS dostaje pustą kolumnę pcs - rozliczasz go z --termin.
+   - Stan na 1.12.2026: 286 wyścigów. Brakuje jeszcze m.in. MŚ, ME i czerwcowych mistrzostw krajowych -
+     PCS ich jeszcze nie wpisał. Kalendarz jest potrzebny do wątków zgłoszeń, terminów i przeliczenia
+     wartości w oknie w trakcie sezonu (pkt 4.7), więc aktualizuj go regularnie.
+
+14. KONIEC KARIERY (pkt 2.7)
+   - dane\koniec_kariery.csv: pcs_slug;kolarz;ostatni_sezon;zrodlo. Na start 34 kolarzy z mediów (sezon 2026).
+   - Taki kolarz: nie ma go na liście wolnych, oferta na niego jest nieważna, przedluzenia.py nie pozwoli
+     go przedłużyć, strona pokazuje „koniec kariery”, przed_sezonem.py przypomina o darmowym zwolnieniu (11.5).
+   - Pełna lista: zapisz stronę PCS „Retiring riders” (Teams -> Retiring) do koniec_kariery_strony\, potem
+     python koniec_kariery.py  (podgląd)  ->  python koniec_kariery.py --zapisz
+   - Rób to przed przedłużeniami i przed publikacją listy wolnych.

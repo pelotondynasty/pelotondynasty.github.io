@@ -1,0 +1,284 @@
+kraj;kod;nazwa
+afghanistan;af;Afghanistan
+aland-islands;ax;Aland Islands
+albania;al;Albania
+algeria;dz;Algeria
+american-samoa;as;American Samoa
+andorra;ad;Andorra
+angola;ao;Angola
+anguilla;ai;Anguilla
+antarctica;aq;Antarctica
+antigua-and-barbuda;ag;Antigua and Barbuda
+argentina;ar;Argentina
+armenia;am;Armenia
+aruba;aw;Aruba
+ascension-island;sh-ac;Ascension Island
+association-of-southeast-asian-nations;asean;Association of Southeast Asian Nations
+australia;au;Australia
+austria;at;Austria
+azerbaijan;az;Azerbaijan
+bahamas;bs;Bahamas
+bahrain;bh;Bahrain
+bangladesh;bd;Bangladesh
+barbados;bb;Barbados
+basque-country;es-pv;Basque Country
+belarus;by;Belarus
+belgium;be;Belgium
+belize;bz;Belize
+benin;bj;Benin
+bermuda;bm;Bermuda
+bhutan;bt;Bhutan
+bolivia;bo;Bolivia
+bonaire-sint-eustatius-and-saba;bq;Bonaire, Sint Eustatius and Saba
+bosnia-and-herzegovina;ba;Bosnia and Herzegovina
+botswana;bw;Botswana
+bouvet-island;bv;Bouvet Island
+brazil;br;Brazil
+british-indian-ocean-territory;io;British Indian Ocean Territory
+brunei-darussalam;bn;Brunei Darussalam
+bulgaria;bg;Bulgaria
+burkina-faso;bf;Burkina Faso
+burundi;bi;Burundi
+c-te-d-ivoire;ci;Côte d'Ivoire
+cabo-verde;cv;Cabo Verde
+cambodia;kh;Cambodia
+cameroon;cm;Cameroon
+canada;ca;Canada
+canary-islands;ic;Canary Islands
+cape-verde;cv;Cape Verde
+catalonia;es-ct;Catalonia
+cayman-islands;ky;Cayman Islands
+central-african-republic;cf;Central African Republic
+central-european-free-trade-agreement;cefta;Central European Free Trade Agreement
+chad;td;Chad
+chile;cl;Chile
+china;cn;China
+chinese-taipei;tw;Taiwan
+christmas-island;cx;Christmas Island
+clipperton-island;cp;Clipperton Island
+cocos-keeling-islands;cc;Cocos (Keeling) Islands
+colombia;co;Colombia
+comoros;km;Comoros
+cook-islands;ck;Cook Islands
+costa-rica;cr;Costa Rica
+croatia;hr;Croatia
+cuba;cu;Cuba
+cura;cw;Curaçao
+cura-ao;cw;Curaçao
+curacao;cw;Curaçao
+cyprus;cy;Cyprus
+czech-republic;cz;Czech Republic
+czechia;cz;Czech Republic
+democratic-republic-of-the-congo;cd;Democratic Republic of the Congo
+denmark;dk;Denmark
+diego-garcia;dg;Diego Garcia
+djibouti;dj;Djibouti
+dominica;dm;Dominica
+dominican-republic;do;Dominican Republic
+east-african-community;eac;East African Community
+ecuador;ec;Ecuador
+egypt;eg;Egypt
+el-salvador;sv;El Salvador
+england;gb-eng;England
+equatorial-guinea;gq;Equatorial Guinea
+eritrea;er;Eritrea
+estonia;ee;Estonia
+eswatini;sz;Eswatini
+ethiopia;et;Ethiopia
+europe;eu;Europe
+falkland-islands;fk;Falkland Islands
+faroe-islands;fo;Faroe Islands
+federated-states-of-micronesia;fm;Federated States of Micronesia
+fiji;fj;Fiji
+finland;fi;Finland
+france;fr;France
+french-guiana;gf;French Guiana
+french-polynesia;pf;French Polynesia
+french-southern-territories;tf;French Southern Territories
+gabon;ga;Gabon
+galicia;es-ga;Galicia
+gambia;gm;Gambia
+georgia;ge;Georgia
+germany;de;Germany
+ghana;gh;Ghana
+gibraltar;gi;Gibraltar
+great-britain;gb;Great Britain
+greece;gr;Greece
+greenland;gl;Greenland
+grenada;gd;Grenada
+guadeloupe;gp;Guadeloupe
+guam;gu;Guam
+guatemala;gt;Guatemala
+guernsey;gg;Guernsey
+guinea;gn;Guinea
+guinea-bissau;gw;Guinea-Bissau
+guyana;gy;Guyana
+haiti;ht;Haiti
+heard-island-and-mcdonald-islands;hm;Heard Island and McDonald Islands
+holy-see;va;Holy See
+honduras;hn;Honduras
+hong-kong;hk;Hong Kong
+hongkong;hk;Hong Kong
+hungary;hu;Hungary
+iceland;is;Iceland
+india;in;India
+indonesia;id;Indonesia
+iran;ir;Iran
+iraq;iq;Iraq
+ireland;ie;Ireland
+isle-of-man;im;Isle of Man
+israel;il;Israel
+italy;it;Italy
+ivory-coast;ci;Ivory Coast
+jamaica;jm;Jamaica
+japan;jp;Japan
+jersey;je;Jersey
+jordan;jo;Jordan
+kazakhstan;kz;Kazakhstan
+kenya;ke;Kenya
+kiribati;ki;Kiribati
+kosovo;xk;Kosovo
+kuwait;kw;Kuwait
+kyrgyzstan;kg;Kyrgyzstan
+laos;la;Laos
+latvia;lv;Latvia
+league-of-arab-states;arab;League of Arab States
+lebanon;lb;Lebanon
+lesotho;ls;Lesotho
+liberia;lr;Liberia
+libya;ly;Libya
+liechtenstein;li;Liechtenstein
+lithuania;lt;Lithuania
+luxembourg;lu;Luxembourg
+macau;mo;Macau
+madagascar;mg;Madagascar
+malawi;mw;Malawi
+malaysia;my;Malaysia
+maldives;mv;Maldives
+mali;ml;Mali
+malta;mt;Malta
+marshall-islands;mh;Marshall Islands
+martinique;mq;Martinique
+mauritania;mr;Mauritania
+mauritius;mu;Mauritius
+mayotte;yt;Mayotte
+mexico;mx;Mexico
+moldova;md;Moldova
+monaco;mc;Monaco
+mongolia;mn;Mongolia
+montenegro;me;Montenegro
+montserrat;ms;Montserrat
+morocco;ma;Morocco
+mozambique;mz;Mozambique
+myanmar;mm;Myanmar
+namibia;na;Namibia
+nauru;nr;Nauru
+nepal;np;Nepal
+netherlands;nl;Netherlands
+new-caledonia;nc;New Caledonia
+new-zealand;nz;New Zealand
+nicaragua;ni;Nicaragua
+niger;ne;Niger
+nigeria;ng;Nigeria
+niue;nu;Niue
+norfolk-island;nf;Norfolk Island
+north-korea;kp;North Korea
+north-macedonia;mk;North Macedonia
+northern-ireland;gb-nir;Northern Ireland
+northern-mariana-islands;mp;Northern Mariana Islands
+norway;no;Norway
+oman;om;Oman
+pacific-community;pc;Pacific Community
+pakistan;pk;Pakistan
+palau;pw;Palau
+panama;pa;Panama
+papua-new-guinea;pg;Papua New Guinea
+paraguay;py;Paraguay
+peru;pe;Peru
+philippines;ph;Philippines
+pitcairn;pn;Pitcairn
+poland;pl;Poland
+portugal;pt;Portugal
+puerto-rico;pr;Puerto Rico
+qatar;qa;Qatar
+r-union;re;Réunion
+refugee;;Refugee Team
+republic-of-the-congo;cg;Republic of the Congo
+romania;ro;Romania
+russia;ru;Russia
+rwanda;rw;Rwanda
+saint-barth-lemy;bl;Saint Barthélemy
+saint-helena;sh-hl;Saint Helena
+saint-helena-ascension-and-tristan-da-cunha;sh;Saint Helena, Ascension and Tristan da Cunha
+saint-kitts-and-nevis;kn;Saint Kitts and Nevis
+saint-lucia;lc;Saint Lucia
+saint-martin;mf;Saint Martin
+saint-pierre-and-miquelon;pm;Saint Pierre and Miquelon
+saint-vincent-and-the-grenadines;vc;Saint Vincent and the Grenadines
+samoa;ws;Samoa
+san-marino;sm;San Marino
+sao-tome-and-principe;st;Sao Tome and Principe
+saudi-arabia;sa;Saudi Arabia
+scotland;gb-sct;Scotland
+senegal;sn;Senegal
+serbia;rs;Serbia
+seychelles;sc;Seychelles
+sierra-leone;sl;Sierra Leone
+singapore;sg;Singapore
+sint-maarten;sx;Sint Maarten
+slovakia;sk;Slovakia
+slovenia;si;Slovenia
+solomon-islands;sb;Solomon Islands
+somalia;so;Somalia
+south-africa;za;South Africa
+south-georgia-and-the-south-sandwich-islands;gs;South Georgia and the South Sandwich Islands
+south-korea;kr;South Korea
+south-sudan;ss;South Sudan
+spain;es;Spain
+sri-lanka;lk;Sri Lanka
+state-of-palestine;ps;State of Palestine
+sudan;sd;Sudan
+suriname;sr;Suriname
+svalbard-and-jan-mayen;sj;Svalbard and Jan Mayen
+sweden;se;Sweden
+switzerland;ch;Switzerland
+syria;sy;Syria
+t-rkiye;tr;Türkiye
+taiwan;tw;Taiwan
+tajikistan;tj;Tajikistan
+tanzania;tz;Tanzania
+thailand;th;Thailand
+timor-leste;tl;Timor-Leste
+togo;tg;Togo
+tokelau;tk;Tokelau
+tonga;to;Tonga
+trinidad;tt;Trinidad and Tobago
+trinidad-and-tobago;tt;Trinidad and Tobago
+tristan-da-cunha;sh-ta;Tristan da Cunha
+tunisia;tn;Tunisia
+turkey;tr;Turkey
+turkmenistan;tm;Turkmenistan
+turks-and-caicos-islands;tc;Turks and Caicos Islands
+tuvalu;tv;Tuvalu
+uganda;ug;Uganda
+ukraine;ua;Ukraine
+united-arab-emirates;ae;United Arab Emirates
+united-kingdom;gb;United Kingdom
+united-nations;un;United Nations
+united-states;us;United States
+united-states-minor-outlying-islands;um;United States Minor Outlying Islands
+united-states-of-america;us;United States of America
+unknown;xx;Unknown
+uruguay;uy;Uruguay
+uzbekistan;uz;Uzbekistan
+vanuatu;vu;Vanuatu
+venezuela;ve;Venezuela
+vietnam;vn;Vietnam
+virgin-islands-british;vg;Virgin Islands (British)
+virgin-islands-u-s;vi;Virgin Islands (U.S.)
+wales;gb-wls;Wales
+wallis-and-futuna;wf;Wallis and Futuna
+western-sahara;eh;Western Sahara
+yemen;ye;Yemen
+zambia;zm;Zambia
+zimbabwe;zw;Zimbabwe

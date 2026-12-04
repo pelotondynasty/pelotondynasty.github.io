@@ -1,0 +1,53 @@
+PELOTON DYNASTY – STRONA Z PODSTRONAMI KOLARZY
+================================================
+
+CO TO JEST
+----------
+strona.py buduje gotową stronę w folderze "strona":
+  index.html      – tabela drużyn i ostatnie wyścigi
+  kolarze.html    – wszyscy kolarze, wyszukiwarka, sortowanie po kliknięciu nagłówka
+  kolarz\...      – podstrona każdego kolarza:
+                     rocznik, kraj, ekipa w realnym świecie,
+                     drużyna w Peloton Dynasty + kontrakt, wartość (albo cena wywoławcza, gdy wolny),
+                     punkty w grze wyścig po wyścigu, historia w grze (skąd, dokąd, za ile, jak),
+                     wyniki w rozliczonych wyścigach, pełne wyniki z profilu PCS (np. sezon 2026)
+  druzyna\...     – skład, punkty, kasa, wyniki wyścig po wyścigu, ruchy kadrowe
+  wyniki.html, wyscig\... – każdy rozliczony wyścig
+
+Nic nie pobiera z internetu – składa stronę z plików, które i tak masz.
+
+JAK ZBUDOWAĆ
+------------
+1. Dwuklik na strona.bat.
+2. Strona otworzy się sama w przeglądarce.
+Budujesz ją od nowa po każdym rozliczeniu albo transferze (zajmuje kilka sekund).
+
+SKĄD BIERZE DANE
+----------------
+  kolarze\              profile kolarzy (zakładka "Zapisz kolarza") – można trzymać kilka sezonów
+  archiwum\             strony rozliczonych wyścigów (robi to rozlicz.py --zapisz)
+  wyniki\, stan\        wyniki drużyn, księga, historia ruchów
+  dane\gracze.csv, dane\druzyny.csv, wartosci.csv
+
+KRAJ I EKIPA W REALNYM ŚWIECIE
+------------------------------
+Biorą się z trzech miejsc (ważniejsze wygrywa):
+  1. dane\kolarze_info.csv – ręczna poprawka (opcjonalny plik):
+       pcs_slug;kraj;ekipa
+       tadej-pogacar;🇸🇮 SI;UAE Team Emirates - XRG
+  2. ostatni rozliczony wyścig, w którym kolarz jechał (najbardziej aktualne – w sezonie 2027
+     uzupełni się samo dla każdego, kto wystartuje),
+  3. profil zapisany NOWĄ zakładką "Zapisz kolarza" (wersja 2 w ZAKLADKA_KOLARZ.txt).
+Profile zapisane starą zakładką nie mają kraju i ekipy – nie trzeba ich klikać od nowa,
+uzupełnią się z wyścigów.
+
+HISTORIA W GRZE
+---------------
+Od tej wersji każdy zakup (oferta, licytacja), transfer, wymiana i zwolnienie zapisuje się
+w stan\historia.csv. To z niego strona pokazuje "Historia w grze" i "Ruchy kadrowe".
+
+PUBLIKACJA (później)
+--------------------
+Folder "strona" to zwykłe pliki HTML – działa na każdym darmowym hostingu stron statycznych
+(np. GitHub Pages, Cloudflare Pages, Netlify). Dopóki nie publikujesz, możesz ją oglądać
+u siebie i wysyłać graczom zrzuty.

@@ -1,0 +1,47 @@
+# Uruchamia skrypt gry na GitHubie: zakładka Actions -> "Uruchom skrypt" -> Run workflow -> wpisz polecenie.
+# Zmiany w plikach gry (stan/, dane/, wyniki/...) zapisuje z powrotem do repozytorium.
+name: Uruchom skrypt
+
+on:
+  workflow_dispatch:
+    inputs:
+      polecenie:
+        description: "Polecenie, np. rozlicz.py tour-down-under-2027 --zapisz"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gra
+  cancel-in-progress: false
+
+jobs:
+  uruchom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Skrypt
+        env:
+          POLECENIE: ${{ inputs.polecenie }}
+          PD_SEKRETY: ${{ secrets.SEKRETY }}
+          PYTHONIOENCODING: utf-8
+        run: python uruchom_skrypt.py
+      - name: Zapis zmian
+        if: always()
+        env:
+          POLECENIE: ${{ inputs.polecenie }}
+        run: |
+          git config user.name "Peloton Dynasty bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Brak zmian do zapisania."
+          else
+            git commit -m "Skrypt: $POLECENIE"
+            git push
+          fi

@@ -1,0 +1,147 @@
+POSTY NA DISCORDA – PELOTON DYNASTY
+===================================
+Każdy blok między liniami ======== to JEDNA wiadomość (Discord przyjmuje max 2000 znaków).
+Kopiuj od pierwszej linii pod nagłówkiem do ostatniej przed następnym ========.
+Nazwy kanałów (#regulamin itd.) Discord sam zamieni na klikalne linki, jeśli kanały już istnieją.
+Po wysłaniu: prawy przycisk na wiadomości -> Przypnij.
+
+======== #powitanie ========
+# 🚴 Witaj w Peloton Dynasty!
+
+**Peloton Dynasty** to menadżer kolarski oparty na prawdziwych wynikach. Budujesz drużynę z prawdziwych kolarzy, a punkty zdobywasz za ich realne wyniki w zawodowych wyścigach – od Tour de France po wyścigi kategorii .2, mistrzostwa krajów i Puchar Narodów U23.
+
+**Czym się różnimy**
+🔹 Każdy kolarz od 18 lat (rocznikowo) – bez polowania na 15-latków
+🔹 Punkty zależą od siły obsady – zwycięstwo z mocną stawką jest warte więcej
+🔹 Rozliczenia jawne – każdy wynik i każdy punkt do sprawdzenia
+🔹 Oferty w zapieczętowanych kopertach – nikt, także boss, nie widzi cudzych ofert przed terminem
+
+**Jak dołączyć**
+1️⃣ Przeczytaj #regulamin (przynajmniej skrót)
+2️⃣ Napisz na #ogolny: nazwa drużyny + że chcesz grać
+3️⃣ Zajrzyj do #instrukcje – tam jest wszystko krok po kroku
+
+**Gdzie co jest**
+📢 #ogloszenia – terminy i ważne informacje
+🏁 #zgloszenia – składy na wyścigi (wątek = wyścig)
+📊 #wyniki – wyniki i tabela
+💰 #koperty, #licytacje – rynek kolarzy
+⚖️ #decyzje-bossa – każda ręczna decyzja z uzasadnieniem
+💬 #ogolny, #poza-peletonem – rozmowy
+
+Pierwszy sezon gramy po polsku. Powodzenia! 🏆
+
+======== #regulamin ========
+# 📜 Regulamin Peloton Dynasty
+
+**Pełny regulamin:** https://claude.ai/artifact/5m9iFASVfnemtAF3d5aLuF
+
+**Najważniejsze w skrócie**
+**Kolarze** – każdy, kto w danym roku kończy 18 lat lub więcej. Kontrakt w realnej ekipie nie jest potrzebny.
+**Skład** – maks. 30 kolarzy, min. połowa składu. Kontrakty roczne, z możliwością przedłużenia.
+**Pozyskiwanie** – oferty w ciemno (zaszyfrowane koperty), potem licytacje z zegarem. Wysoka oferta wygrywa od razu tylko z wyraźną przewagą – inaczej licytacja.
+**Wartość kolarza** – z punktów z poprzedniego sezonu (w 2027: z wyników 2026). Cena wywoławcza: 65% wartości.
+**Kasa** – budżet startowy, wpływy = zdobyte punkty, koszty = startowe za każdego kolarza na starcie + opłata za miejsce przy każdej zmianie drużyny kolarza. Na minusie zgłaszasz o 3 kolarzy mniej (bez rezerwowych), a w .2 i U23 punktuje 2 zamiast 3. Poniżej –500 C: maks. 3 kolarzy w zgłoszeniu.
+**Punkty** – Monumenty, Wielkie Toury, MŚ i IO stałe; pozostałe wyścigi mnożone przez siłę obsady (od ×0,7 do ×1,4). Etapówki: etapy, klasyfikacja generalna, koszulki, dni w koszulce lidera.
+**Zgłoszenia** – do każdego wyścigu w jego wątku na #zgloszenia, do **12:00 czasu polskiego w dniu startu**. Limit: 8 kolarzy w Wielkim Tourze, 7 w pozostałych. Do 3 rezerwowych.
+**Priorytety** – 5 na sezon (maks. 1 Wielki Tour i 2 inne WorldTour, mistrzostwa nie mogą być priorytetem), mnożą punkty z wyścigu.
+**Wyścigi .2 i U23** – bez zgłoszeń, liczą się 3 najlepsi kolarze drużyny.
+**Transfery** – jedno okno w sezonie, po Giro.
+
+Liczby oznaczone w regulaminie jako [K] mogą się jeszcze zmienić po kalibracji – każda zmiana pojawi się na #ogloszenia.
+
+======== #instrukcje – wiadomość 1/4: zgłoszenia ========
+# 🏁 Jak zgłosić skład na wyścig
+
+Każdy wyścig ma swój wątek na forum #zgloszenia. Wątki zakłada bot ok. 10 dni przed startem – Ty tylko odpisujesz w wątku.
+
+**Format (jedna wiadomość):**
+```
+kolarz, kolarz, kolarz | rez: kolarz, kolarz | priorytet
+```
+**Przykłady:**
+```
+Milan, Brenner, Küng | rez: De Bondt
+Seixas | priorytet
+```
+✅ Wystarczy nazwisko – wielkość liter i polskie znaki nie mają znaczenia, drobne literówki bot wyłapie.
+✅ Nazwy wyścigu nie piszesz – liczy się wątek.
+✅ Rezerwowi (maks. 3) wchodzą po kolei za kolarzy, którzy nie wystartują.
+✅ „priorytet” na końcu = używasz jednego z 5 priorytetów sezonu. Priorytet musi być w tej samej wiadomości co skład – sam „priorytet” bez kolarzy się nie liczy (wyjątek: wyścigi .2 i U23).
+
+⏰ **Termin: 12:00 czasu polskiego w dniu startu** (etapówka: dzień 1. etapu). Ta sama godzina dla każdego wyścigu, niezależnie od godziny startu.
+✅ Kolarz: imię i nazwisko, a przy zbieżnych nazwiskach numer PD (np. `PD00123`). Kolarz niejednoznaczny = niezgłoszony.
+✅ Możesz zgłosić każdego swojego kolarza – jeśli nie wystartuje, nic nie płacisz, a wchodzi rezerwowy.
+
+⚠️ **Poprawka = NOWA wiadomość, nie edycja.** Liczy się ostatnia wiadomość przed terminem. Wiadomość edytowana lub usunięta po terminie jest nieważna – liczy się wtedy Twoja poprzednia ważna wiadomość. Bot zapisuje każdą edycję i usunięcie.
+💬 Pytania i komentarze w wątku są OK – wiadomość bez kolarzy i bez priorytetu nie kasuje zgłoszenia.
+
+**Bez zgłoszeń:** wyścigi .2 i U23 (liczą się Twoi 3 najlepsi, możesz tylko napisać „priorytet”), mistrzostwa krajów, MŚ, ME i IO – tam wszystko liczy się samo.
+**Zapomniałeś się zgłosić?** System zgłosi sam Twoich najcenniejszych startujących kolarzy, ale z karą: 80%, 60%, potem 40% punktów za kolejne auto-zgłoszenia w miesiącu.
+
+======== #instrukcje – wiadomość 2/4: koperty i oferty w ciemno ========
+# 🔒 Oferty w ciemno – koperty Timevault
+
+Oferty składasz w zaszyfrowanej kopercie, która **otwiera się sama o godzinie terminu**. Przed terminem nie przeczyta jej nikt – ani gracze, ani boss. Po terminie może ją otworzyć każdy. Nic nie trzeba ujawniać.
+
+**Strona:** https://timevault.drand.love (działa na telefonie, bez instalowania)
+
+**Przed terminem**
+1. Otwórz Timevault. W polu tekstu wpisz oferty, jedna w linii: `kolarz kwota`
+```
+Tadej Pogačar 7000
+PD00049 1500
+```
+(imię i nazwisko albo numer PD ze strony gry; przy zbieżnych nazwiskach numer PD – oferta niejednoznaczna jest nieważna)
+2. Ustaw **datę i godzinę otwarcia = termin ofert** (podaje boss). Inna godzina = koperta nieważna.
+3. Zaszyfruj i skopiuj **całą** kopertę (od `-----BEGIN` do `END-----`).
+4. Wklej ją na #koperty w jednej wiadomości. **Nie edytuj i nie usuwaj** tej wiadomości.
+Zmiana zdania = nowa koperta. Liczy się ostatnia przed terminem.
+Nie mieści się w jednej wiadomości? Zamiast nazwisk wpisz numery PD.
+
+**Zasady ofert**
+🔹 Min. cena wywoławcza (lista na #lista-wolnych)
+🔹 Ofert najwyżej tyle, ile masz wolnych miejsc w składzie + 10
+🔹 Jedyna oferta albo wyraźnie najwyższa = kolarz Twój od razu. Przy wyrównanych ofertach – licytacja na #licytacje
+🔹 Po rozstrzygnięciu wszystkie oferty z kwotami są publikowane
+
+**Sprawdź każdego:** po terminie wklej dowolną kopertę z #koperty na Timevault (Decrypt) i porównaj z opublikowanymi ofertami.
+
+======== #instrukcje – wiadomość 3/4: licytacje ========
+# 🔨 Licytacje
+
+Gdy oferty na kolarza są wyrównane, rusza licytacja. Każdy licytowany kolarz ma swój wątek na forum #licytacje.
+
+**Kto licytuje:** tylko drużyny, które złożyły ofertę na tego kolarza w kopercie.
+
+**Jak:** w wątku kolarza piszesz **samą kwotę**, np. `7350`, albo `pas` (albo `0`). Pas jest ostateczny – odpadasz z tej licytacji.
+⚠️ Bez edytowania – nowa kwota = nowa wiadomość.
+
+**Zasady**
+🔹 Przebicie: min. 5% i min. 5 C
+🔹 Licytacja kończy się o ogłoszonej godzinie albo gdy wszyscy poza prowadzącym spasują
+🔹 Przebicie w ostatnich 24 h przedłuża licytację o dobę
+🔹 Twoje prowadzenie w innych licytacjach blokuje kasę – nie licytujesz za pieniądze, które już obiecałeś
+🔹 Przebicie ponad budżet (z debetem –500 C) system odrzuca
+
+Co najmniej raz dziennie w każdym wątku pojawia się aktualny stan: kto prowadzi, za ile i do kiedy.
+
+======== #instrukcje – wiadomość 4/4: transfery i zwolnienia ========
+# 🔄 Transfery i zwolnienia
+
+**Okno transferowe:** jedno w sezonie, po Giro. Otwarcie i zamknięcie ogłaszam na #ogloszenia.
+
+**Rodzaje transferów**
+🔹 **Wymiana 1 za 1** – wartości kolarzy mogą się różnić najwyżej o 10%
+🔹 **Kolarz za gotówkę** – min. 75% kontraktu kolarza
+🔹 Maks. 1 transfer między tymi samymi drużynami w oknie
+🔹 Kolarz może zmienić drużynę maks. 2 razy w sezonie
+🔹 Odkupienie kolarza, którego wcześniej sprzedałeś: min. 150% kontraktu
+
+**Jak zgłosić:** obie strony piszą na #transfery to samo, np.
+```
+Kowal sprzedaje Milana do Nowaka za 1200 C
+```
+Transfer wchodzi, gdy potwierdzą obie drużyny, a boss sprawdzi zasady skryptem i ogłosi go na #transfery.
+
+**Zwolnienie kolarza:** koszt 10% kontraktu (min. 10 C). Bez kosztów przy zawieszeniu za doping albo końcu kariery.
