@@ -32,7 +32,9 @@ def _wiersze(tabela):
         flaga = re.search(r'class="flag (\w+)"', w.get('rider', ''))
         wynik.append({'rnk': tekst(w.get('rnk', '')), 'slug': rider.group(1),
                       'nazwisko': tekst(re.sub(r'<div.*', '', w['rider'], flags=re.S)),
-                      'kraj': flaga.group(1) if flaga else '', 'ekipa': tekst(w.get('riderteam', ''))})
+                      'kraj': flaga.group(1) if flaga else '', 'ekipa': tekst(w.get('riderteam', '')),
+                      'czas': tekst(w.get('timelag', '') or w.get('time', '')).replace(' ,', ','),
+                      'pnt': tekst(w.get('pnt', ''))})
     return wynik
 
 

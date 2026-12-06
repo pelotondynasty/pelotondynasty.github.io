@@ -50,6 +50,13 @@ def kraj_info(kraj):
     return '', k
 
 
+def flaga_img(kraj, gleb=0):
+    kod, nazwa_k = kraj_info(kraj)
+    if kod and os.path.exists(os.path.join(FLAGI, kod + '.svg')):
+        return f'<img class="fl" src="{"../" * gleb}flagi/{kod}.svg" alt="{kod.upper()}" title="{E(nazwa_k)}">'
+    return ''
+
+
 def kraj_html(kraj, gleb=0):
     kod, nazwa = kraj_info(kraj)
     if not nazwa:
@@ -163,6 +170,7 @@ def archiwum():
                 for w in t:
                     kolarze.setdefault(w['slug'], w)
         wyscigi[st['id']] = {'id': st['id'], 'nazwa': st['nazwa'], 'kat': st['kat'], 'data': st['data'],
+                             'strony': [{'czesc': x['czesc'], 'tabele': x['tabele']} for x in strony],
                              'wo': wo, 'mn': mn, 'etapowy': not g[1], 'kolarze': kolarze,
                              'miejsca': miejsca, 'pkt': {k: round(sum(x[1] for x in v) * mn) for k, v in pkt.items()},
                              'opisy': {k: v for k, v in pkt.items()}}
@@ -183,30 +191,52 @@ def wyniki_gry():
 
 # ---------- HTML ----------
 CSS = """
-:root{--tlo:#f4f1ea;--karta:#fff;--tekst:#1d1d1b;--szary:#6b6b66;--linia:#e2ddd2;--akcent:#c8102e;--ciemny:#14213d;--zolty:#f2c14e}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--tlo);color:var(--tekst);line-height:1.45}
-a{color:var(--ciemny);text-decoration:none;border-bottom:1px solid transparent}a:hover{border-bottom-color:currentColor}
-header{background:var(--ciemny);color:#fff}header .w{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:14px 20px}
-.logo{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:18px;color:#fff}.logo span{color:var(--zolty)}
-nav a{color:#d8dbe6;margin-right:18px;font-size:15px}nav a:hover{color:#fff}
-.w{max-width:1100px;margin:0 auto;padding:0 20px}main{padding:28px 0 60px}
-h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--ciemny)}
+:root{--tlo:#0f1013;--panel:#17191e;--panel2:#1d2027;--linia:#2a2d35;--tekst:#ece8df;--szary:#8f8b83;--akcent:#f2c94c;--ziel:#5fbf8f;--czerw:#e5624f;
+--fn:'Barlow',system-ui,sans-serif;--fh:'Barlow Condensed','Arial Narrow',sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{background:var(--tlo)}
+body{margin:0;color:var(--tekst);font:15.5px/1.5 var(--fn);background:radial-gradient(1200px 500px at 85% -10%,rgba(242,201,76,.07),transparent 60%),var(--tlo)}
+a{color:var(--tekst);text-decoration:none}a:hover{color:var(--akcent)}
+header{position:sticky;top:0;z-index:5;background:rgba(15,16,19,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--linia)}
+header .w{display:flex;align-items:center;gap:26px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font:700 20px/1 var(--fh);letter-spacing:.04em;text-transform:uppercase}.logo span{color:var(--akcent)}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--akcent);color:#16130a;font:800 14px/1 var(--fh);font-style:normal;transform:skewX(-8deg)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav a{color:var(--szary);font:600 14px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-radius:8px;white-space:nowrap}
+nav a:hover{color:var(--tekst);background:var(--panel)}nav a.panel{color:var(--akcent)}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}main{padding:30px 20px 60px}
+h1{font:800 clamp(30px,4.6vw,52px)/1 var(--fh);text-transform:uppercase;margin:6px 0 10px}
+h2{font:700 21px/1 var(--fh);letter-spacing:.07em;text-transform:uppercase;margin:38px 0 12px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--linia),transparent)}
+h3{font:700 17px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;margin:22px 0 8px;color:var(--szary)}
 .pod{color:var(--szary);margin:0 0 18px}
-.karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
-.karta{background:var(--karta);border:1px solid var(--linia);border-radius:8px;padding:12px 14px}
-.karta .e{font-size:12px;color:var(--szary);text-transform:uppercase;letter-spacing:.05em}.karta .v{font-size:18px;font-weight:650;margin-top:2px}
-table{width:100%;border-collapse:collapse;background:var(--karta);border:1px solid var(--linia);border-radius:8px;overflow:hidden;font-size:14.5px}
-th{text-align:left;background:#ebe6da;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#444;padding:8px 10px;cursor:default;white-space:nowrap}
-td{padding:7px 10px;border-top:1px solid var(--linia);vertical-align:top}tr:hover td{background:#faf8f3}
-img.fl{height:.8em;width:auto;vertical-align:baseline;border:1px solid #0002;border-radius:2px;margin-right:2px}
+.karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.karta{background:var(--panel);border:1px solid var(--linia);border-radius:12px;padding:14px 18px}.karta .e{font:600 11px/1 var(--fh);letter-spacing:.16em;text-transform:uppercase;color:var(--szary)}
+.karta .v{font:700 21px/1.3 var(--fh)}
+.tw{overflow-x:auto;border:1px solid var(--linia);border-radius:14px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font:600 11.5px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary);padding:12px 12px;background:var(--panel2);border-bottom:1px solid var(--linia);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #22252c;vertical-align:top}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:#1b1e24}
+img.fl{height:.78em;width:auto;vertical-align:baseline;border-radius:2px;margin-right:3px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.mal{font-size:12.5px;color:var(--szary)}
-.suma td{font-weight:700;background:#f7f4ec}.pd{display:inline-block;background:var(--akcent);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px}
-.wolny{display:inline-block;background:#2e7d32;color:#fff;border-radius:4px;padding:1px 7px;font-size:13px}
-.szukaj{width:100%;max-width:420px;padding:9px 12px;border:1px solid var(--linia);border-radius:6px;font-size:15px;margin:6px 0 14px}
-table.sort th{cursor:pointer}table.sort th:hover{color:var(--akcent)}
-.tw{overflow-x:auto;border-radius:8px}.pusto{color:var(--szary);font-style:italic}
-footer{margin-top:10px;border-top:1px solid var(--linia);color:var(--szary);font-size:13px;padding:18px 0 30px}
-@media(max-width:640px){h1{font-size:24px}td,th{padding:6px 5px;font-size:13.5px}.ukryj{display:none}header .w{gap:6px 20px}}
+.czas{font-family:var(--fm);font-size:13px;color:#cfcac0;white-space:nowrap}
+.suma td{font-weight:700;background:var(--panel2)}
+.pd,.wolny{display:inline-block;border-radius:5px;padding:1px 7px;font:600 12px/1.6 var(--fh);letter-spacing:.06em;text-transform:uppercase}
+.pd{background:var(--akcent);color:#16130a}.wolny{background:var(--panel2);color:var(--szary)}
+.dr{display:inline-flex;align-items:center;gap:6px}.dr i{width:9px;height:9px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+tr.nasz td{background:rgba(242,201,76,.045)}
+.szukaj{width:100%;max-width:420px;padding:11px 14px;border:1px solid var(--linia);border-radius:10px;font:500 15px var(--fn);margin:6px 0 14px;background:var(--panel);color:var(--tekst)}
+.szukaj:focus{outline:none;border-color:var(--akcent)}
+table.sort th{cursor:pointer}table.sort th:hover{color:var(--akcent)}.pusto{color:var(--szary);font-style:italic}
+details.etap{background:var(--panel);border:1px solid var(--linia);border-radius:12px;margin-bottom:8px}
+details.etap summary{padding:12px 16px;cursor:pointer;font:700 16px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase}
+details.etap[open] summary{border-bottom:1px solid var(--linia)}details.etap .tw{border:0;border-radius:0 0 12px 12px}
+.mies{font:800 28px/1 var(--fh);text-transform:uppercase;margin:34px 0 10px;color:var(--szary)}
+.kal{display:flex;flex-direction:column;gap:6px}
+.kal a,.kal div{display:grid;grid-template-columns:110px 70px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--linia);border-radius:12px;padding:11px 16px}
+.kal a:hover{border-color:#3a3e48}.kal .d{font:600 14px var(--fm);color:var(--szary)}.kal .k{font:700 12px/1 var(--fm);text-align:center;background:var(--panel2);border-radius:6px;padding:6px 4px;color:var(--akcent)}
+.kal b{font:700 17px/1.15 var(--fh);text-transform:uppercase}.kal .s{font-size:13px;color:var(--szary);text-align:right}.kal .s.ok{color:var(--ziel)}
+.kal .przyszly{opacity:.75}
+footer{border-top:1px solid #1f2127;color:#5d5a55;font-size:13px;padding:24px 20px 36px}
+@media(max-width:640px){td,th{padding:7px 6px;font-size:13.5px}.ukryj{display:none}.kal a,.kal div{grid-template-columns:62px 1fr}.kal .k{display:none}.kal .s{grid-column:2;text-align:left}}
 """
 
 JS = """
@@ -225,9 +255,11 @@ def strona(tytul, tresc, gleb=0):
     teraz = dt.datetime.now().strftime('%d.%m.%Y %H:%M')
     return f"""<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(tytul)} – Peloton Dynasty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{u}styl.css"></head><body>
-<header><div class="w"><a class="logo" href="{u}index.html" style="border:0">Peloton <span>Dynasty</span></a>
-<nav><a href="{u}index.html">Tabela</a><a href="{u}wyniki.html">Wyniki</a><a href="{u}kolarze.html">Kolarze</a></nav></div></header>
+<header><div class="w"><a class="logo" href="{u}index.html"><i>PD</i>Peloton <span>Dynasty</span></a>
+<nav><a href="{u}index.html">Tabela</a><a href="{u}kalendarz.html">Kalendarz</a><a href="{u}wyniki.html">Wyniki</a><a href="{u}kolarze.html">Kolarze</a><a class="panel" href="https://panel.pelotondynasty.workers.dev">Panel ↗</a></nav></div></header>
 <main class="w">{tresc}</main>
 <footer class="w">Peloton Dynasty – gra fantasy fanów kolarstwa. Aktualizacja: {teraz}.</footer><script src="{u}skrypt.js"></script></body></html>"""
 
@@ -391,8 +423,12 @@ def main():
     def link_k(s, gleb):
         return f'<a href="{"../" * gleb}kolarz/{s}.html">{E(nazwa(s))}</a>'
 
+    barwy = {r['druzyna']: r.get('kolor1', '') for r in gra.czytaj('dane/druzyny_info.csv')}
+
     def link_d(d, gleb):
-        return f'<a href="{"../" * gleb}druzyna/{ident(d)}.html">{E(d)}</a>'
+        k = barwy.get(d, '')
+        znak = f'<i style="background:{E(k)}"></i>' if re.fullmatch(r'#[0-9a-fA-F]{6}', k or '') else ''
+        return f'<a class="dr" href="{"../" * gleb}druzyna/{ident(d)}.html">{znak}{E(d)}</a>'
 
     def link_w(wid, gleb):
         return f'<a href="{"../" * gleb}wyscig/{wid}.html">{E(nazwa_wyscigu(wid))}</a>'
@@ -549,8 +585,12 @@ def main():
         for r in rows:
             druz[r['druzyna']].append(r)
         w = []
+        zera = 0
         for i, (d, rr) in enumerate(sorted(druz.items(), key=lambda x: -sum(int(float(r['punkty'] or 0)) for r in x[1])), 1):
             p = sum(int(float(r['punkty'] or 0)) for r in rr)
+            if not p:
+                zera += 1
+                continue
             kto = ', '.join(f'{link_k(r["kolarz"], 1)} {r["punkty"]}' for r in rr if r.get('kolarz'))
             uw = rr[0].get('uwagi', '')
             w.append(f'<tr><td class="n">{i}.</td><td>{link_d(d, 1)}<br><span class="mal">{kto}</span>'
@@ -558,6 +598,8 @@ def main():
                      f'<td class="n">{rr[0].get("startowe_druzyny", "")}</td></tr>')
         t += '<h2>Drużyny Peloton Dynasty</h2>' + tabela(['#', 'Drużyna', '#Punkty', '#Startowe'], w,
                                                           pusty='Wyścig nie jest jeszcze rozliczony w grze.')
+        if zera:
+            t += f'<p class="mal">Bez punktów: {zera} drużyn (szczegóły na stronach drużyn).</p>'
         if a:
             top = sorted(a['pkt'].items(), key=lambda x: -x[1])[:30]
             w = []
@@ -570,6 +612,40 @@ def main():
                          f'<td class="n">{p}</td></tr>')
             t += '<h2>Najwięcej punktów wg skali gry</h2>' + tabela(
                 ['Kolarz', '~Ekipa (świat)', '#Miejsce', 'Drużyna PD', '#Punkty'], w)
+            NAZWY_TAB = {'Result': 'Wynik', 'Stage': 'Etap', 'GC': 'Klasyfikacja generalna', 'Points': 'Punktowa',
+                         'KOM': 'Górska', 'Youth': 'Młodzieżowa', 'Teams': 'Drużynowa'}
+
+            def wyniki_tabeli(tab, czasowa=True):
+                wiersze = []
+                for n, r in enumerate(tab):
+                    d = w_druzynie.get(r['slug'], ('',))[0]
+                    cz = r.get('czas', '') if czasowa else r.get('pnt', '')
+                    if czasowa and n > 0 and r.get('rnk', '').isdigit():
+                        cz = ('+' + cz) if re.search(r'\d', cz) else ('s.t.' if cz else '')  # ",," na PCS = ten sam czas
+                    pg = a['pkt'].get(r['slug'], 0)
+                    wiersze.append(f'<tr class="{"nasz" if d else ""}"><td class="n">{E(r["rnk"])}</td>'
+                                   f'<td>{flaga_img(r.get("kraj", ""), 1)}{link_k(r["slug"], 1)}</td>'
+                                   f'<td>{link_d(d, 1) if d else "<span class=mal>—</span>"}</td><td class="ukryj mal">{E(r.get("ekipa", ""))}</td>'
+                                   f'<td class="n czas">{E(cz)}</td><td class="n">{pg or ""}</td></tr>')
+                return tabela(['#', 'Kolarz', 'Drużyna PD', '~Ekipa (świat)', '#' + ('Czas' if czasowa else 'Pkt'), '#Pkt gry'], wiersze)
+
+            if not a['etapowy']:
+                tab = next((x['tabele'].get('Result') for x in a['strony'] if x['tabele'].get('Result')), None) \
+                    or next(iter(a['strony'][0]['tabele'].values()), [])
+                t += '<h2>Wyniki</h2>' + wyniki_tabeli(tab)
+            else:
+                ost = a['strony'][-1]['tabele']
+                t += '<h2>Klasyfikacje końcowe</h2>'
+                for k in ('GC', 'Points', 'KOM', 'Youth'):
+                    if ost.get(k):
+                        t += f'<h3>{NAZWY_TAB[k]}</h3>' + wyniki_tabeli(ost[k], k in ('GC', 'Youth'))
+                t += '<h2>Etapy</h2>'
+                for x in a['strony']:
+                    tab = x['tabele'].get('Stage') or x['tabele'].get('Result') or []
+                    if not tab:
+                        continue
+                    nazwa_et = x['czesc'].replace('stage-', 'Etap ').replace('prologue', 'Prolog') or 'Etap'
+                    t += f'<details class="etap"><summary>{E(nazwa_et)} · wygrał {E(nazwa(tab[0]["slug"]))}</summary>{wyniki_tabeli(tab)}</details>'
         zapisz(f'wyscig/{wid}.html', strona(a['nazwa'] if a else wid, t, 1))
 
     w = []
@@ -583,6 +659,33 @@ def main():
                  f'<td>{link_d(najl[0], 0) + " – " + str(najl[1]) if najl else "<span class=mal>nierozliczony</span>"}</td></tr>')
     zapisz('wyniki.html', strona('Wyniki', '<h1>Wyniki</h1><p class="pod">Od najnowszych.</p>' +
                                  tabela(['Data', 'Wyścig', 'Najlepsza drużyna'], w, pusty='Brak rozliczonych wyścigów.')))
+
+    # ----- kalendarz -----
+    MIES = ['', 'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień']
+    dzis = dt.date.today().isoformat()
+    t, mies_akt = '<h1>Kalendarz</h1><p class="pod">Sezon ' + E(sezon) + '. Kliknij rozliczony wyścig, żeby zobaczyć pełne wyniki z drużynami Peloton Dynasty.</p>', ''
+    for r in sorted(gra.czytaj('dane/kalendarz.csv'), key=lambda r: (r['data_startu'], r['wyscig'])):
+        if not r.get('data_startu', '').strip():
+            continue
+        m = r['data_startu'][:7]
+        if m != mies_akt:
+            t += ('</div>' if mies_akt else '') + f'<div class="mies">{MIES[int(m[5:7])]} {m[:4]}</div><div class="kal">'
+            mies_akt = m
+        wid = r.get('pcs', '').strip()
+        d1, d2 = r['data_startu'], r['data_konca'] or r['data_startu']
+        daty = f'{int(d1[8:])}.{d1[5:7]}' + (f'–{int(d2[8:])}.{d2[5:7]}' if d2 != d1 else '')
+        if wid in wg:
+            sumy = defaultdict(int)
+            for x in wg[wid]:
+                sumy[x['druzyna']] += int(float(x['punkty'] or 0))
+            najl = max(sumy.items(), key=lambda x: x[1]) if sumy else None
+            stan = f'<span class="s ok">{E(najl[0]) + " · " + str(najl[1]) + " pkt" if najl and najl[1] else "rozliczony"}</span>'
+            t += f'<a href="wyscig/{wid}.html"><span class="d">{daty}</span><span class="k">{E(r["kategoria"])}</span><b>{E(r["wyscig"])}</b>{stan}</a>'
+        else:
+            stan = '<span class="s">' + ('czeka na wyniki' if d2 < dzis else 'za ' + str((dt.date.fromisoformat(d1) - dt.date.today()).days) + ' dni' if d1 > dzis else 'trwa') + '</span>'
+            t += f'<div class="{"przyszly" if d1 > dzis else ""}"><span class="d">{daty}</span><span class="k">{E(r["kategoria"])}</span><b>{E(r["wyscig"])}</b>{stan}</div>'
+    t += '</div>' if mies_akt else '<p class="pusto">Kalendarz jest pusty.</p>'
+    zapisz('kalendarz.html', strona('Kalendarz', t))
 
     # ----- strona główna -----
     w = [f'<tr><td class="n">{i}.</td><td>{link_d(d, 0)}<br><span class="mal">{E(gracze[d].get("menadzer", ""))}</span></td>'
