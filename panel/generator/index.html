@@ -204,7 +204,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 1
     <p class="hint" style="margin-top:0">Gracz wkleja ten kod przy rejestracji drużyny – z niego odtworzysz dokładnie ten sam strój.</p>
     <input type="text" id="cur" readonly aria-label="Aktualny kod stroju" style="margin-top:6px;font-size:14px">
     <div class="row"><button class="btn pri" id="cpy">Kopiuj kod</button><span class="hint" id="clen" style="align-self:center;margin:0"></span></div>
-    <div class="row"><input type="text" id="paste" placeholder="Wklej kod PD1:…" aria-label="Wklej kod stroju"><button class="btn" id="load">Wczytaj</button></div>
+    <div class="row"><input type="text" id="paste" placeholder="Wklej kod PD2:…" aria-label="Wklej kod stroju"><button class="btn" id="load">Wczytaj</button></div>
     <p id="msg" role="status"></p>
   </div>
 
@@ -237,6 +237,19 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 1
 <script>
 {
 const{DEF,PATS,PAL,FLAGS,kits,jersey,icon,encode,decode,compare,lum,shade,randHex,esc}=PDKit;
+/* ---------- język: PL albo EN (ciasteczko pd_jezyk z panelu, bez niego język przeglądarki) ---------- */
+const EN=(()=>{try{const m=document.cookie.match(/(?:^|;\s*)pd_jezyk=(pl|en)\b/);if(m)return m[1]==='en'}catch(e){}return!/^pl/i.test(navigator.language||'')})();
+const PL2EN={"Generator strojów": "Kit creator", "Peloton Dynasty · strój podstawowy i alternatywny dla nowej drużyny": "Peloton Dynasty · home and away kit for your new team", "Ikony do tabel i wyników (48, 28 i 20 px, podstawowy | alternatywny). Przykładowy wiersz wyników.": "Icons for tables and results (48, 28 and 20 px, home | away). Sample results row.", "Losuj wszystko": "Randomise all", "Losuj kolory": "Random colours", "Losuj sponsorów": "Random sponsors", "Losuj wzór": "Random pattern", "Losuj detale": "Random details", "Obraz PNG": "PNG image", "Kopiuj SVG ikony": "Copy icon SVG", "Stroje drużyny jako obraz PNG": "Team kits as a PNG image", "Kliknij obraz prawym przyciskiem (lub przytrzymaj na telefonie) i wybierz „Zapisz obraz”.": "Right-click the image (or long-press on a phone) and choose “Save image”.", "Drużyna": "Team", "Nazwa drużyny": "Team name", "Kod (3 litery)": "Code (3 letters)", "Kraj": "Country", "Sponsorzy": "Sponsors", "Główny sponsor": "Title sponsor", "Drugi sponsor": "Second sponsor", "Partner 1 (pierś)": "Partner 1 (chest)", "Partner 2 (pierś)": "Partner 2 (chest)", "Partner 3 (rękaw)": "Partner 3 (sleeve)", "Partner 4 (dół)": "Partner 4 (bottom)", "Przód – napisy": "Front – lettering", "Krój": "Typeface", "Gruby (Arial Black)": "Heavy (Arial Black)", "Wąski (Impact)": "Narrow (Impact)", "Szeroki (Verdana)": "Wide (Verdana)", "Lekki (Trebuchet)": "Light (Trebuchet)", "Szeryfowy (Georgia)": "Serif (Georgia)", "Maszynowy (Courier)": "Typewriter (Courier)", "Wielkość liter": "Letter case", "WIELKIE": "UPPERCASE", "Jak wpisano": "As typed", "małe": "lowercase", "Styl sponsora": "Sponsor style", "Płaski": "Flat", "Z obwódką": "Outlined", "Z cieniem": "Shadowed", "Na tabliczce": "On a plate", "Pochylony": "Italic", "Tabliczka + pochylenie": "Plate + italic", "Kolor sponsora": "Sponsor colour", "automatycznie": "automatic", "biały": "white", "czarny": "black", "drugi kolor": "second colour", "akcent": "accent", "Położenie": "Position", "Wysoko (pod kołnierzem)": "High (below collar)", "Środek piersi": "Mid chest", "Nisko (brzuch)": "Low (belly)", "Pod głównym": "Below the title sponsor", "Na dole koszulki": "At the bottom", "Obok głównego": "Next to the title sponsor", "Ukryty": "Hidden", "Emblemat": "Emblem", "brak": "none", "romb": "diamond", "koło": "circle", "pierścień": "ring", "trójkąt": "triangle", "dwa skosy": "two slashes", "gwiazda": "star", "fala": "wave", "kwadrat": "square", "szczyt": "peak", "błyskawica": "lightning", "liść": "leaf", "Emblemat – gdzie": "Emblem – where", "Przed nazwą": "Before the name", "Nad nazwą": "Above the name", "Za nazwą": "After the name", "Wielkość sponsora": "Sponsor size", "Kolor drobnych logotypów": "Small logo colour", "jak napisy": "like lettering", "Logotypy partnerów": "Partner logos", "wszystkie": "all", "tylko pierś": "chest only", "Kod drużyny na rękawie": "Team code on sleeve", "kod (np. KAL)": "code (e.g. KAL)", "partner 3 na obu rękawach": "partner 3 on both sleeves", "Kolory": "Colours", "Główny": "Main", "Drugi": "Second", "Akcent": "Accent", "Kolor napisów (ogólny)": "Lettering colour (general)", "Wzór": "Pattern", "Kolor wzoru": "Pattern colour", "ciemniejszy główny": "darker main", "jaśniejszy główny": "lighter main", "Odbicie": "Mirror", "normalnie": "normal", "lustro poziomo": "mirror horizontally", "do góry nogami": "upside down", "Intensywność": "Intensity", "Przetasuj układ wzoru": "Reshuffle pattern layout", "Przetasowanie zmienia wzory losowe (plamy, trójkąty, glitch, prędkość, konfetti).": "Reshuffling changes the random patterns (camo, triangles, glitch, speed, confetti).", "Druga warstwa": "Second layer", "Kolor": "Colour", "Detale przodu": "Front details", "Kołnierz": "Collar", "jak koszulka": "like the jersey", "flaga": "flag", "dwa paski": "two stripes", "Mankiety": "Cuffs", "pas + linia": "band + line", "pas": "band", "trzy paski": "three stripes", "szeroki pas": "wide band", "Dół koszulki": "Jersey hem", "Zamek": "Zip", "ukryty": "hidden", "Panele boczne": "Side panels", "przyciemnione": "darkened", "Rękawy": "Sleeves", "ciemniejsze": "darker", "Cieniowanie": "Shading", "mocne": "strong", "lekkie": "light", "Szwy": "Seams", "widoczne": "visible", "ukryte": "hidden", "Flaga": "Flag", "Flaga na piersi": "Flag on chest", "nie": "no", "tak": "yes", "Flaga działa na kołnierzu, mankietach i dole koszulki – osobno dla każdego.": "The flag option works on the collar, cuffs and hem – separately for each.", "Strój alternatywny": "Away kit", "Wariant": "Variant", "Biały z kolorami drużyny": "White with team colours", "Ciemny": "Dark", "Odwrócone kolory": "Swapped colours", "Własne kolory": "Custom colours", "Kod stroju": "Kit code", "Gracz wkleja ten kod przy rejestracji drużyny – z niego odtworzysz dokładnie ten sam strój.": "Paste this code when registering your team – it recreates exactly this kit.", "Aktualny kod stroju": "Current kit code", "Kopiuj kod": "Copy code", "Wklej kod PD1:…": "Paste a PD2:… code", "Wklej kod stroju": "Paste a kit code", "Wczytaj": "Load", "Kontrola podobieństwa": "Similarity check", "Wklej kody zatwierdzonych drużyn, jeden w linii. Każda zmiana stroju jest od razu porównywana z listą (kolory z uwzględnieniem wzoru i rękawów, wzór, nazwa, kod). Lista zostaje tylko w tej przeglądarce.": "Paste the codes of approved teams, one per line. Every change is compared with the list straight away (colours incl. pattern and sleeves, pattern, name, code). The list stays in this browser only.", "Kody zatwierdzonych drużyn": "Approved team codes", "Dodaj ten strój do listy": "Add this kit to the list", "Propozycje": "Suggestions", "Nowe propozycje": "New suggestions", "Kliknij, żeby przejąć cały projekt (nazwy sponsorów są zmyślone).": "Click to take over the whole design (sponsor names are made up).", "Strój podstawowy": "Home kit", "Bez nazwy": "Unnamed", "znaków": "characters", "Paleta": "Palette", "Skopiowano kod stroju.": "Kit code copied.", "Nie udało się skopiować automatycznie – kod jest zaznaczony w polu poniżej.": "Could not copy automatically – the code is selected in the field below.", "Wczytano strój drużyny": "Loaded the kit of", "To nie jest poprawny kod stroju": "This is not a valid kit code", "Ten sam kod drużyny": "Same team code", "Ta sama nazwa drużyny": "Same team name", "Prawie identyczny strój": "Nearly identical kit", "Podobny strój": "Similar kit", "Podobny do ich stroju alternatywnego": "Similar to their away kit", "Wyraźnie inny": "Clearly different", "Lista jest pusta – wklej kody zatwierdzonych drużyn albo dodaj obecny strój.": "The list is empty – paste approved team codes or add the current kit.", "Uwaga: kolizja z zatwierdzoną drużyną.": "Warning: clash with an approved team.", "Są podobne stroje – warto coś zmienić.": "There are similar kits – consider changing something.", "Brak podobnych strojów.": "No similar kits.", "Sprawdzono": "Checked", "strój": "kit", "strojów": "kits", "kodów nieczytelnych": "unreadable codes", "bez nazwy": "unnamed", "Ten strój już jest na liście.": "This kit is already on the list.", "Dodano strój do listy.": "Kit added to the list.", "Skopiowano SVG ikony.": "Icon SVG copied.", "Kod SVG ikony jest zaznaczony w polu poniżej – skopiuj go ręcznie.": "The icon SVG is selected in the field below – copy it manually.", "Gotowe?": "Done?", "Strój zapisuje się sam w tej przeglądarce. W formularzu zgłoszenia kliknij „Wczytaj strój z kreatora”.": "Your kit is saved automatically in this browser. In the team form click “Load kit from creator”.", "Zgłoś drużynę z tym strojem →": "Create a team with this kit →", "Lista zawiera stroje wszystkich drużyn już zgłoszonych do gry – każda zmiana jest od razu z nimi porównywana.": "The list holds the kits of all teams already registered – every change is compared with them straight away.", "Przejście": "Fade", "Przejście ukośne": "Diagonal fade", "Dwukolor": "Two-tone", "Pół ukośnie": "Half diagonal", "Pół na pół": "Half and half", "Plaster": "Honeycomb", "Raster": "Halftone", "Góry": "Mountains", "Poziomice": "Contours", "Fale": "Waves", "Pasy przy zamku": "Zip stripes", "Pas pionowy": "Vertical band", "Prążki": "Pinstripes", "Skośne pasy": "Diagonal stripes", "Obręcze": "Hoops", "Pas na piersi": "Chest band", "Szarfa": "Sash", "Krokiew": "Chevron", "Zygzak": "Zigzag", "Ramiona": "Yoke", "Krzyż": "Cross", "Romby": "Argyle", "Szachownica": "Checkerboard", "Promienie": "Rays", "Łuski": "Scales", "Trójkąty": "Triangles", "Plamy": "Camo", "Prędkość": "Speed", "Konfetti": "Confetti", "Okręgi": "Circles", "Gładki": "Plain", "Polska": "Poland", "Niemcy": "Germany", "Francja": "France", "Włochy": "Italy", "Belgia": "Belgium", "Holandia": "Netherlands", "Hiszpania": "Spain", "Kolumbia": "Colombia", "Słowenia": "Slovenia", "Dania": "Denmark", "Norwegia": "Norway", "Czechy": "Czechia", "Słowacja": "Slovakia", "Szwajcaria": "Switzerland", "W. Brytania": "Great Britain", "Irlandia": "Ireland", "Portugalia": "Portugal", "Ukraina": "Ukraine", "Litwa": "Lithuania", "Ekwador": "Ecuador", "Erytrea": "Eritrea", "RPA": "South Africa", "Kolory drużyny": "Team colours"};
+const tt=s=>EN&&PL2EN[s]!==undefined?PL2EN[s]:s;
+if(EN){
+  document.documentElement.lang='en';document.title='Peloton Dynasty – kit creator';
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+  for(const n of ns){if(n.parentElement.closest('svg,script,style'))continue;const k=n.nodeValue.trim();if(k&&PL2EN[k]!==undefined)n.nodeValue=n.nodeValue.replace(k,PL2EN[k])}
+  document.querySelectorAll('[placeholder],[aria-label],[alt]').forEach(el=>{for(const a of['placeholder','aria-label','alt']){const v=el.getAttribute(a);if(v&&PL2EN[v]!==undefined)el.setAttribute(a,PL2EN[v])}});
+}
+if(document.querySelector('meta[name="pd-panel"]')){const a=document.createElement('a');a.href='/jezyk?l='+(EN?'pl':'en')+'&r=/generator/';a.textContent=EN?'PL':'EN';a.title=EN?'Polski':'English';
+  a.style.cssText='margin-left:auto;font:700 13px/1 Barlow,sans-serif;letter-spacing:.08em;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none';document.querySelector('.top').appendChild(a)}
+
 const $=id=>document.getElementById(id);
 const R=a=>a[Math.floor(Math.random()*a.length)];
 const SA=['Vel','Nor','Kal','Tre','Bra','Ost','Mar','Zen','Lu','Dra','Sel','Ard','Fen','Cor','Vix','Ha','Pol','Rim','Sto','Alv','Gre','Tor','Mi','Sar','Ul','Ber','Qua','Jo'];
@@ -248,31 +261,32 @@ const word=()=>{let w=R(SA)+R(SB)+R(SC);return w.length>9?w.slice(0,9):w};
 const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
 let S={...DEF};
 try{const s=JSON.parse(localStorage.getItem('pd-kit')||'null');if(s&&typeof s==='object')for(const k in DEF)if(typeof s[k]==='string')S[k]=s[k]}catch(e){}
+if(EN&&S.country===DEF.country)S.country='Poland';
 
 let uid=0,patsKey='',simT=0;
 function render(){
   const[h,a]=kits(S);
-  $('k1').innerHTML=jersey(S,h,'m1')+'<p>Strój podstawowy</p>';
-  $('k2').innerHTML=jersey(S,a,'m2')+'<p>Strój alternatywny</p>';
-  $('tName').textContent=S.name||'Bez nazwy';
+  $('k1').innerHTML=jersey(S,h,'m1')+'<p>'+tt('Strój podstawowy')+'</p>';
+  $('k2').innerHTML=jersey(S,a,'m2')+'<p>'+tt('Strój alternatywny')+'</p>';
+  $('tName').textContent=S.name||tt('Bez nazwy');
   $('tMeta').innerHTML=`<span class="code">${esc((S.code||'---').toUpperCase())}</span>${esc(S.country||'')}`;
   $('stage').style.setProperty('--glow',shade(S.c1,lum(S.c1)>.5?.35:.6));
   const key=[S.c1,S.c2,S.c3,S.pattern,S.pc,S.pint,S.pmir,S.seed,S.collar,S.cuff,S.hem,S.sides,S.sleeves,S.shade,S.flag,S.zip,S.ink].join('|');
-  if(key!==patsKey){patsKey=key;const tk={...S,l2:'none'};$('pats').innerHTML=PATS.map(([id,n])=>`<button class="pat" data-p="${id}" aria-pressed="${S.pattern===id}">${jersey({...tk,pattern:id},h,'t'+id,1)}${n}</button>`).join('')}
+  if(key!==patsKey){patsKey=key;const tk={...S,l2:'none'};$('pats').innerHTML=PATS.map(([id,n])=>`<button class="pat" data-p="${id}" aria-pressed="${S.pattern===id}">${jersey({...tk,pattern:id},h,'t'+id,1)}${tt(n)}</button>`).join('')}
   $('altC').style.display=S.alt==='custom'?'grid':'none';
   document.querySelectorAll('[data-k]').forEach(el=>{if(document.activeElement!==el&&S[el.dataset.k]!==undefined)el.value=S[el.dataset.k]});
   const ic=v=>[48,28,20].map(z=>icon(S,v,z)).join('');
   $('icD').innerHTML=ic('home')+'<i></i>'+ic('alt');
   $('icL').innerHTML=ic('home')+'<i></i>'+ic('alt');
-  $('sample').innerHTML=`<span>J. Nowak</span> ${icon(S,'home',20)} <span>${esc(S.name||'Drużyna')}</span> <span class="t">4:12:33</span>`;
-  const cc=encode(S);$('cur').value=cc;$('clen').textContent=cc.length+' znaków';
+  $('sample').innerHTML=`<span>J. Nowak</span> ${icon(S,'home',20)} <span>${esc(S.name||tt('Drużyna'))}</span> <span class="t">4:12:33</span>`;
+  const cc=encode(S);$('cur').value=cc;$('clen').textContent=cc.length+' '+tt('znaków');
   $('png').style.display='none';
   clearTimeout(simT);simT=setTimeout(updSim,120);
   try{localStorage.setItem('pd-kit',JSON.stringify(S))}catch(e){}
 }
-$('sws').innerHTML=PAL.map((p,i)=>`<button class="sw" data-i="${i}" aria-label="Paleta ${i+1}">${p.map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
-$('p2sel').innerHTML='<option value="none">brak</option>'+PATS.filter(p=>p[0]!=='plain').map(([id,n])=>`<option value="${id}">${n}</option>`).join('');
-$('flagSel').innerHTML=Object.entries(FLAGS).map(([id,[n]])=>`<option value="${id}">${n}</option>`).join('');
+$('sws').innerHTML=PAL.map((p,i)=>`<button class="sw" data-i="${i}" aria-label="${tt('Paleta')} ${i+1}">${p.map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+$('p2sel').innerHTML='<option value="none">'+tt('brak')+'</option>'+PATS.filter(p=>p[0]!=='plain').map(([id,n])=>`<option value="${id}">${tt(n)}</option>`).join('');
+$('flagSel').innerHTML=Object.entries(FLAGS).map(([id,[n]])=>`<option value="${id}">${tt(n)}</option>`).join('');
 
 function rCol(t){
   if(Math.random()<.8){let p=[...R(PAL)];if(Math.random()<.35)p=[p[1],p[0],p[2]];[t.c1,t.c2,t.c3]=p}
@@ -306,8 +320,8 @@ $('shuf').onclick=()=>{S.seed=String(1+Math.floor(Math.random()*9999));render()}
 
 const enc=()=>encode(S);
 const msg=t=>{$('msg').textContent=t};
-$('cpy').onclick=async()=>{const c=enc();try{await navigator.clipboard.writeText(c);msg('Skopiowano kod stroju.')}catch(e){$('paste').value=c;$('paste').select();msg('Nie udało się skopiować automatycznie – kod jest zaznaczony w polu poniżej.')}};
-$('load').onclick=()=>{try{S=decode($('paste').value);render();msg('Wczytano strój drużyny '+(S.name||'')+'.')}catch(e){msg('To nie jest poprawny kod stroju ('+e.message+').')}};
+$('cpy').onclick=async()=>{const c=enc();try{await navigator.clipboard.writeText(c);msg(tt('Skopiowano kod stroju.'))}catch(e){$('paste').value=c;$('paste').select();msg(tt('Nie udało się skopiować automatycznie – kod jest zaznaczony w polu poniżej.'))}};
+$('load').onclick=()=>{try{S=decode($('paste').value);render();msg(tt('Wczytano strój drużyny')+' '+(S.name||'')+'.')}catch(e){msg(tt('To nie jest poprawny kod stroju')+' ('+e.message+').')}};
 
 $('mkPng').onclick=()=>{
   const[h,a]=kits(S),inner=(k,P)=>jersey(S,k,P).replace('<svg ','<svg width="400" height="420" ');
@@ -320,33 +334,33 @@ $('mkPng').onclick=()=>{
 let props=[];
 function makeProps(){
   props=Array.from({length:12},()=>rAll({...S}));
-  $('plist').innerHTML=props.map((p,i)=>`<button class="prop" data-i="${i}">${jersey(p,kits(p)[0],'p'+(uid++))}<b>${esc(p.name)}</b><small>${esc(p.code)} · ${esc(PATS.find(x=>x[0]===p.pattern)[1])}</small></button>`).join('');
+  $('plist').innerHTML=props.map((p,i)=>`<button class="prop" data-i="${i}">${jersey(p,kits(p)[0],'p'+(uid++))}<b>${esc(p.name)}</b><small>${esc(p.code)} · ${esc(tt(PATS.find(x=>x[0]===p.pattern)[1]))}</small></button>`).join('');
 }
 $('plist').addEventListener('click',e=>{const b=e.target.closest('.prop');if(b){S={...props[b.dataset.i],country:S.country};render();window.scrollTo({top:0,behavior:'smooth'})}});
 $('more').onclick=makeProps;
-const lvl=r=>r.sameCode?['bad','Ten sam kod drużyny']:r.sameName?['bad','Ta sama nazwa drużyny']:r.sim>=.85?['bad','Prawie identyczny strój']:r.sim>=.72?['warn','Podobny strój']:r.simAlt>=.85?['warn','Podobny do ich stroju alternatywnego']:['ok','Wyraźnie inny'];
+const lvl=r=>r.sameCode?['bad',tt('Ten sam kod drużyny')]:r.sameName?['bad',tt('Ta sama nazwa drużyny')]:r.sim>=.85?['bad',tt('Prawie identyczny strój')]:r.sim>=.72?['warn',tt('Podobny strój')]:r.simAlt>=.85?['warn',tt('Podobny do ich stroju alternatywnego')]:['ok',tt('Wyraźnie inny')];
 function updSim(){
   const lines=$('list').value.split('\n').map(t=>t.trim()).filter(Boolean);
-  if(!lines.length){$('simOut').innerHTML='<p class="hint">Lista jest pusta – wklej kody zatwierdzonych drużyn albo dodaj obecny strój.</p>';return}
+  if(!lines.length){$('simOut').innerHTML='<p class="hint">'+tt('Lista jest pusta – wklej kody zatwierdzonych drużyn albo dodaj obecny strój.')+'</p>';return}
   const{list,bad}=compare(S,lines);
   const hits=list.filter(r=>r.sameCode||r.sameName||r.sim>=.6||r.simAlt>=.85).slice(0,8);
   const worst=list.find(r=>r.sameCode||r.sameName||r.sim>=.85)?'bad':list.find(r=>r.sim>=.72||r.simAlt>=.85)?'warn':'ok';
-  const head={bad:'Uwaga: kolizja z zatwierdzoną drużyną.',warn:'Są podobne stroje – warto coś zmienić.',ok:'Brak podobnych strojów.'}[worst];
-  $('simOut').innerHTML=`<p class="sum ${worst}">${head} Sprawdzono ${list.length} ${list.length===1?'strój':'strojów'}${bad?`, ${bad} kodów nieczytelnych`:''}.</p>`+hits.map(r=>{const[c,t]=lvl(r);return`<div class="sim ${c}">${icon(r.s,'home',40)}<div><b>${esc(r.s.name||'bez nazwy')}</b> <small>${esc(r.s.code)}</small><br><span>${t}</span></div><strong>${Math.round(r.sim*100)}%</strong></div>`}).join('');
+  const head=tt({bad:'Uwaga: kolizja z zatwierdzoną drużyną.',warn:'Są podobne stroje – warto coś zmienić.',ok:'Brak podobnych strojów.'}[worst]);
+  $('simOut').innerHTML=`<p class="sum ${worst}">${head} ${tt('Sprawdzono')} ${list.length} ${tt(list.length===1?'strój':'strojów')}${bad?`, ${bad} ${tt('kodów nieczytelnych')}`:''}.</p>`+hits.map(r=>{const[c,t]=lvl(r);return`<div class="sim ${c}">${icon(r.s,'home',40)}<div><b>${esc(r.s.name||tt('bez nazwy'))}</b> <small>${esc(r.s.code)}</small><br><span>${t}</span></div><strong>${Math.round(r.sim*100)}%</strong></div>`}).join('');
 }
 try{$('list').value=localStorage.getItem('pd-list')||''}catch(e){}
 $('list').addEventListener('input',()=>{try{localStorage.setItem('pd-list',$('list').value)}catch(e){}updSim()});
-$('addMe').onclick=()=>{const c=encode(S),v=$('list').value.trim();if(v.split('\n').map(t=>t.trim()).includes(c)){msg2('Ten strój już jest na liście.');return}$('list').value=(v?v+'\n':'')+c;try{localStorage.setItem('pd-list',$('list').value)}catch(e){}msg2('Dodano strój do listy.');updSim()};
+$('addMe').onclick=()=>{const c=encode(S),v=$('list').value.trim();if(v.split('\n').map(t=>t.trim()).includes(c)){msg2(tt('Ten strój już jest na liście.'));return}$('list').value=(v?v+'\n':'')+c;try{localStorage.setItem('pd-list',$('list').value)}catch(e){}msg2(tt('Dodano strój do listy.'));updSim()};
 const msg2=t=>{$('msg2').textContent=t};
-$('cpyIcon').onclick=async()=>{const t=icon(S,'home',24);try{await navigator.clipboard.writeText(t);msg('Skopiowano SVG ikony.')}catch(e){$('paste').value=t;$('paste').select();msg('Kod SVG ikony jest zaznaczony w polu poniżej – skopiuj go ręcznie.')}};
+$('cpyIcon').onclick=async()=>{const t=icon(S,'home',24);try{await navigator.clipboard.writeText(t);msg(tt('Skopiowano SVG ikony.'))}catch(e){$('paste').value=t;$('paste').select();msg(tt('Kod SVG ikony jest zaznaczony w polu poniżej – skopiuj go ręcznie.'))}};
 
 /* tryb panelu: kreator hostowany w panelu gry (meta pd-panel) – lista strojów z panelu i link do zgłoszenia */
 if(document.querySelector('meta[name="pd-panel"]')){
   const box=document.createElement('div');box.className='box';
-  box.innerHTML='<h3>Gotowe?</h3><p class="hint" style="margin-top:0">Strój zapisuje się sam w tej przeglądarce. W formularzu zgłoszenia kliknij „Wczytaj strój z kreatora”.</p><div class="row"><a class="btn pri" href="/zaloz" style="display:inline-flex;align-items:center;text-decoration:none">Zgłoś drużynę z tym strojem →</a></div>';
+  box.innerHTML='<h3>'+tt('Gotowe?')+'</h3><p class="hint" style="margin-top:0">'+tt('Strój zapisuje się sam w tej przeglądarce. W formularzu zgłoszenia kliknij „Wczytaj strój z kreatora”.')+'</p><div class="row"><a class="btn pri" href="/zaloz" style="display:inline-flex;align-items:center;text-decoration:none">'+tt('Zgłoś drużynę z tym strojem →')+'</a></div>';
   document.querySelector('.side').prepend(box);
   fetch('/api/stroje').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.stroje)return;$('list').value=j.stroje.map(x=>x.kod).join('\n');$('list').readOnly=true;$('addMe').style.display='none';
-    $('list').previousElementSibling.textContent='Lista zawiera stroje wszystkich drużyn już zgłoszonych do gry – każda zmiana jest od razu z nimi porównywana.';updSim()}).catch(()=>{});
+    $('list').previousElementSibling.textContent=tt('Lista zawiera stroje wszystkich drużyn już zgłoszonych do gry – każda zmiana jest od razu z nimi porównywana.');updSim()}).catch(()=>{});
 }
 render();makeProps();
 }
