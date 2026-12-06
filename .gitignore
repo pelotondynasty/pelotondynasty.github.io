@@ -7,3 +7,6 @@ __pycache__/
 strona/
 dane/kalendarz_poprzedni.csv
 problemy.txt
+narzedzia/node_modules/
+narzedzia/package-lock.json
+narzedzia/package.json

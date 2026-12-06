@@ -25,3 +25,20 @@ CREATE TABLE IF NOT EXISTS zgloszenia_druzyn (
   decyzja TEXT
 );
 CREATE INDEX IF NOT EXISTS zgl_discord ON zgloszenia_druzyn(discord_id);
+CREATE TABLE IF NOT EXISTS rundy (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nazwa TEXT NOT NULL,
+  termin TEXT NOT NULL,          -- UTC ISO
+  drand INTEGER NOT NULL,        -- runda drand quicknet otwierająca koperty (termin + ok. 1 min)
+  status TEXT NOT NULL DEFAULT 'otwarta',   -- otwarta / rozstrzygnieta
+  wynik TEXT,
+  utworzono TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS oferty (
+  runda_id INTEGER NOT NULL,
+  discord_id TEXT NOT NULL,
+  druzyna TEXT NOT NULL,
+  koperta TEXT NOT NULL,
+  wyslano TEXT NOT NULL,
+  PRIMARY KEY (runda_id, discord_id)
+);

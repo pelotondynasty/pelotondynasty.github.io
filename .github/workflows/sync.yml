@@ -27,6 +27,15 @@ jobs:
           SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
           PYTHONIOENCODING: utf-8
         run: python panel_sync.py
+      - name: Biblioteka kopert czasowych
+        working-directory: narzedzia
+        run: npm install --no-save --no-audit --no-fund tlock-js@0.9.0
+      - name: Rozstrzygnij okna ofert
+        env:
+          SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
+          PD_SEKRETY: ${{ secrets.SEKRETY }}
+          PYTHONIOENCODING: utf-8
+        run: python panel_oferty.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Zapis i odświeżenie strony
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,7 +46,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Brak zmian."
           else
-            git commit -m "Panel: nowe drużyny"
+            git commit -m "Panel: drużyny i oferty"
             git push
             gh workflow run strona.yml
           fi

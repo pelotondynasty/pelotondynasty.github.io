@@ -81,4 +81,31 @@ legend{font:700 15px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;p
 .stopka{color:#5d5a55;font-size:13px;padding:30px 22px 40px;border-top:1px solid #1f2127}
 @media(max-width:720px){.gora .w{gap:12px}nav a{padding:8px 7px;font-size:13px}.kto span{display:none}.liczniki{grid-template-columns:repeat(2,1fr)}
 .pola{grid-template-columns:1fr}.barwy-uklad{grid-template-columns:1fr}.kafel.duzy{flex-direction:column;align-items:flex-start}.naglowek-druzyny{flex-direction:column;align-items:flex-start}}
+.komunikat.info{background:rgba(120,160,255,.07);border-color:rgba(120,160,255,.3);color:#c9d6f5}
+.komunikat.ok{background:rgba(95,191,143,.1);border-color:rgba(95,191,143,.4);color:#b9e6cd}
+.komunikat.uwaga{background:rgba(242,201,76,.08);border-color:rgba(242,201,76,.35);color:#f3e2a8}
+.pasek{position:sticky;top:62px;z-index:4;display:grid;grid-template-columns:repeat(5,1fr) auto;gap:1px;background:var(--linia);border:1px solid var(--linia);border-radius:var(--r);overflow:hidden;margin:6px 0 16px;box-shadow:0 14px 30px -18px #000}
+.pasek>div{background:var(--panel);padding:12px 16px;display:flex;flex-direction:column;justify-content:center}
+.pasek span{font:600 11px/1 var(--fh);letter-spacing:.16em;text-transform:uppercase;color:var(--szary)}
+.pasek strong{font:700 24px/1.25 var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pasek .zle{color:var(--czerw)}.pasek .uwaga{color:var(--akcent)}
+.pasek .p-akcja{padding:10px 12px}.pasek .p-akcja .przycisk{padding:12px 16px;box-shadow:none}
+.pasek .p-akcja b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#16130a;color:var(--akcent);font-size:14px;padding:0 6px}
+.filtry{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.filtry #szukaj{flex:1;min-width:220px}
+.przelacznik{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font:500 14px var(--fn);color:var(--tekst);cursor:pointer}
+.przelacznik input{width:18px;height:18px;accent-color:var(--akcent)}
+table.rynek td{padding:7px 16px}
+tr.drogi td{color:#7a5149}tr.drogi .fl{opacity:.4}
+tr.wkoszu td{background:rgba(242,201,76,.06)}
+input.kwota{width:110px;padding:7px 10px;text-align:right;font:600 15px var(--fm)}
+tr.wkoszu input.kwota{border-color:rgba(242,201,76,.6)}
+.znaczek{color:var(--akcent);font-weight:700}
+.usun{background:none;border:0;color:var(--szary);font-size:22px;cursor:pointer;line-height:1}.usun:hover{color:var(--czerw)}
+.akcje{display:flex;justify-content:space-between;gap:12px;margin:16px 0;flex-wrap:wrap}
+.srodek{text-align:center}
+kbd{font:600 12px var(--fm);background:var(--panel2);border:1px solid var(--linia);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.nowa-runda{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}.nowa-runda input[name=nazwa]{flex:1;min-width:220px}
+@media(max-width:820px){.pasek{grid-template-columns:repeat(3,1fr)}.pasek .p-akcja{grid-column:1/-1}.pasek strong{font-size:19px}}
+#dymek{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;transition:.25s;background:#2a1714;border:1px solid rgba(229,98,79,.5);color:#f6c3b9;padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw;box-shadow:0 18px 40px -12px #000;pointer-events:none}
+#dymek.widoczny{opacity:1;transform:translate(-50%,0)}
 `;

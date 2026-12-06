@@ -212,6 +212,7 @@ def main(a):
     wolni = lista_wolnych()
     baza = gra.baza()
     nowi_w_bazie = {}  # kolarze spoza bazy z ofert (pkt 5.1)
+    sezon = int(gra.liczba('sezon', 2027))
     zmiany = {}
     for r in gra.czytaj('stan/transfery.csv'):
         if r['sezon'] == str(sezon):

@@ -610,6 +610,13 @@ def main():
                        'kontrakt': round(k['kontrakt']), 'wartosc': round(wart.get(k['slug'], {}).get('wartosc', 0))}
                       for k in sorted(sklady.get(d, []), key=lambda k: -k['kontrakt'])],
         }
+    dane['zasady'] = {k: gra.liczba(k, d) for k, d in [('limit_skladu', 30), ('ofert_ponad_wolne', 10), ('debet', 500),
+                      ('oplata_miejsce', 50), ('budzet_startowy', 25000), ('cena_wywolawcza_proc', 70)]}
+    from oferty import lista_wolnych
+    # wolni zawodnicy dla okna ofert: [slug, PD, nazwisko, kraj, rocznik, wartość, cena wywoławcza]
+    dane['wolni'] = sorted(([s_, gra.pd(s_), w_['kolarz'], kraj_info(w_.get('kraj', ''))[0], w_.get('rocznik', ''),
+                             round(w_['wartosc']), gra.cena_wywolawcza(w_['wartosc'])]
+                            for s_, w_ in lista_wolnych().items()), key=lambda x: -x[5])
     zapisz('dane.json', json.dumps(dane, ensure_ascii=False, separators=(',', ':')))
 
     print(f'Gotowe: {len(lista)} kolarzy, {len(ranking)} drużyn, {len(kolejnosc)} wyścigów.')

@@ -3,6 +3,7 @@
 // Dane gry (składy, kasa, punkty) czyta z dane.json na stronie gry (budowanej przez strona.py na GitHubie).
 import { KRAJE } from './kraje.js';
 import { CSS } from './styl.js';
+import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
 const KRAJ = Object.fromEntries(KRAJE);
 const WZORY = { jednolita: 'Jednolita', pas: 'Pas poziomy', szarfa: 'Szarfa', pasy: 'Pasy pionowe', ramiona: 'Kolorowe ramiona' };
@@ -102,7 +103,7 @@ const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="
 // ---------- szablon ----------
 function strona(env, s, tytul, tresc, { admin = false } = {}) {
   const nav = s
-    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
+    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
     : `<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`;
   const kto = s
     ? `<div class="kto">${s.avatar ? `<img src="https://cdn.discordapp.com/avatars/${E(s.id)}/${E(s.avatar)}.png?size=64" alt="">` : ''}<span>${E(s.nazwa)}</span><a class="wyloguj" href="/auth/logout">Wyloguj</a></div>`
@@ -134,6 +135,7 @@ async function start(req, env, s) {
   const dane = await daneGry(env);
   const moja = mojaDruzyna(dane, s);
   const zgl = await env.DB.prepare("SELECT * FROM zgloszenia_druzyn WHERE discord_id=? ORDER BY id DESC LIMIT 1").bind(s.id).first();
+  const runda = await otwartaRunda(env);
   let karta;
   if (moja) {
     karta = `<a class="kafel duzy" href="/druzyna">${koszulka(moja.info?.kolor1, moja.info?.kolor2, moja.info?.wzor, 84)}
@@ -149,7 +151,8 @@ async function start(req, env, s) {
   return html(strona(env, s, 'Start', `
 <section class="powitanie">${PROFIL}<p class="nadtytul">Cześć, ${E(s.nazwa)}</p><h1>Pulpit menadżera</h1></section>
 <div class="kafle">${karta}
-<div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Oferty w ciemno</strong><span class="mal">Lista wolnych kolarzy z koszykiem ofert.</span></div>
+${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">Okno otwarte do ${E(poPolsku(runda.termin))}</span><strong>Oferty w ciemno →</strong><span class="mal">${E(runda.nazwa)} – wybierz kolarzy i zapieczętuj oferty.</span></a>`
+  : '<div class="kafel wkrotce"><span class="etykieta">Okno zamknięte</span><strong>Oferty w ciemno</strong><span class="mal">Termin kolejnego okna poda boss.</span></div>'}
 <div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Licytacje</strong><span class="mal">Podbij, pas, pas ostateczny.</span></div>
 <div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia jednym kliknięciem.</span></div>
 </div>`, { admin: jestAdminem(env, s) }));
@@ -270,10 +273,102 @@ ${z.status === 'oczekuje' ? `<form method="post" class="decyzja"><input type="hi
 <input name="powod" placeholder="powód odrzucenia" maxlength="200"><button class="przycisk maly drugi" name="decyzja" value="odrzuc">Odrzuć</button></form>`
     : `<span class="status ${z.status}">${z.status}${z.powod ? ': ' + E(z.powod) : ''}</span>`}</article>`;
   return html(strona(env, s, 'Admin', `
-<section class="powitanie">${PROFIL}<p class="nadtytul">Panel bossa</p><h1>Zgłoszenia drużyn</h1></section>
+<section class="powitanie">${PROFIL}<p class="nadtytul">Panel bossa</p><h1>Admin</h1></section>
+${await sekcjaRund(env)}
+<h2>Drużyny</h2>
 <p class="mal">Przyjęte drużyny automat dopisuje do gry (dane/gracze.csv) co 30 minut albo po ręcznym uruchomieniu „Synchronizuj panel” na GitHubie.</p>
 <h2>Czekają (${czeka.length})</h2>${czeka.map(karta).join('') || '<p class="pusto">Brak nowych zgłoszeń.</p>'}
 <h2>Wszystkie</h2>${wszystkie.filter((z) => z.status !== 'oczekuje').map(karta).join('') || '<p class="pusto">Jeszcze nic.</p>'}`, { admin: true }));
+}
+
+// ---------- oferty w ciemno ----------
+async function oferty(req, env, s) {
+  if (!s) return przekieruj('/auth/login');
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  const tytul = '<section class="powitanie">' + PROFIL + '<p class="nadtytul">Oferty w ciemno</p><h1>Okno transferowe</h1></section>';
+  if (!d) return html(strona(env, s, 'Oferty', tytul + komunikat('info', 'Oferty składa drużyna przyjęta do gry. <a href="/">Wróć na pulpit</a>.'), { admin: jestAdminem(env, s) }));
+  const runda = await otwartaRunda(env);
+  if (!runda) {
+    const ost = await env.DB.prepare("SELECT * FROM rundy ORDER BY termin DESC LIMIT 1").first();
+    return html(strona(env, s, 'Oferty', tytul + komunikat('info', 'Okno ofert jest zamknięte.' + (ost ? ` Ostatnie: ${E(ost.nazwa)} (termin ${E(poPolsku(ost.termin))}) – ${ost.status === 'rozstrzygnieta' ? 'rozstrzygnięte, sprawdź skład.' : 'czeka na otwarcie kopert przez automat.'}` : '')), { admin: jestAdminem(env, s) }));
+  }
+  return html(strona(env, s, 'Oferty', stronaOfert(runda), { admin: jestAdminem(env, s) }));
+}
+
+async function apiRynek(req, env, s) {
+  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  const runda = await otwartaRunda(env);
+  const moja = runda ? await env.DB.prepare('SELECT wyslano FROM oferty WHERE runda_id=? AND discord_id=?').bind(runda.id, s.id).first() : null;
+  return json({ kasa: d.kasa, sklad: (d.sklad || []).length, zasady: dane.zasady || {}, wolni: dane.wolni || [], strona: env.STRONA_URL, wyslano: moja?.wyslano || null });
+}
+
+async function apiOferty(req, env, s) {
+  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  const runda = await otwartaRunda(env);
+  let b;
+  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+  if (!runda || Number(b.runda) !== runda.id) return json({ blad: 'Okno ofert jest już zamknięte.' }, 409);
+  const k = String(b.koperta || '');
+  if (k.length > 60000) return json({ blad: 'Za dużo ofert w jednej kopercie.' }, 413);
+  if (rundaKoperty(k) !== runda.drand) return json({ blad: 'Koperta nie jest zamknięta na termin tego okna.' }, 400);
+  const t = new Date().toISOString();
+  await env.DB.prepare(`INSERT INTO oferty (runda_id, discord_id, druzyna, koperta, wyslano) VALUES (?,?,?,?,?)
+ON CONFLICT(runda_id, discord_id) DO UPDATE SET koperta=excluded.koperta, wyslano=excluded.wyslano, druzyna=excluded.druzyna`).bind(runda.id, s.id, d.nazwa, k, t).run();
+  return json({ ok: true, wyslano: t });
+}
+
+async function adminRundy(req, env) {
+  const f = await req.formData();
+  if (f.get('akcja') === 'usun') {
+    const id = Number(f.get('id'));
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM oferty WHERE runda_id=?').bind(id).first();
+    if (!n.n) await env.DB.prepare("DELETE FROM rundy WHERE id=? AND status='otwarta'").bind(id).run();
+    return przekieruj('/admin');
+  }
+  const nazwa = String(f.get('nazwa') || '').trim().slice(0, 60);
+  const data = String(f.get('data') || ''), godz = String(f.get('godz') || '');
+  if (!nazwa || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !/^\d{2}:\d{2}$/.test(godz)) return przekieruj('/admin');
+  const termin = warszawa(data, godz);
+  if (termin.getTime() < Date.now() + 60000) return przekieruj('/admin');
+  await env.DB.prepare('INSERT INTO rundy (nazwa, termin, drand, utworzono) VALUES (?,?,?,?)').bind(nazwa, termin.toISOString(), rundaDrand(termin.getTime()), teraz()).run();
+  return przekieruj('/admin');
+}
+
+async function sekcjaRund(env) {
+  const r = (await env.DB.prepare('SELECT r.*, (SELECT COUNT(*) FROM oferty o WHERE o.runda_id=r.id) AS koperty FROM rundy r ORDER BY termin DESC LIMIT 20').all()).results || [];
+  const wiersze = r.map((x) => `<tr><td>${E(x.nazwa)}</td><td>${E(poPolsku(x.termin))}</td><td class="n">${x.koperty}</td><td>${x.status === 'rozstrzygnieta' ? '<span class="status przyjeta">rozstrzygnięta</span>' : new Date(x.termin) > new Date() ? '<span class="status">otwarta</span>' : '<span class="status odrzucona">czeka na automat</span>'}</td>
+<td>${x.status === 'otwarta' && !x.koperty ? `<form method="post" action="/admin/rundy"><input type="hidden" name="id" value="${x.id}"><button class="przycisk maly drugi" name="akcja" value="usun">Usuń</button></form>` : ''}</td></tr>`).join('');
+  return `<h2>Okna ofert</h2>
+<form method="post" action="/admin/rundy" class="nowa-runda"><input name="nazwa" placeholder="np. Runda 1 – oferty w ciemno" required maxlength="60">
+<input type="date" name="data" required><input type="time" name="godz" value="20:00" required><button class="przycisk maly" name="akcja" value="dodaj">Otwórz okno</button></form>
+<p class="mal">Termin podajesz w czasie polskim. Koperty otwierają się minutę po terminie (drand), a automat „Synchronizuj panel” rozstrzyga oferty przy najbliższym uruchomieniu – albo od razu, gdy klikniesz Run workflow na GitHubie.</p>
+<div class="tabela"><table><thead><tr><th>Okno</th><th>Termin</th><th class="n">Koperty</th><th>Stan</th><th></th></tr></thead><tbody>${wiersze || '<tr><td colspan="5" class="pusto">Brak okien.</td></tr>'}</tbody></table></div>`;
+}
+
+// API dla automatu: okna po terminie i ich koperty; oznaczenie rozstrzygnięcia
+async function apiRundy(req, env, url) {
+  const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
+  if (!rowne((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), klucz)) return json({ blad: 'brak dostępu' }, 401);
+  if (req.method === 'POST') {
+    const b = await req.json();
+    await env.DB.prepare("UPDATE rundy SET status='rozstrzygnieta', wynik=? WHERE id=?").bind(String(b.wynik || '').slice(0, 20000), Number(b.id)).run();
+    return json({ ok: true });
+  }
+  const gotowe = (await env.DB.prepare("SELECT * FROM rundy WHERE status='otwarta' AND termin <= ? ORDER BY termin").bind(teraz()).all()).results || [];
+  const wynik = [];
+  for (const r of gotowe) {
+    if (czasDrand(r.drand) > new Date()) continue;
+    const k = (await env.DB.prepare('SELECT discord_id, druzyna, koperta, wyslano FROM oferty WHERE runda_id=? ORDER BY wyslano').bind(r.id).all()).results || [];
+    wynik.push({ ...r, koperty: k });
+  }
+  return json({ rundy: wynik });
 }
 
 // ---------- logowanie Discord ----------
@@ -328,6 +423,11 @@ export default {
         case '/druzyna': return druzyna(req, env, s);
         case '/zaloz': return zaloz(req, env, s);
         case '/admin': return admin(req, env, s);
+        case '/admin/rundy': return jestAdminem(env, s) && req.method === 'POST' ? adminRundy(req, env) : przekieruj('/admin');
+        case '/oferty': return oferty(req, env, s);
+        case '/api/rynek': return apiRynek(req, env, s);
+        case '/api/oferty': return req.method === 'POST' ? apiOferty(req, env, s) : json({ blad: 'POST' }, 405);
+        case '/api/rundy': return apiRundy(req, env, url);
         case '/koszulka': return new Response(koszulka(url.searchParams.get('k1'), url.searchParams.get('k2'), url.searchParams.get('w'), 150), { headers: { 'Content-Type': 'image/svg+xml' } });
         case '/auth/login': return logowanie(req, env);
         case '/auth/callback': return powrot(req, env);
