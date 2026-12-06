@@ -25,12 +25,6 @@ CREATE TABLE IF NOT EXISTS zgloszenia_druzyn (
   decyzja TEXT
 );
 CREATE INDEX IF NOT EXISTS zgl_discord ON zgloszenia_druzyn(discord_id);
--- stroje z kreatora (osobna tabela, bo ALTER TABLE nie da się bezpiecznie uruchamiać wielokrotnie)
-CREATE TABLE IF NOT EXISTS stroje_druzyn (
-  zgloszenie_id INTEGER PRIMARY KEY,   -- = zgloszenia_druzyn.id
-  kod TEXT NOT NULL,                   -- kod stroju PD2 z kreatora
-  podobny TEXT                         -- ostrzeżenie dla bossa: podobne stroje w chwili zgłoszenia
-);
 CREATE TABLE IF NOT EXISTS rundy (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   nazwa TEXT NOT NULL,
@@ -68,3 +62,28 @@ CREATE TABLE IF NOT EXISTS zadania (
   utworzono TEXT NOT NULL,
   zakonczono TEXT
 );
+CREATE TABLE IF NOT EXISTS zgloszenia_skladu (
+  wyscig TEXT NOT NULL,
+  discord_id TEXT NOT NULL,
+  druzyna TEXT NOT NULL,
+  sklad TEXT NOT NULL,           -- JSON lista identyfikatorów kolarzy
+  rezerwa TEXT NOT NULL,
+  priorytet INTEGER NOT NULL DEFAULT 0,
+  czas TEXT NOT NULL,
+  PRIMARY KEY (wyscig, discord_id)
+);
+CREATE TABLE IF NOT EXISTS kolarze_spoza (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  runda_id INTEGER NOT NULL,
+  discord_id TEXT NOT NULL,
+  druzyna TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  imie TEXT NOT NULL,
+  data_ur TEXT NOT NULL,
+  kraj TEXT NOT NULL,
+  link TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'oczekuje',   -- oczekuje / przyjety / odrzucony
+  powod TEXT,
+  utworzono TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS spoza_runda ON kolarze_spoza(runda_id);

@@ -212,6 +212,7 @@ def main(a):
     wolni = lista_wolnych()
     baza = gra.baza()
     nowi_w_bazie = {}  # kolarze spoza bazy z ofert (pkt 5.1)
+    odrzuceni = {r['pcs_slug']: r.get('powod', '') for r in gra.czytaj('dane/kolarze_odrzuceni.csv')}
     sezon = int(gra.liczba('sezon', 2027))
     zmiany = {}
     for r in gra.czytaj('stan/transfery.csv'):
@@ -233,6 +234,9 @@ def main(a):
                 problemy.append(f'{d}: nie rozumiem linii „{l}” (wzór: kolarz kwota)')
                 continue
             fraza = m.group(1).strip()
+            if fraza in odrzuceni:
+                problemy.append(f'{d}: {fraza} - zgłoszenie kolarza spoza bazy odrzucone przez bossa ({odrzuceni[fraza]}) - oferta nieważna')
+                continue
             if fraza in gra.koniec_kariery():
                 problemy.append(f'{d}: {fraza} zakończył karierę - oferta nieważna (pkt 2.7)')
                 continue

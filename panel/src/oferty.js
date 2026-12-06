@@ -55,7 +55,18 @@ export function stronaOfert(runda) {
 <select id="kraj"><option value="">Wszystkie kraje</option></select>
 <select id="sort"><option value="w">Wartość ↓</option><option value="c">Cena ↑</option><option value="cd">Cena ↓</option><option value="m">Najmłodsi</option><option value="s">Najstarsi</option><option value="n">Nazwisko</option></select>
 <label class="przelacznik"><input type="checkbox" id="stac"> tylko na mnie stać</label>
+<button class="przycisk maly drugi" id="spoza-otworz" type="button">+ Kolarz spoza bazy</button>
 </div>
+<dialog id="spoza" class="okno"><form method="dialog" id="spoza-f">
+<h2>Kolarz spoza bazy</h2>
+<p class="mal">Najczęściej przyszli 18-latkowie. Zgłoszenie sprawdza boss przed rozstrzygnięciem okna. Kwotę wpiszesz w koszyku – zostaje tajna jak każda oferta. Jeśli kolarza zgłosi kilka drużyn, będzie licytacja.</p>
+<label>Imię i nazwisko<input name="imie" required maxlength="60" placeholder="np. Jan Kowalski"></label>
+<div class="pola"><label>Data urodzenia<input type="date" name="data_ur" required></label>
+<label>Narodowość<select name="kraj" required id="spoza-kraj"><option value="">– wybierz –</option></select></label></div>
+<label>Link potwierdzający<input name="link" type="url" required placeholder="https://www.procyclingstats.com/rider/..."><small>PCS, FirstCycling, CQ Ranking albo inna baza kolarska. Najlepiej PCS – wtedy wyniki same się połączą.</small></label>
+<div id="spoza-blad" class="komunikat blad" hidden></div>
+<div class="akcje"><button class="przycisk drugi" value="anuluj" formnovalidate>Anuluj</button><button class="przycisk" id="spoza-wyslij" value="ok">Zgłoś i dodaj do koszyka</button></div>
+</form></dialog>
 <div class="tabela"><table class="rynek"><thead><tr><th>PD</th><th>Kolarz</th><th class="n">Rocznik</th><th class="n">Wartość</th><th class="n">Cena wyw.</th><th class="n">Twoja oferta</th></tr></thead>
 <tbody id="lista"><tr><td colspan="6" class="pusto">Ładuję zawodników…</td></tr></tbody></table></div>
 <p class="srodek"><button class="przycisk drugi" id="wiecej" hidden>Pokaż więcej</button></p>
@@ -94,8 +105,8 @@ const kraje = [...new Set(R.wolni.map((w) => w[3]).filter(Boolean))].sort();
 $('kraj').innerHTML += kraje.map((k) => '<option value="' + k + '">' + k.toUpperCase() + '</option>').join('');
 if (R.wyslano) pokazStan('Koperta zapieczętowana ' + new Date(R.wyslano).toLocaleString('pl-PL') + '. Możesz ją zastąpić nową do terminu.');
 
-function dymek(t) { let d = document.getElementById('dymek'); if (!d) { d = document.createElement('div'); d.id = 'dymek'; document.body.appendChild(d); }
-  d.textContent = t; d.className = 'widoczny'; clearTimeout(d._t); d._t = setTimeout(() => { d.className = ''; }, 3500); }
+function dymek(t, ok) { let d = document.getElementById('dymek'); if (!d) { d = document.createElement('div'); d.id = 'dymek'; document.body.appendChild(d); }
+  d.textContent = t; d.className = 'widoczny' + (ok ? ' ok' : ''); clearTimeout(d._t); d._t = setTimeout(() => { d.className = ''; }, 3500); }
 function pokazStan(t, typ = 'info') { const el = $('stan-koperty'); el.hidden = false; el.className = 'komunikat ' + typ; el.innerHTML = t; }
 function flaga(k) { return k ? '<img class="fl" src="' + R.strona + '/flagi/' + k + '.svg" alt="">' : ''; }
 function suma() { return Object.values(kosz).reduce((a, k) => a + k + Z.oplata_miejsce, 0); }
@@ -179,6 +190,22 @@ $('wyslij').addEventListener('click', async () => {
     pokaz(false);
   } catch (e) { pokazStan('Nie udało się wysłać: ' + E(e.message) + '. Spróbuj jeszcze raz.', 'blad'); }
   b.disabled = false; b.textContent = 'Zapieczętuj i wyślij oferty';
+});
+// ----- kolarz spoza bazy -----
+$('spoza-kraj').innerHTML += (R.kraje || []).map(([k, n]) => '<option value="' + k + '">' + E(n) + '</option>').join('');
+for (const z of (R.spoza || [])) if (!PO[z.slug]) { PO[z.slug] = [z.slug, 'nowy', z.imie + ' (spoza bazy)', z.kraj, z.data_ur.slice(0, 4), 1, 1]; R.wolni.push(PO[z.slug]); }
+$('spoza-otworz').addEventListener('click', () => { $('spoza-blad').hidden = true; $('spoza').showModal(); });
+$('spoza-f').addEventListener('submit', async (e) => {
+  if (e.submitter?.value !== 'ok') return;
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const r = await fetch('/api/spoza', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(f)) });
+  const j = await r.json();
+  if (!r.ok) { $('spoza-blad').hidden = false; $('spoza-blad').textContent = j.blad || 'Błąd'; return; }
+  PO[j.slug] = [j.slug, 'nowy', j.imie + ' (spoza bazy)', j.kraj, j.data_ur.slice(0, 4), 1, 1];
+  if (!R.wolni.some((w) => w[0] === j.slug)) R.wolni.push(PO[j.slug]);
+  kosz[j.slug] = kosz[j.slug] || 1; zapiszKosz(); pasek();
+  $('spoza').close(); e.target.reset(); pokaz(true); dymek('Dodano do koszyka – wpisz kwotę i zapieczętuj oferty.', true);
 });
 const koniec = new Date(CFG.runda.termin).getTime();
 function zegar() {

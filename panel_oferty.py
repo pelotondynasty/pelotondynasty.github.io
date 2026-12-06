@@ -33,6 +33,22 @@ def main():
         termin_pl = dt.datetime.fromisoformat(r['termin'].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Warsaw'))
         termin_txt = termin_pl.strftime('%Y-%m-%d %H:%M')
         print(f'== {r["nazwa"]} (termin {termin_txt}), kopert: {len(r["koperty"])}')
+        spoza = r.get('spoza', [])
+        czeka = sorted({z['imie'] for z in spoza if z['status'] == 'oczekuje'})
+        if czeka:
+            print(f'Czekam na decyzję bossa o kolarzach spoza bazy: {", ".join(czeka)} (panel -> Admin). Okno rozstrzygnie się po decyzji.')
+            continue
+        przyjeci = {z['slug']: z for z in spoza if z['status'] == 'przyjety'}
+        if przyjeci:
+            for d in gra.dodaj_do_bazy([{'pcs_slug': z['slug'], 'kolarz': z['imie'], 'rocznik': z['data_ur'][:4], 'kraj': z['kraj']}
+                                        for z in przyjeci.values()]):
+                print(f'Nowy kolarz w bazie: {d["pd"]} {d["kolarz"]} ({d["pcs_slug"]})')
+        odrz = [z for z in spoza if z['status'] == 'odrzucony']
+        if odrz:
+            juz = {x['pcs_slug'] for x in gra.czytaj('dane/kolarze_odrzuceni.csv')}
+            nowe = {z['slug']: {'pcs_slug': z['slug'], 'kolarz': z['imie'], 'powod': z.get('powod') or ''} for z in odrz if z['slug'] not in juz}
+            if nowe:
+                gra.dopisz('dane/kolarze_odrzuceni.csv', list(nowe.values()), ['pcs_slug', 'kolarz', 'powod'])
         baza = os.path.join(TU, 'stan', 'oferty_panel', f'runda_{rid}')
         with open(baza + '_koperty.json', 'w', encoding='utf-8') as f:
             json.dump([{'druzyna': k['druzyna'], 'koperta': k['koperta']} for k in r['koperty']], f)

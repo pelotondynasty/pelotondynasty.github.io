@@ -4,16 +4,12 @@
 import { KRAJE } from './kraje.js';
 import { CSS } from './styl.js';
 import { stanWszystkich, sprawdz, minimum, stronaLicytacji } from './licytacje.js';
+import { stronaListy, stronaFormularza, sprawdzZgloszenie, tresc as trescZgloszenia } from './zglos.js';
 import { wyslijBlob, zlecRozliczenie, stronaRozliczen } from './rozlicz.js';
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
-import './pd-kit.js'; // kreator strojów (ten sam plik co /pd-kit.js i /generator/) - ustawia globalThis.PDKit
-const PDKit = globalThis.PDKit;
 
 const KRAJ = Object.fromEntries(KRAJE);
-// stare proste barwy <-> wzory kreatora (dla drużyn bez kodu stroju i dla kolumny "wzor")
-const WZOR_STARY = { jednolita: 'plain', pas: 'band', szarfa: 'sash', pasy: 'pin', ramiona: 'yoke' };
-const WZOR_Z_KREATORA = { band: 'pas', twotone: 'pas', hoops: 'pas', sash: 'szarfa', diag: 'szarfa', pin: 'pasy', stripes: 'pasy', vband: 'pasy', yoke: 'ramiona' };
-const PROG_PODOBNY = 0.72, PROG_ALT = 0.85;
+const WZORY = { jednolita: 'Jednolita', pas: 'Pas poziomy', szarfa: 'Szarfa', pasy: 'Pasy pionowe', ramiona: 'Kolorowe ramiona' };
 const COOKIE = 'pd_sesja';
 const DNI_SESJI = 30;
 
@@ -102,35 +98,6 @@ function koszulka(k1, k2, wzor, rozmiar = 120) {
 <path d="${ksztalt}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
 <path d="M46 2 Q60 16 74 2" fill="none" stroke="${b}" stroke-width="4"/></svg>`;
 }
-// stan stroju drużyny: z kodu kreatora (pole stroj) albo zbudowany ze starych prostych barw
-function stanStroju(x = {}) {
-  if (x.stroj) { try { return PDKit.decode(x.stroj); } catch { /* zły kod - użyj prostych barw */ } }
-  const kol = (k, d) => (/^#[0-9a-f]{6}$/i.test(k || '') ? k : d);
-  return { ...PDKit.DEF, name: x.nazwa || '', code: x.skrot || '', country: KRAJ[x.kraj] || '', sp1: x.sponsor1 || '', sp2: x.sponsor2 || '',
-    p0: '', p1: '', p2: '', p3: '', c1: kol(x.kolor1, '#e8e4da'), c2: kol(x.kolor2, '#14161b'), c3: '#ffffff', pattern: WZOR_STARY[x.wzor] || 'plain',
-    emblem: 'none', logos: 'none', flag: 'team', a1: '#f4f4f2', a2: kol(x.kolor1, '#e8e4da'), a3: kol(x.kolor2, '#14161b') };
-}
-// koszulka drużyny: pełny strój z kreatora (mała = ikona), a bez kodu - stara prosta koszulka
-function koszulkaDruzyny(x = {}, rozmiar = 120) {
-  if (x.stroj) {
-    try { return PDKit.render(x.stroj, { icon: rozmiar < 64, size: rozmiar }).replace('<svg ', '<svg class="koszulka" aria-hidden="true" '); } catch { /* zły kod */ }
-  }
-  return koszulka(x.kolor1, x.kolor2, x.wzor, rozmiar);
-}
-// wszystkie stroje w grze i w zgłoszeniach (do porównań podobieństwa)
-async function listaStrojow(env, dane) {
-  const out = [], byly = new Set();
-  const dodaj = (nazwa, x) => {
-    const k = String(nazwa || '').toLowerCase();
-    if (!k || byly.has(k)) return;
-    byly.add(k);
-    out.push({ nazwa, skrot: x.skrot || '', kod: PDKit.encode(stanStroju({ ...x, nazwa })) });
-  };
-  for (const [nazwa, d] of Object.entries(dane.druzyny || {})) dodaj(nazwa, d.info || {});
-  const r = await env.DB.prepare("SELECT z.nazwa, z.skrot, z.kraj, z.kolor1, z.kolor2, z.wzor, z.sponsor1, z.sponsor2, s.kod AS stroj FROM zgloszenia_druzyn z LEFT JOIN stroje_druzyn s ON s.zgloszenie_id=z.id WHERE z.status IN ('oczekuje','przyjeta') ORDER BY z.id").all();
-  for (const z of r.results || []) dodaj(z.nazwa, z);
-  return out;
-}
 // profil etapu w nagłówku (dekoracja)
 const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 110 L80 104 L150 96 L210 100 L260 82 L300 86 L360 60 L400 66 L450 40 L480 46 L520 22 L560 30 L600 70 L650 78 L700 74 L760 50 L800 54 L840 34 L880 12 L910 18 L960 62 L1010 84 L1060 80 L1110 92 L1200 96 L1200 120 L0 120 Z"/>
@@ -139,8 +106,8 @@ const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="
 // ---------- szablon ----------
 function strona(env, s, tytul, tresc, { admin = false } = {}) {
   const nav = s
-    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a><a href="/licytacje">Licytacje</a><a href="/generator/">Kreator strojów</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
-    : `<a href="/generator/">Kreator strojów</a><a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`;
+    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a><a href="/licytacje">Licytacje</a><a href="/zglos">Zgłoś skład</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
+    : `<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`;
   const kto = s
     ? `<div class="kto">${s.avatar ? `<img src="https://cdn.discordapp.com/avatars/${E(s.id)}/${E(s.avatar)}.png?size=64" alt="">` : ''}<span>${E(s.nazwa)}</span><a class="wyloguj" href="/auth/logout">Wyloguj</a></div>`
     : `<a class="przycisk maly" href="/auth/login">Zaloguj przez Discord</a>`;
@@ -170,19 +137,19 @@ async function start(req, env, s) {
   }
   const dane = await daneGry(env);
   const moja = mojaDruzyna(dane, s);
-  const zgl = await env.DB.prepare("SELECT z.*, s.kod AS stroj FROM zgloszenia_druzyn z LEFT JOIN stroje_druzyn s ON s.zgloszenie_id=z.id WHERE z.discord_id=? ORDER BY z.id DESC LIMIT 1").bind(s.id).first();
+  const zgl = await env.DB.prepare("SELECT * FROM zgloszenia_druzyn WHERE discord_id=? ORDER BY id DESC LIMIT 1").bind(s.id).first();
   const runda = await otwartaRunda(env);
   let karta;
   if (moja) {
-    karta = `<a class="kafel duzy" href="/druzyna">${koszulkaDruzyny(moja.info || {}, 84)}
+    karta = `<a class="kafel duzy" href="/druzyna">${koszulka(moja.info?.kolor1, moja.info?.kolor2, moja.info?.wzor, 84)}
 <div><span class="etykieta">Twoja drużyna</span><strong>${E(moja.nazwa)}</strong><span class="mal">${moja.miejsce}. miejsce · ${liczba(moja.punkty)} pkt · ${liczba(moja.kasa)} C</span></div></a>`;
   } else if (zgl && zgl.status === 'oczekuje') {
-    karta = `<div class="kafel duzy">${koszulkaDruzyny(zgl, 84)}<div><span class="etykieta">Zgłoszenie czeka na akceptację</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Boss sprawdzi nazwę i skrót – dostaniesz wiadomość na Discordzie.</span></div></div>`;
+    karta = `<div class="kafel duzy">${koszulka(zgl.kolor1, zgl.kolor2, zgl.wzor, 84)}<div><span class="etykieta">Zgłoszenie czeka na akceptację</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Boss sprawdzi nazwę i skrót – dostaniesz wiadomość na Discordzie.</span></div></div>`;
   } else if (zgl && zgl.status === 'przyjeta') {
-    karta = `<div class="kafel duzy">${koszulkaDruzyny(zgl, 84)}<div><span class="etykieta">Drużyna przyjęta</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Pojawi się w grze przy najbliższej aktualizacji strony.</span></div></div>`;
+    karta = `<div class="kafel duzy">${koszulka(zgl.kolor1, zgl.kolor2, zgl.wzor, 84)}<div><span class="etykieta">Drużyna przyjęta</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Pojawi się w grze przy najbliższej aktualizacji strony.</span></div></div>`;
   } else {
     karta = `<a class="kafel duzy akcent" href="/zaloz"><div><span class="etykieta">Nie masz jeszcze drużyny</span><strong>Załóż drużynę →</strong>
-<span class="mal">${zgl && zgl.status === 'odrzucona' ? `Poprzednie zgłoszenie odrzucone: ${E(zgl.powod || 'bez uzasadnienia')}` : 'Nazwa, skrót, kraj i strój z kreatora – zajmie kilka minut.'}</span></div></a>`;
+<span class="mal">${zgl && zgl.status === 'odrzucona' ? `Poprzednie zgłoszenie odrzucone: ${E(zgl.powod || 'bez uzasadnienia')}` : 'Nazwa, skrót, kraj i barwy – zajmie minutę.'}</span></div></a>`;
   }
   return html(strona(env, s, 'Start', `
 <section class="powitanie">${PROFIL}<p class="nadtytul">Cześć, ${E(s.nazwa)}</p><h1>Pulpit menadżera</h1></section>
@@ -191,7 +158,7 @@ ${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">Okno ot
   : '<div class="kafel wkrotce"><span class="etykieta">Okno zamknięte</span><strong>Oferty w ciemno</strong><span class="mal">Termin kolejnego okna poda boss.</span></div>'}
 ${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">Bierzesz udział</span><strong>Licytacje →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} licytacji z Twoim udziałem.</span></a>`
   : `<a class="kafel" href="/licytacje"><span class="etykieta">${(dane.licytacje || []).length} trwa</span><strong>Licytacje</strong><span class="mal">Podbij albo spasuj.</span></a>`}
-<div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia jednym kliknięciem.</span></div>
+<a class="kafel" href="/zglos"><span class="etykieta">Wyścigi</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia.</span></a>
 </div>`, { admin: jestAdminem(env, s) }));
 }
 
@@ -206,7 +173,7 @@ async function druzyna(req, env, s) {
   const sponsorzy = [inf.sponsor1, inf.sponsor2].filter(Boolean).join(' – ');
   return html(strona(env, s, d.nazwa, `
 <section class="naglowek-druzyny" style="--k1:${E(inf.kolor1 || '#e8e4da')};--k2:${E(inf.kolor2 || '#14161b')}">
-${koszulkaDruzyny(inf, 132)}
+${koszulka(inf.kolor1, inf.kolor2, inf.wzor, 132)}
 <div><p class="nadtytul">${inf.skrot ? `<span class="skrot">${E(inf.skrot)}</span>` : ''}${flaga(env, inf.kraj)} ${E(KRAJ[inf.kraj] || '')}${inf.miasto ? ' · ' + E(inf.miasto) : ''}</p>
 <h1>${E(d.nazwa)}</h1>${sponsorzy ? `<p class="mal">${E(sponsorzy)}</p>` : ''}</div></section>
 <div class="liczniki">
@@ -223,6 +190,7 @@ ${koszulkaDruzyny(inf, 132)}
 
 function formularz(env, w = {}, bledy = []) {
   const opcjeKraj = KRAJE.map(([k, n]) => `<option value="${k}"${w.kraj === k ? ' selected' : ''}>${E(n)}</option>`).join('');
+  const opcjeWzor = Object.entries(WZORY).map(([k, n]) => `<option value="${k}"${(w.wzor || 'jednolita') === k ? ' selected' : ''}>${n}</option>`).join('');
   return `${bledy.length ? komunikat('blad', '<ul>' + bledy.map((b) => `<li>${E(b)}</li>`).join('') + '</ul>') : ''}
 <form method="post" action="/zaloz" class="formularz" id="f">
 <div class="pola">
@@ -235,41 +203,21 @@ function formularz(env, w = {}, bledy = []) {
 <label>Sponsor tytularny<input name="sponsor1" maxlength="30" value="${E(w.sponsor1)}" placeholder="opcjonalnie, fikcyjny"></label>
 <label>Drugi sponsor<input name="sponsor2" maxlength="30" value="${E(w.sponsor2)}" placeholder="opcjonalnie, fikcyjny"></label>
 </div>
-<fieldset class="barwy"><legend>Strój</legend>
-<p class="mal" style="margin-top:0">Zaprojektuj strój w <a href="/generator/" target="_blank" rel="noopener">kreatorze strojów ↗</a>, potem kliknij „Wczytaj strój z kreatora” albo wklej kod stroju (zaczyna się od PD2:). Nazwa, skrót i sponsorzy z formularza trafią na koszulkę.</p>
-<div class="stroj-pole"><button type="button" class="przycisk maly" id="zKreatora">Wczytaj strój z kreatora</button>
-<label class="szer">Kod stroju<textarea name="stroj" rows="3" required spellcheck="false" class="mono" placeholder="PD2:…">${E(w.stroj)}</textarea></label></div>
-<p class="mal" id="stroj-info" role="status"></p>
-<div class="stroj-podglad" id="podglad"></div>
-<div id="podobne"></div></fieldset>
+<fieldset class="barwy"><legend>Barwy</legend>
+<div class="barwy-uklad"><div id="podglad">${koszulka(w.kolor1 || '#f2c94c', w.kolor2 || '#14161b', w.wzor || 'jednolita', 150)}</div>
+<div class="pola">
+<label>Kolor główny<input type="color" name="kolor1" value="${E(w.kolor1 || '#f2c94c')}"></label>
+<label>Kolor drugi<input type="color" name="kolor2" value="${E(w.kolor2 || '#14161b')}"></label>
+<label class="szer">Wzór<select name="wzor">${opcjeWzor}</select></label>
+<small class="szer">Prosty podgląd – pełny kreator koszulek dojdzie wkrótce.</small></div></div></fieldset>
 <button class="przycisk" type="submit">Wyślij zgłoszenie</button>
 <p class="mal">Zgłoszenie sprawdza boss gry. Jedna osoba – jedna drużyna.</p>
 </form>
-<script src="/pd-kit.js"></script>
 <script>
-const f=document.getElementById('f'),p=document.getElementById('podglad'),pod=document.getElementById('podobne'),inf=document.getElementById('stroj-info');
+const f=document.getElementById('f'),p=document.getElementById('podglad');
 const sk=f.skrot; sk.addEventListener('input',()=>{sk.value=sk.value.replace(/[^a-z]/gi,'').toUpperCase()});
-const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let lista=[];
-function stan(){const v=f.stroj.value.trim();if(!v||!window.PDKit)return null;try{const s=PDKit.decode(v);if(f.nazwa.value.trim())s.name=f.nazwa.value.trim();if(f.skrot.value)s.code=f.skrot.value;if(f.sponsor1.value.trim())s.sp1=f.sponsor1.value.trim();if(f.sponsor2.value.trim())s.sp2=f.sponsor2.value.trim();return s}catch(e){return false}}
-function odswiez(){
-  const s=stan();
-  if(s===null){p.innerHTML='';pod.innerHTML='';inf.textContent='Brak stroju – wczytaj go z kreatora albo wklej kod.';return}
-  if(s===false){p.innerHTML='';pod.innerHTML='';inf.textContent='To nie jest poprawny kod stroju.';return}
-  inf.textContent='';
-  p.innerHTML=['home','alt'].map(v=>'<figure>'+PDKit.render(s,{variant:v,size:170})+'<figcaption>'+(v==='home'?'Podstawowy':'Alternatywny')+'</figcaption></figure>').join('');
-  const r=PDKit.compare(s,lista.map(x=>x.kod)).list.filter(x=>x.sim>=${PROG_PODOBNY}||x.simAlt>=${PROG_ALT}).slice(0,3);
-  pod.innerHTML=r.length?'<div class="komunikat info">Podobne stroje: '+r.map(x=>esc(x.s.name)+' ('+Math.round(x.sim*100)+'%)').join(', ')+'. Możesz wysłać zgłoszenie – boss zdecyduje, czy strój trzeba zmienić.</div>':'';
-}
-function uzupelnij(s){if(!s)return;if(!f.sponsor1.value.trim()&&s.sp1)f.sponsor1.value=s.sp1;if(!f.sponsor2.value.trim()&&s.sp2)f.sponsor2.value=s.sp2}
-document.getElementById('zKreatora').addEventListener('click',()=>{
-  try{const j=JSON.parse(localStorage.getItem('pd-kit')||'null');if(!j)throw 0;const s={...PDKit.DEF,...j};f.stroj.value=PDKit.encode(s);uzupelnij(s);odswiez();inf.textContent='Wczytano ostatni strój z kreatora.'}
-  catch(e){inf.innerHTML='W kreatorze w tej przeglądarce nie ma jeszcze stroju. <a href="/generator/" target="_blank" rel="noopener">Otwórz kreator ↗</a>'}
-});
-f.stroj.addEventListener('input',()=>{try{uzupelnij(PDKit.decode(f.stroj.value.trim()))}catch(e){}odswiez()});
-for(const n of['nazwa','skrot','sponsor1','sponsor2'])f[n].addEventListener('input',odswiez);
-fetch('/api/stroje').then(r=>r.ok?r.json():{stroje:[]}).then(j=>{lista=j.stroje||[];odswiez()}).catch(()=>{});
-odswiez();
+f.addEventListener('input',async e=>{if(!['kolor1','kolor2','wzor'].includes(e.target.name))return;
+const r=await fetch('/koszulka?k1='+encodeURIComponent(f.kolor1.value)+'&k2='+encodeURIComponent(f.kolor2.value)+'&w='+f.wzor.value);p.innerHTML=await r.text();});
 </script>`;
 }
 
@@ -284,20 +232,14 @@ async function zaloz(req, env, s) {
 
   const f = await req.formData();
   const w = {};
-  for (const k of ['nazwa', 'skrot', 'kraj', 'miasto', 'sponsor1', 'sponsor2']) w[k] = String(f.get(k) || '').trim().replace(/\s+/g, ' ');
-  w.stroj = String(f.get('stroj') || '').trim().slice(0, 600);
+  for (const k of ['nazwa', 'skrot', 'kraj', 'miasto', 'sponsor1', 'sponsor2', 'kolor1', 'kolor2', 'wzor']) w[k] = String(f.get(k) || '').trim().replace(/\s+/g, ' ');
   w.skrot = w.skrot.toUpperCase();
   const bledy = [];
   if (!/^[\p{L}\p{N}][\p{L}\p{N} .&'’-]{2,39}$/u.test(w.nazwa)) bledy.push('Nazwa: 3–40 znaków, litery, cyfry, spacje i - . & \'.');
   if (!/^[A-Z]{3}$/.test(w.skrot)) bledy.push('Skrót: dokładnie 3 litery.');
   if (!KRAJ[w.kraj]) bledy.push('Wybierz kraj z listy.');
-  let st = null;
-  try { st = PDKit.decode(w.stroj); } catch { bledy.push('Kod stroju jest nieprawidłowy – skopiuj go jeszcze raz z kreatora.'); }
-  const okTekst = (t) => /^[\p{L}\p{N} .&'’-]{1,40}$/u.test(t);
-  if (st) {
-    if (!w.sponsor1 && okTekst(st.sp1)) w.sponsor1 = st.sp1;
-    if (!w.sponsor2 && okTekst(st.sp2)) w.sponsor2 = st.sp2;
-  }
+  if (!/^#[0-9a-f]{6}$/i.test(w.kolor1) || !/^#[0-9a-f]{6}$/i.test(w.kolor2)) bledy.push('Nieprawidłowe kolory.');
+  if (!WZORY[w.wzor]) w.wzor = 'jednolita';
   for (const k of ['miasto', 'sponsor1', 'sponsor2']) if (w[k] && !/^[\p{L}\p{N} .&'’-]{1,40}$/u.test(w[k])) bledy.push(`Pole ${k}: tylko litery, cyfry i spacje.`);
   const male = w.nazwa.toLowerCase();
   const zajete = Object.keys(dane.druzyny || {}).map((n) => n.toLowerCase());
@@ -308,19 +250,8 @@ async function zaloz(req, env, s) {
   if (skroty.includes(w.skrot)) bledy.push('Taki skrót jest już zajęty.');
   if (bledy.length) return html(strona(env, s, 'Załóż drużynę', tytul + formularz(env, w, bledy), { admin: jestAdminem(env, s) }), 400);
 
-  // strój: nazwa, skrót, kraj i sponsorzy z formularza trafiają na koszulkę
-  Object.assign(st, { name: w.nazwa, code: w.skrot, country: KRAJ[w.kraj] || '' });
-  if (w.sponsor1) st.sp1 = w.sponsor1;
-  if (w.sponsor2) st.sp2 = w.sponsor2;
-  const kod = PDKit.encode(st);
-  w.kolor1 = st.c1; w.kolor2 = st.c2; w.wzor = WZOR_Z_KREATORA[st.pattern] || 'jednolita';
-  // podobieństwo do strojów w grze i w zgłoszeniach - nie blokuje, tylko ostrzega bossa
-  const por = PDKit.compare(st, (await listaStrojow(env, dane)).map((x) => x.kod)).list.filter((x) => x.sim >= PROG_PODOBNY || x.simAlt >= PROG_ALT).slice(0, 3);
-  const podobny = por.map((x) => `${x.s.name} ${Math.round(x.sim * 100)}%${x.sim < PROG_PODOBNY ? ' (do ich alternatywnego)' : ''}`).join(', ');
-
-  const z = await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, utworzono)
-VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, teraz()).first();
-  await env.DB.prepare('INSERT INTO stroje_druzyn (zgloszenie_id, kod, podobny) VALUES (?,?,?)').bind(z.id, kod, podobny || null).run();
+  await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, utworzono)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, teraz()).run();
   return przekieruj('/');
 }
 
@@ -335,13 +266,12 @@ async function admin(req, env, s) {
     if (decyzja === 'odrzuc') await env.DB.prepare("UPDATE zgloszenia_druzyn SET status='odrzucona', powod=?, decyzja=? WHERE id=? AND status='oczekuje'").bind(powod || 'bez uzasadnienia', teraz(), id).run();
     return przekieruj('/admin');
   }
-  const wszystkie = (await env.DB.prepare('SELECT z.*, s.kod AS stroj, s.podobny FROM zgloszenia_druzyn z LEFT JOIN stroje_druzyn s ON s.zgloszenie_id=z.id ORDER BY z.id DESC LIMIT 300').all()).results || [];
+  const wszystkie = (await env.DB.prepare('SELECT * FROM zgloszenia_druzyn ORDER BY id DESC LIMIT 300').all()).results || [];
   const czeka = wszystkie.filter((z) => z.status === 'oczekuje');
-  const karta = (z) => `<article class="zgloszenie">${koszulkaDruzyny(z, 72)}
+  const karta = (z) => `<article class="zgloszenie">${koszulka(z.kolor1, z.kolor2, z.wzor, 72)}
 <div class="opis"><strong>${E(z.nazwa)}</strong> <span class="skrot">${E(z.skrot)}</span><br>
 <span class="mal">${flaga(env, z.kraj)} ${E(KRAJ[z.kraj] || z.kraj)}${z.miasto ? ' · ' + E(z.miasto) : ''}${z.sponsor1 ? ' · ' + E([z.sponsor1, z.sponsor2].filter(Boolean).join(' – ')) : ''}</span><br>
-<span class="mal">Menadżer: ${E(z.menadzer)} · Discord ID <span class="mono">${E(z.discord_id)}</span> · ${E(z.utworzono.slice(0, 16).replace('T', ' '))}</span>
-${z.podobny ? `<br><span class="ostrzezenie">Podobny strój: ${E(z.podobny)}</span>` : ''}${z.stroj ? `<details class="kod-stroju"><summary>Strój i kod</summary><div class="stroj-podglad">${PDKit.render(z.stroj, { size: 150 })}${PDKit.render(z.stroj, { variant: 'alt', size: 150 })}</div><code>${E(z.stroj)}</code></details>` : ''}</div>
+<span class="mal">Menadżer: ${E(z.menadzer)} · Discord ID <span class="mono">${E(z.discord_id)}</span> · ${E(z.utworzono.slice(0, 16).replace('T', ' '))}</span></div>
 ${z.status === 'oczekuje' ? `<form method="post" class="decyzja"><input type="hidden" name="id" value="${z.id}">
 <button class="przycisk maly" name="decyzja" value="przyjmij">Przyjmij</button>
 <input name="powod" placeholder="powód odrzucenia" maxlength="200"><button class="przycisk maly drugi" name="decyzja" value="odrzuc">Odrzuć</button></form>`
@@ -378,7 +308,8 @@ async function apiRynek(req, env, s) {
   if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
   const runda = await otwartaRunda(env);
   const moja = runda ? await env.DB.prepare('SELECT wyslano FROM oferty WHERE runda_id=? AND discord_id=?').bind(runda.id, s.id).first() : null;
-  return json({ kasa: d.kasa, sklad: (d.sklad || []).length, zasady: dane.zasady || {}, wolni: dane.wolni || [], strona: env.STRONA_URL, wyslano: moja?.wyslano || null });
+  const spoza = runda ? (await env.DB.prepare("SELECT slug, imie, kraj, data_ur FROM kolarze_spoza WHERE runda_id=? AND discord_id=? AND status!='odrzucony'").bind(runda.id, s.id).all()).results || [] : [];
+  return json({ kasa: d.kasa, sklad: (d.sklad || []).length, zasady: dane.zasady || {}, wolni: dane.wolni || [], strona: env.STRONA_URL, wyslano: moja?.wyslano || null, kraje: KRAJE, spoza });
 }
 
 async function apiOferty(req, env, s) {
@@ -397,6 +328,59 @@ async function apiOferty(req, env, s) {
   await env.DB.prepare(`INSERT INTO oferty (runda_id, discord_id, druzyna, koperta, wyslano) VALUES (?,?,?,?,?)
 ON CONFLICT(runda_id, discord_id) DO UPDATE SET koperta=excluded.koperta, wyslano=excluded.wyslano, druzyna=excluded.druzyna`).bind(runda.id, s.id, d.nazwa, k, t).run();
   return json({ ok: true, wyslano: t });
+}
+
+// kolarz spoza bazy: zgłoszenie do sprawdzenia przez bossa (pkt 5.1)
+const BAZY = /(^|\.)(procyclingstats\.com|firstcycling\.com|cqranking\.com|cyclingdatabase\.|cycling-?db|.*cycling.*)$/i;
+const slugify = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+async function apiSpoza(req, env, s) {
+  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  const runda = await otwartaRunda(env);
+  if (!runda) return json({ blad: 'Okno ofert jest zamknięte.' }, 409);
+  let b;
+  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+  const imie = String(b.imie || '').trim().replace(/\s+/g, ' ');
+  const data = String(b.data_ur || '');
+  if (!/^[\p{L}][\p{L} .'’-]{2,59}$/u.test(imie)) return json({ blad: 'Podaj imię i nazwisko.' }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return json({ blad: 'Podaj datę urodzenia.' }, 400);
+  if (Number(data.slice(0, 4)) > Number(dane.sezon || 2027) - 18) return json({ blad: `Kolarz musi mieć skończone 18 lat w sezonie ${dane.sezon} – urodzony najpóźniej w ${Number(dane.sezon || 2027) - 18} (pkt 2.2).` }, 400);
+  if (!KRAJ[b.kraj]) return json({ blad: 'Wybierz narodowość.' }, 400);
+  let url;
+  try { url = new URL(String(b.link || '')); } catch { return json({ blad: 'Podaj poprawny link.' }, 400); }
+  if (!/^https?:$/.test(url.protocol) || !BAZY.test(url.hostname)) return json({ blad: 'Link musi prowadzić do bazy kolarskiej (PCS, FirstCycling, CQ Ranking…).' }, 400);
+  const pcs = url.hostname.endsWith('procyclingstats.com') && url.pathname.match(/\/rider\/([a-z0-9-]+)/);
+  const slug = pcs ? pcs[1] : slugify(imie);
+  if ((dane.wolni || []).some((w) => w[0] === slug)) return json({ blad: 'Ten kolarz jest już na liście wolnych – wyszukaj go i złóż zwykłą ofertę.' }, 409);
+  if (Object.values(dane.druzyny || {}).some((x) => (x.sklad || []).some((k) => k.slug === slug))) return json({ blad: 'Ten kolarz jest już w składzie innej drużyny.' }, 409);
+  const juz = await env.DB.prepare('SELECT id FROM kolarze_spoza WHERE runda_id=? AND discord_id=? AND slug=?').bind(runda.id, s.id, slug).first();
+  if (!juz) await env.DB.prepare('INSERT INTO kolarze_spoza (runda_id, discord_id, druzyna, slug, imie, data_ur, kraj, link, utworzono) VALUES (?,?,?,?,?,?,?,?,?)')
+    .bind(runda.id, s.id, d.nazwa, slug, imie, data, b.kraj, url.href.slice(0, 300), teraz()).run();
+  return json({ ok: true, slug, imie, kraj: b.kraj, data_ur: data });
+}
+async function sekcjaSpoza(env) {
+  const r = (await env.DB.prepare("SELECT * FROM kolarze_spoza ORDER BY status='oczekuje' DESC, id DESC LIMIT 60").all()).results || [];
+  if (!r.length) return '';
+  const wiersze = r.map((z) => `<tr><td><b>${E(z.imie)}</b><br><span class="mal mono">${E(z.slug)}</span></td><td>${E(z.data_ur)}</td><td>${E(KRAJ[z.kraj] || z.kraj)}</td>
+<td><a href="${E(z.link)}" target="_blank" rel="noopener noreferrer">sprawdź ↗</a></td><td>${E(z.druzyna)}</td>
+<td>${z.status === 'oczekuje' ? `<form method="post" action="/admin/spoza" class="decyzja"><input type="hidden" name="id" value="${z.id}"><button class="przycisk maly" name="decyzja" value="przyjmij">Przyjmij</button><input name="powod" placeholder="powód" maxlength="120"><button class="przycisk maly drugi" name="decyzja" value="odrzuc">Odrzuć</button></form>`
+    : `<span class="status ${z.status === 'przyjety' ? 'przyjeta' : 'odrzucona'}">${z.status}${z.powod ? ': ' + E(z.powod) : ''}</span>`}</td></tr>`).join('');
+  const n = r.filter((z) => z.status === 'oczekuje').length;
+  return `<h2>Kolarze spoza bazy${n ? ` (${n} czeka)` : ''}</h2><p class="mal">Sprawdź link: czy kolarz istnieje, ma 18 lat i dane się zgadzają. Okno ofert rozstrzygnie się dopiero po decyzji o wszystkich zgłoszeniach z tego okna.</p>
+<div class="tabela"><table><thead><tr><th>Kolarz</th><th>Ur.</th><th>Kraj</th><th>Link</th><th>Drużyna</th><th></th></tr></thead><tbody>${wiersze}</tbody></table></div>`;
+}
+async function adminSpoza(req, env) {
+  const f = await req.formData();
+  const z = await env.DB.prepare('SELECT * FROM kolarze_spoza WHERE id=?').bind(Number(f.get('id'))).first();
+  if (z && z.status === 'oczekuje') {
+    const przyjmij = f.get('decyzja') === 'przyjmij';
+    // decyzja dotyczy kolarza (wszystkich zgłoszeń tego identyfikatora w tym oknie)
+    await env.DB.prepare('UPDATE kolarze_spoza SET status=?, powod=? WHERE runda_id=? AND slug=?')
+      .bind(przyjmij ? 'przyjety' : 'odrzucony', przyjmij ? null : (String(f.get('powod') || '').trim().slice(0, 120) || 'bez uzasadnienia'), z.runda_id, z.slug).run();
+  }
+  return przekieruj('/admin');
 }
 
 async function adminRundy(req, env) {
@@ -420,7 +404,7 @@ async function sekcjaRund(env) {
   const r = (await env.DB.prepare('SELECT r.*, (SELECT COUNT(*) FROM oferty o WHERE o.runda_id=r.id) AS koperty FROM rundy r ORDER BY termin DESC LIMIT 20').all()).results || [];
   const wiersze = r.map((x) => `<tr><td>${E(x.nazwa)}</td><td>${E(poPolsku(x.termin))}</td><td class="n">${x.koperty}</td><td>${x.status === 'rozstrzygnieta' ? '<span class="status przyjeta">rozstrzygnięta</span>' : new Date(x.termin) > new Date() ? '<span class="status">otwarta</span>' : '<span class="status odrzucona">czeka na automat</span>'}</td>
 <td>${x.status === 'otwarta' && !x.koperty ? `<form method="post" action="/admin/rundy"><input type="hidden" name="id" value="${x.id}"><button class="przycisk maly drugi" name="akcja" value="usun">Usuń</button></form>` : ''}</td></tr>`).join('');
-  return `<h2>Okna ofert</h2>
+  return (await sekcjaSpoza(env)) + `<h2>Okna ofert</h2>
 <form method="post" action="/admin/rundy" class="nowa-runda"><input name="nazwa" placeholder="np. Runda 1 – oferty w ciemno" required maxlength="60">
 <input type="date" name="data" required><input type="time" name="godz" value="20:00" required><button class="przycisk maly" name="akcja" value="dodaj">Otwórz okno</button></form>
 <p class="mal">Termin podajesz w czasie polskim. Koperty otwierają się minutę po terminie (drand), a automat „Synchronizuj panel” rozstrzyga oferty przy najbliższym uruchomieniu – albo od razu, gdy klikniesz Run workflow na GitHubie.</p>
@@ -441,7 +425,8 @@ async function apiRundy(req, env, url) {
   for (const r of gotowe) {
     if (czasDrand(r.drand) > new Date()) continue;
     const k = (await env.DB.prepare('SELECT discord_id, druzyna, koperta, wyslano FROM oferty WHERE runda_id=? ORDER BY wyslano').bind(r.id).all()).results || [];
-    wynik.push({ ...r, koperty: k });
+    const sp = (await env.DB.prepare('SELECT slug, imie, data_ur, kraj, link, status, powod FROM kolarze_spoza WHERE runda_id=?').bind(r.id).all()).results || [];
+    wynik.push({ ...r, koperty: k, spoza: sp });
   }
   return json({ rundy: wynik });
 }
@@ -521,6 +506,48 @@ async function apiZadania(req, env) {
   return json({ ok: true });
 }
 
+// ---------- zgłoszenia składów ----------
+async function zglos(req, env, s, url) {
+  if (!s) return przekieruj('/auth/login');
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  const adm = { admin: jestAdminem(env, s) };
+  if (!d) return html(strona(env, s, 'Zgłoś skład', komunikat('info', 'Zgłoszenia składa drużyna przyjęta do gry.'), adm));
+  const wid = decodeURIComponent(url.pathname.slice('/zglos/'.length));
+  if (url.pathname === '/zglos' || !wid) {
+    const r = (await env.DB.prepare('SELECT wyscig, sklad, priorytet FROM zgloszenia_skladu WHERE discord_id=?').bind(s.id).all()).results || [];
+    const moje = Object.fromEntries(r.map((z) => [z.wyscig, { n: JSON.parse(z.sklad).length, prio: !!z.priorytet }]));
+    return html(strona(env, s, 'Zgłoś skład', `<section class="powitanie">${PROFIL}<p class="nadtytul">Zgłoszenia</p><h1>Zgłoś skład</h1></section>` + stronaListy(dane, moje, E, poPolsku), adm));
+  }
+  const w = (dane.kalendarz || []).find((x) => x[0] === wid);
+  if (!w) return html(strona(env, s, 'Zgłoś skład', komunikat('blad', 'Nie ma takiego wyścigu. <a href="/zglos">Wróć do listy</a>.'), adm), 404);
+  const z = await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=? AND discord_id=?').bind(wid, s.id).first();
+  return html(strona(env, s, w[1], `<section class="powitanie">${PROFIL}<p class="nadtytul"><a href="/zglos">← Zgłoś skład</a> · ${E(w[4])} · ${E(w[2])}</p><h1>${E(w[1])}</h1></section>`
+    + stronaFormularza(w, d, dane, z, E, poPolsku, env.STRONA_URL), adm));
+}
+async function apiZglos(req, env, s) {
+  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  let b;
+  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+  const w = (dane.kalendarz || []).find((x) => x[0] === String(b.wyscig));
+  const v = sprawdzZgloszenie(w, d, dane, b);
+  if (typeof v === 'string') return json({ blad: v }, 400);
+  const t = teraz();
+  await env.DB.prepare(`INSERT INTO zgloszenia_skladu (wyscig, discord_id, druzyna, sklad, rezerwa, priorytet, czas) VALUES (?,?,?,?,?,?,?)
+ON CONFLICT(wyscig, discord_id) DO UPDATE SET druzyna=excluded.druzyna, sklad=excluded.sklad, rezerwa=excluded.rezerwa, priorytet=excluded.priorytet, czas=excluded.czas`)
+    .bind(w[0], s.id, d.nazwa, JSON.stringify(v.sklad), JSON.stringify(v.rez), b.priorytet ? 1 : 0, t).run();
+  return json({ ok: true, czas: t });
+}
+async function apiZgloszenia(req, env, url) {
+  const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
+  if (!rowne((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), klucz)) return json({ blad: 'brak dostępu' }, 401);
+  const r = (await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=?').bind(url.searchParams.get('wyscig') || '').all()).results || [];
+  return json({ zgloszenia: r.map((z) => ({ discord_id: z.discord_id, druzyna: z.druzyna, czas: z.czas, tresc: trescZgloszenia(z) })) });
+}
+
 // ---------- logowanie Discord ----------
 async function logowanie(req, env) {
   const stan = b64u(crypto.getRandomValues(new Uint8Array(18)));
@@ -554,7 +581,7 @@ async function apiDruzyny(req, env) {
   const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
   const naglowek = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!rowne(naglowek, klucz)) return json({ blad: 'brak dostępu' }, 401);
-  const r = await env.DB.prepare("SELECT z.nazwa, z.skrot, z.kraj, z.kolor1, z.kolor2, z.wzor, z.miasto, z.sponsor1, z.sponsor2, z.menadzer, z.discord_id, z.decyzja, s.kod AS stroj FROM zgloszenia_druzyn z LEFT JOIN stroje_druzyn s ON s.zgloszenie_id=z.id WHERE z.status='przyjeta' ORDER BY z.id").all();
+  const r = await env.DB.prepare("SELECT nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, menadzer, discord_id, decyzja FROM zgloszenia_druzyn WHERE status='przyjeta' ORDER BY id").all();
   return json({ druzyny: r.results || [] });
 }
 
@@ -575,12 +602,17 @@ export default {
         case '/admin': return admin(req, env, s);
         case '/admin/rundy': return jestAdminem(env, s) && req.method === 'POST' ? adminRundy(req, env) : przekieruj('/admin');
         case '/oferty': return oferty(req, env, s);
+        case '/zglos': return zglos(req, env, s, url);
         case '/api/rynek': return apiRynek(req, env, s);
         case '/api/oferty': return req.method === 'POST' ? apiOferty(req, env, s) : json({ blad: 'POST' }, 405);
         case '/api/rundy': return apiRundy(req, env, url);
         case '/licytacje': return licytacje(req, env, s);
         case '/api/licytacje': return apiLicytacje(req, env, s);
         case '/api/przebicia': return apiPrzebicia(req, env);
+        case '/api/spoza': return req.method === 'POST' ? apiSpoza(req, env, s) : json({ blad: 'POST' }, 405);
+        case '/admin/spoza': return jestAdminem(env, s) && req.method === 'POST' ? adminSpoza(req, env) : przekieruj('/admin');
+        case '/api/zglos': return req.method === 'POST' ? apiZglos(req, env, s) : json({ blad: 'POST' }, 405);
+        case '/api/zgloszenia': return apiZgloszenia(req, env, url);
         case '/admin/rozlicz': return jestAdminem(env, s) ? html(strona(env, s, 'Rozlicz wyścig', stronaRozliczen().replace('<!--profil-->', PROFIL), { admin: true })) : przekieruj('/');
         case '/api/admin/blob': case '/api/admin/rozlicz': case '/api/admin/zadania': return apiAdminRozlicz(req, env, s, url);
         case '/api/zadania': return req.method === 'POST' ? apiZadania(req, env) : json({ blad: 'POST' }, 405);
@@ -589,8 +621,9 @@ export default {
         case '/auth/callback': return powrot(req, env);
         case '/auth/logout': return przekieruj('/', { 'Set-Cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
         case '/api/druzyny': return apiDruzyny(req, env);
-        case '/api/stroje': return json({ stroje: await listaStrojow(env, await daneGry(env)) });
-        default: return html(strona(env, s, 'Nie ma takiej strony', komunikat('blad', 'Nie ma takiej strony. <a href="/">Wróć na start</a>.')), 404);
+        default:
+          if (url.pathname === '/zglos' || url.pathname.startsWith('/zglos/')) return zglos(req, env, s, url);
+          return html(strona(env, s, 'Nie ma takiej strony', komunikat('blad', 'Nie ma takiej strony. <a href="/">Wróć na start</a>.')), 404);
       }
     } catch (e) {
       console.error(e);
