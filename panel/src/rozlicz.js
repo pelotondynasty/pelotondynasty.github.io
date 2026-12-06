@@ -35,6 +35,11 @@ export async function zlecRozliczenie(env, pliki, opis, idZadania) {
   await gh(env, 'POST', '/actions/workflows/rozlicz_panel.yml/dispatches', { ref: 'main', inputs: { zadanie: String(idZadania) } });
 }
 
+// uruchamia automat "Uruchom skrypt" (skrypt.yml) z poleceniem z listy dozwolonych (uruchom_skrypt.py)
+export async function uruchomSkrypt(env, polecenie) {
+  await gh(env, 'POST', '/actions/workflows/skrypt.yml/dispatches', { ref: 'main', inputs: { polecenie } });
+}
+
 export function stronaRozliczen() {
   return `
 <section class="powitanie"><!--profil--><p class="nadtytul">Panel bossa</p><h1>Rozlicz wyścig</h1></section>

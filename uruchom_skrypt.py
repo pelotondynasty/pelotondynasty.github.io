@@ -10,7 +10,7 @@ import os, shlex, subprocess, sys
 
 DOZWOLONE = {
     'baza_kolarzy.py', 'kalendarz.py', 'koniec_kariery.py', 'licytacje.py', 'lista_wolnych.py', 'oferty.py',
-    'otworz.py', 'przed_sezonem.py', 'przedluzenia.py', 'rozlicz.py', 'rozlicz_wszystko.py', 'start_sezonu.py',
+    'otworz.py', 'przed_sezonem.py', 'przedluzenia.py', 'reset_testow.py', 'rozlicz.py', 'rozlicz_wszystko.py', 'start_sezonu.py',
     'strona.py', 'tabela.py', 'transfery.py', 'wartosci.py',
 }
 TU = os.path.dirname(os.path.abspath(__file__))

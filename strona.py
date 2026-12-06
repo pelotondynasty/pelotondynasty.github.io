@@ -9,7 +9,7 @@ Nic nie pobiera z internetu. Czyta to, co już masz:
   dane\\kolarze_info.csv (opcjonalnie: pcs_slug;kraj;ekipa - ręczna poprawka kraju/ekipy)
 Wynik: folder "strona" - otwórz strona\\index.html. Cały folder można wrzucić na darmowy hosting.
 """
-import datetime as dt, html, json, os, re, shutil
+import datetime as dt, html, json, os, re, shutil, subprocess
 from collections import defaultdict
 
 import gra, pcs, rozlicz
@@ -221,6 +221,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.mal{font-size:12.5
 .suma td{font-weight:700;background:var(--panel2)}
 .pd,.wolny{display:inline-block;border-radius:5px;padding:1px 7px;font:600 12px/1.6 var(--fh);letter-spacing:.06em;text-transform:uppercase}
 .pd{background:var(--akcent);color:#16130a}.wolny{background:var(--panel2);color:var(--szary)}
+.dr img.ik{width:18px;height:18px;flex:none}.stroje{float:right;display:flex;gap:4px;margin:0 0 8px 16px}.stroje figure{margin:0;text-align:center}.stroje img{width:120px;height:auto;display:block}.stroje figcaption{font-size:11px;color:#8b909a;text-transform:uppercase;letter-spacing:.08em}@media(max-width:640px){.stroje{float:none;margin:0 0 8px}.stroje img{width:96px}}
 .dr{display:inline-flex;align-items:center;gap:6px}.dr i{width:9px;height:9px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 tr.nasz td{background:rgba(242,201,76,.045)}
 .szukaj{width:100%;max-width:420px;padding:11px 14px;border:1px solid var(--linia);border-radius:10px;font:500 15px var(--fn);margin:6px 0 14px;background:var(--panel);color:var(--tekst)}
@@ -248,6 +249,28 @@ var b=t.tBodies[0],rs=[].slice.call(b.rows),num=th.classList.contains('n'),kier=
 rs.sort(function(a,c){var x=a.cells[i].dataset.v||a.cells[i].innerText,y=c.cells[i].dataset.v||c.cells[i].innerText;
 if(num){x=parseFloat(x)||0;y=parseFloat(y)||0;return (x-y)*kier}return x.localeCompare(y,'pl')*kier});rs.forEach(function(r){b.appendChild(r)})})})});
 """
+
+
+def rysuj_stroje():
+    """Kody strojów z kreatora (dane/druzyny_info.csv, kolumna stroj) -> strona/stroje/*.svg.
+    Potrzebny Node.js (jest na GitHubie). Bez niego strona pokazuje kolorowe kwadraciki zamiast koszulek."""
+    kody = {ident(r['druzyna']): r['stroj'].strip() for r in gra.czytaj('dane/druzyny_info.csv')
+            if (r.get('stroj') or '').strip().startswith('PD2:')}
+    if not kody:
+        return set()
+    wyj = os.path.join(WYJ, 'stroje')
+    plik = os.path.join(WYJ, '_stroje.json')
+    with open(plik, 'w', encoding='utf-8') as f:
+        json.dump(kody, f, ensure_ascii=False)
+    try:
+        r = subprocess.run(['node', os.path.join(TU, 'narzedzia', 'stroje.mjs'), os.path.join(TU, 'panel', 'src', 'pd-kit.js'), plik, wyj],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
+        print((r.stdout + r.stderr).strip())
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f'Stroje pominięte (brak Node.js?): {e}')
+    finally:
+        os.remove(plik)
+    return {i for i in kody if os.path.exists(os.path.join(wyj, f'{i}_ikona.svg'))}
 
 
 def strona(tytul, tresc, gleb=0):
@@ -424,10 +447,14 @@ def main():
         return f'<a href="{"../" * gleb}kolarz/{s}.html">{E(nazwa(s))}</a>'
 
     barwy = {r['druzyna']: r.get('kolor1', '') for r in gra.czytaj('dane/druzyny_info.csv')}
+    stroje = rysuj_stroje()
 
     def link_d(d, gleb):
         k = barwy.get(d, '')
-        znak = f'<i style="background:{E(k)}"></i>' if re.fullmatch(r'#[0-9a-fA-F]{6}', k or '') else ''
+        if ident(d) in stroje:
+            znak = f'<img class="ik" src="{"../" * gleb}stroje/{ident(d)}_ikona.svg" alt="" loading="lazy">'
+        else:
+            znak = f'<i style="background:{E(k)}"></i>' if re.fullmatch(r'#[0-9a-fA-F]{6}', k or '') else ''
         return f'<a class="dr" href="{"../" * gleb}druzyna/{ident(d)}.html">{znak}{E(d)}</a>'
 
     def link_w(wid, gleb):
@@ -548,7 +575,12 @@ def main():
             w.append(f'<tr><td>{link_k(s, 1)}</td><td class="n">{E(rocznik(s))}</td><td>{kraj_html(kraj, 1)}</td><td class="ukryj">{E(ekipa)}</td>'
                      f'<td class="n">{liczba(k["kontrakt"])}</td><td class="n">{liczba(wv) if wv is not None else ""}</td>'
                      f'<td class="n">{pkt_sez.get(s, "") or ""}</td></tr>')
-        t = f'<h1>{E(d)}</h1><p class="pod">Menadżer: {E(gracze[d].get("menadzer", ""))}</p>'
+        if ident(d) in stroje:
+            t = (f'<div class="stroje"><figure><img src="../stroje/{ident(d)}.svg" alt="Strój podstawowy {E(d)}"><figcaption>podstawowy</figcaption></figure>'
+                 f'<figure><img src="../stroje/{ident(d)}_alt.svg" alt="Strój alternatywny {E(d)}"><figcaption>alternatywny</figcaption></figure></div>')
+        else:
+            t = ''
+        t += f'<h1>{E(d)}</h1><p class="pod">Menadżer: {E(gracze[d].get("menadzer", ""))}</p>'
         t += karty([('Punkty', liczba(pkt_druz.get(d, 0))), ('Kasa', f'{liczba(kasa.get(d, 0))} C'),
                     ('Kolarzy', f'{len(sk)}'), ('Miejsce', f'{ranking.index(d) + 1}.')])
         t += '<h2>Skład</h2>' + tabela(['Kolarz', '#Rocznik', 'Kraj', '~Ekipa (świat)', '#Kontrakt', '#Wartość', '#Pkt'],
@@ -717,6 +749,7 @@ def main():
                       ('oplata_miejsce', 50), ('budzet_startowy', 25000), ('cena_wywolawcza_proc', 70)]}
     dane['zasady'].update({k: gra.liczba(k, d) for k, d in [('przebicie_proc', 5), ('przebicie_min', 10)]})
     dane['zasady']['okno_w_sezonie'] = bool(c.get('gra', 'okno', fallback='').strip())
+    dane['zasady']['testy'] = c.get('gra', 'testy', fallback='nie').strip().lower() in ('tak', '1', 'true')
     # trwające licytacje (stan startowy; przebicia z panelu dolicza panel, zapisuje licytacje.py)
     dane['licytacje'] = [{'klucz': f"{r['slug']}|{r['start']}", 'slug': r['slug'], 'pd': gra.pd(r['slug']), 'kolarz': r['kolarz'],
                           'kraj': kraj_info(wart.get(r['slug'], {}).get('kraj', ''))[0],

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS zgloszenia_druzyn (
   miasto TEXT,
   sponsor1 TEXT,
   sponsor2 TEXT,
+  stroj TEXT,
   status TEXT NOT NULL DEFAULT 'oczekuje',
   powod TEXT,
   utworzono TEXT NOT NULL,

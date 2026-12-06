@@ -5,10 +5,12 @@ import { KRAJE } from './kraje.js';
 import { CSS } from './styl.js';
 import { stanWszystkich, sprawdz, minimum, stronaLicytacji } from './licytacje.js';
 import { stronaListy, stronaFormularza, sprawdzZgloszenie, tresc as trescZgloszenia } from './zglos.js';
-import { wyslijBlob, zlecRozliczenie, stronaRozliczen } from './rozlicz.js';
+import { wyslijBlob, zlecRozliczenie, stronaRozliczen, uruchomSkrypt } from './rozlicz.js';
+import './pd-kit.js'; // kreator strojów: ustawia globalThis.PDKit
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
 const KRAJ = Object.fromEntries(KRAJE);
+const PDKit = globalThis.PDKit;
 const WZORY = { jednolita: 'Jednolita', pas: 'Pas poziomy', szarfa: 'Szarfa', pasy: 'Pasy pionowe', ramiona: 'Kolorowe ramiona' };
 const COOKIE = 'pd_sesja';
 const DNI_SESJI = 30;
@@ -98,6 +100,74 @@ function koszulka(k1, k2, wzor, rozmiar = 120) {
 <path d="${ksztalt}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
 <path d="M46 2 Q60 16 74 2" fill="none" stroke="${b}" stroke-width="4"/></svg>`;
 }
+// ---------- stroje z kreatora (pd-kit.js, kody PD2) ----------
+function dekoduj(kod) {
+  if (!kod) return null;
+  try { return PDKit.decode(String(kod)); } catch { return null; }
+}
+// strój z kodu albo (stare drużyny bez kodu) prosta koszulka z dwóch kolorów
+function stroj(kod, zap, rozmiar, wariant) {
+  if (dekoduj(kod)) return `<span class="stroj">${PDKit.render(kod, { size: rozmiar, variant: wariant })}</span>`;
+  return koszulka(zap?.kolor1, zap?.kolor2, zap?.wzor, rozmiar);
+}
+function paraStrojow(kod, zap, rozmiar) {
+  return dekoduj(kod) ? `<div class="stroje-para">${stroj(kod, zap, rozmiar)}${stroj(kod, zap, rozmiar, 'alt')}</div>` : koszulka(zap?.kolor1, zap?.kolor2, zap?.wzor, rozmiar);
+}
+async function kodyStrojow(env) {
+  return ((await env.DB.prepare("SELECT id, nazwa, stroj FROM zgloszenia_druzyn WHERE status IN ('oczekuje','przyjeta') AND stroj IS NOT NULL AND stroj != ''").all()).results || []);
+}
+// najbardziej podobny strój innej drużyny: { nazwa, sim } albo null
+function najpodobniejszy(st, inne) {
+  const norm = PDKit.encode(st);
+  const taki = inne.find((r) => r.stroj === norm);
+  if (taki) return { nazwa: taki.nazwa, sim: 1 };
+  const { list } = PDKit.compare(st, inne.map((r) => r.stroj));
+  const n = list[0];
+  return n ? { nazwa: inne.find((r) => r.stroj === n.code)?.nazwa || n.s.name, sim: n.sim } : null;
+}
+// sprawdzenie stroju przy zgłoszeniu drużyny i zmianie stroju -> { kod, st } albo { blad }
+async function sprawdzStroj(env, kod, pominId) {
+  const st = dekoduj(String(kod || '').trim().slice(0, 800));
+  if (!st) return { blad: 'Zaprojektuj strój w kreatorze i kliknij „Wczytaj strój z kreatora” (albo wklej kod stroju).' };
+  const inne = (await kodyStrojow(env)).filter((r) => r.id !== pominId);
+  const n = najpodobniejszy(st, inne);
+  if (n && n.sim >= 1) return { blad: `Taki sam strój ma już drużyna ${n.nazwa}.` };
+  if (n && n.sim >= 0.85) return { blad: `Strój jest prawie identyczny ze strojem drużyny ${n.nazwa} (${Math.round(n.sim * 100)}%). Zmień kolory albo wzór – w peletonie drużyny muszą się odróżniać.` };
+  return { kod: PDKit.encode(st), st };
+}
+// skrypt przeglądarki: wczytanie stroju z kreatora (localStorage 'pd-kit') albo z wklejonego kodu
+const KLIENT_STROJ = String.raw`
+(function(){
+const h=document.getElementById('stroj'),p=document.getElementById('podglad'),info=document.getElementById('stroj-info'),f=h.form;
+const wypelnij=!!f.nazwa,D=PDKit.DEF;
+function ustaw(kod,tekst){let st;try{st=PDKit.decode(kod)}catch(e){info.textContent='To nie jest poprawny kod stroju ('+e.message+').';return}
+ kod=PDKit.encode(st);h.value=kod;
+ p.innerHTML='<div class="stroje-para"><span class="stroj">'+PDKit.render(kod,{size:130})+'</span><span class="stroj">'+PDKit.render(kod,{variant:'alt',size:130})+'</span></div>';
+ if(wypelnij){if(!f.nazwa.value&&st.name&&st.name!==D.name)f.nazwa.value=st.name.slice(0,40);
+  if(!f.skrot.value&&st.code!==D.code&&/^[A-Za-z]{3}$/.test(st.code||''))f.skrot.value=st.code.toUpperCase();
+  if(!f.sponsor1.value&&st.sp1&&st.sp1!==D.sp1)f.sponsor1.value=st.sp1.slice(0,30);}
+ info.textContent=tekst}
+let znany=null;
+function zKreatora(cicho){let t=null,s=null;try{t=localStorage.getItem('pd-kit');s=JSON.parse(t||'null')}catch(e){}
+ znany=t;
+ if(!s||typeof s!=='object'){if(!cicho)info.textContent='Nie widzę stroju z kreatora w tej przeglądarce – otwórz kreator, zaprojektuj strój i wróć tutaj.';return}
+ const kod=PDKit.encode(Object.assign({},D,s));
+ if(kod===h.value){if(!cicho)info.textContent='To już jest strój z kreatora.';return}
+ ustaw(kod,'Wczytano strój z kreatora. Zmieniasz go w kreatorze – po powrocie do tej karty odświeży się sam.')}
+document.getElementById('wczytaj').onclick=function(){zKreatora(false)};
+document.getElementById('kod').addEventListener('change',function(e){if(e.target.value.trim())ustaw(e.target.value.trim(),'Wczytano strój z kodu.')});
+window.addEventListener('focus',function(){let t=null;try{t=localStorage.getItem('pd-kit')}catch(e){}if(t&&t!==znany)zKreatora(true)});
+if(!h.value)zKreatora(true);else try{znany=localStorage.getItem('pd-kit')}catch(e){}
+f.addEventListener('submit',function(e){if(!h.value){e.preventDefault();info.textContent='Najpierw wczytaj strój z kreatora albo wklej jego kod.';info.scrollIntoView({block:'center'})}});
+})();`;
+function poleStroju(kod, opis) {
+  return `<div class="barwy-uklad"><div id="podglad">${dekoduj(kod) ? paraStrojow(kod, null, 130) : '<div class="stroj-pusty">Tu pojawi się Twój strój</div>'}</div>
+<div class="pola"><input type="hidden" name="stroj" id="stroj" value="${E(kod)}">
+<p class="szer mal" id="stroj-info">${opis}</p>
+<div class="szer przyciski"><a class="przycisk drugi maly" href="/generator/" target="_blank" rel="noopener">Otwórz kreator strojów ↗</a><button type="button" class="przycisk maly" id="wczytaj">Wczytaj strój z kreatora</button></div>
+<label class="szer">…albo wklej kod stroju<input id="kod" class="mono" placeholder="PD2:…" autocomplete="off"></label></div></div>`;
+}
+
 // profil etapu w nagłówku (dekoracja)
 const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 110 L80 104 L150 96 L210 100 L260 82 L300 86 L360 60 L400 66 L450 40 L480 46 L520 22 L560 30 L600 70 L650 78 L700 74 L760 50 L800 54 L840 34 L880 12 L910 18 L960 62 L1010 84 L1060 80 L1110 92 L1200 96 L1200 120 L0 120 Z"/>
@@ -141,15 +211,15 @@ async function start(req, env, s) {
   const runda = await otwartaRunda(env);
   let karta;
   if (moja) {
-    karta = `<a class="kafel duzy" href="/druzyna">${koszulka(moja.info?.kolor1, moja.info?.kolor2, moja.info?.wzor, 84)}
+    karta = `<a class="kafel duzy" href="/druzyna">${stroj((zgl?.status === 'przyjeta' && zgl.stroj) || moja.info?.stroj, moja.info, 84)}
 <div><span class="etykieta">Twoja drużyna</span><strong>${E(moja.nazwa)}</strong><span class="mal">${moja.miejsce}. miejsce · ${liczba(moja.punkty)} pkt · ${liczba(moja.kasa)} C</span></div></a>`;
   } else if (zgl && zgl.status === 'oczekuje') {
-    karta = `<div class="kafel duzy">${koszulka(zgl.kolor1, zgl.kolor2, zgl.wzor, 84)}<div><span class="etykieta">Zgłoszenie czeka na akceptację</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Boss sprawdzi nazwę i skrót – dostaniesz wiadomość na Discordzie.</span></div></div>`;
+    karta = `<div class="kafel duzy">${stroj(zgl.stroj, zgl, 84)}<div><span class="etykieta">Zgłoszenie czeka na akceptację</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Boss sprawdzi nazwę i skrót – dostaniesz wiadomość na Discordzie.</span></div></div>`;
   } else if (zgl && zgl.status === 'przyjeta') {
-    karta = `<div class="kafel duzy">${koszulka(zgl.kolor1, zgl.kolor2, zgl.wzor, 84)}<div><span class="etykieta">Drużyna przyjęta</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Pojawi się w grze przy najbliższej aktualizacji strony.</span></div></div>`;
+    karta = `<div class="kafel duzy">${stroj(zgl.stroj, zgl, 84)}<div><span class="etykieta">Drużyna przyjęta</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Pojawi się w grze przy najbliższej aktualizacji strony.</span></div></div>`;
   } else {
     karta = `<a class="kafel duzy akcent" href="/zaloz"><div><span class="etykieta">Nie masz jeszcze drużyny</span><strong>Załóż drużynę →</strong>
-<span class="mal">${zgl && zgl.status === 'odrzucona' ? `Poprzednie zgłoszenie odrzucone: ${E(zgl.powod || 'bez uzasadnienia')}` : 'Nazwa, skrót, kraj i barwy – zajmie minutę.'}</span></div></a>`;
+<span class="mal">${zgl && zgl.status === 'odrzucona' ? `Poprzednie zgłoszenie odrzucone: ${E(zgl.powod || 'bez uzasadnienia')}` : 'Nazwa, skrót, kraj i strój z kreatora – zajmie kilka minut.'}</span></div></a>`;
   }
   return html(strona(env, s, 'Start', `
 <section class="powitanie">${PROFIL}<p class="nadtytul">Cześć, ${E(s.nazwa)}</p><h1>Pulpit menadżera</h1></section>
@@ -162,20 +232,27 @@ ${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) 
 </div>`, { admin: jestAdminem(env, s) }));
 }
 
-async function druzyna(req, env, s) {
+async function druzyna(req, env, s, wiadomosc = '') {
   if (!s) return przekieruj('/auth/login');
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
   if (!d) return przekieruj('/');
   const inf = d.info || {};
+  const zg = await env.DB.prepare("SELECT id, stroj FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
+  const kod = zg?.stroj || inf.stroj || '';
+  const zmiana = zg ? `<details class="zmiana-stroju"${wiadomosc.includes('blad') ? ' open' : ''}><summary>Zmień strój</summary>
+<form method="post" action="/druzyna/stroj" class="formularz">${poleStroju('', 'Zaprojektuj nowy strój w kreatorze (otworzy się w nowej karcie), wróć tutaj i kliknij „Zapisz strój”. Strój nie może być prawie identyczny z cudzym.')}
+<button class="przycisk" type="submit">Zapisz strój</button></form>
+<script src="/pd-kit.js"></script><script>${KLIENT_STROJ}</script></details>` : '';
   const wiersze = (d.sklad || []).map((k) => `<tr><td class="mono">${E(k.pd)}</td><td>${flaga(env, k.kraj)} <a href="${env.STRONA_URL}/kolarz/${E(k.slug)}.html" target="_blank" rel="noopener">${E(k.kolarz)}</a></td>
 <td class="n">${E(k.rocznik)}</td><td class="n">${liczba(k.kontrakt)}</td><td class="n">${liczba(k.wartosc)}</td></tr>`).join('');
   const sponsorzy = [inf.sponsor1, inf.sponsor2].filter(Boolean).join(' – ');
   return html(strona(env, s, d.nazwa, `
 <section class="naglowek-druzyny" style="--k1:${E(inf.kolor1 || '#e8e4da')};--k2:${E(inf.kolor2 || '#14161b')}">
-${koszulka(inf.kolor1, inf.kolor2, inf.wzor, 132)}
+${paraStrojow(kod, inf, 132)}
 <div><p class="nadtytul">${inf.skrot ? `<span class="skrot">${E(inf.skrot)}</span>` : ''}${flaga(env, inf.kraj)} ${E(KRAJ[inf.kraj] || '')}${inf.miasto ? ' · ' + E(inf.miasto) : ''}</p>
 <h1>${E(d.nazwa)}</h1>${sponsorzy ? `<p class="mal">${E(sponsorzy)}</p>` : ''}</div></section>
+${wiadomosc}${zmiana}
 <div class="liczniki">
 <div><span>Miejsce</span><strong>${d.miejsce}.</strong></div>
 <div><span>Punkty</span><strong>${liczba(d.punkty)}</strong></div>
@@ -188,9 +265,19 @@ ${koszulka(inf.kolor1, inf.kolor2, inf.wzor, 132)}
     { admin: jestAdminem(env, s) }));
 }
 
+async function druzynaStroj(req, env, s) {
+  if (!s) return przekieruj('/auth/login');
+  const zg = await env.DB.prepare("SELECT id FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
+  if (!zg) return przekieruj('/druzyna');
+  const f = await req.formData();
+  const w = await sprawdzStroj(env, f.get('stroj'), zg.id);
+  if (w.blad) return druzyna(req, env, s, komunikat('blad', E(w.blad)));
+  await env.DB.prepare('UPDATE zgloszenia_druzyn SET stroj=?, kolor1=?, kolor2=? WHERE id=?').bind(w.kod, w.st.c1, w.st.c2, zg.id).run();
+  return druzyna(req, env, s, komunikat('ok', 'Nowy strój zapisany. Tutaj widać go od razu, na stronie gry pojawi się po najbliższej synchronizacji (do 30 minut).'));
+}
+
 function formularz(env, w = {}, bledy = []) {
   const opcjeKraj = KRAJE.map(([k, n]) => `<option value="${k}"${w.kraj === k ? ' selected' : ''}>${E(n)}</option>`).join('');
-  const opcjeWzor = Object.entries(WZORY).map(([k, n]) => `<option value="${k}"${(w.wzor || 'jednolita') === k ? ' selected' : ''}>${n}</option>`).join('');
   return `${bledy.length ? komunikat('blad', '<ul>' + bledy.map((b) => `<li>${E(b)}</li>`).join('') + '</ul>') : ''}
 <form method="post" action="/zaloz" class="formularz" id="f">
 <div class="pola">
@@ -203,21 +290,16 @@ function formularz(env, w = {}, bledy = []) {
 <label>Sponsor tytularny<input name="sponsor1" maxlength="30" value="${E(w.sponsor1)}" placeholder="opcjonalnie, fikcyjny"></label>
 <label>Drugi sponsor<input name="sponsor2" maxlength="30" value="${E(w.sponsor2)}" placeholder="opcjonalnie, fikcyjny"></label>
 </div>
-<fieldset class="barwy"><legend>Barwy</legend>
-<div class="barwy-uklad"><div id="podglad">${koszulka(w.kolor1 || '#f2c94c', w.kolor2 || '#14161b', w.wzor || 'jednolita', 150)}</div>
-<div class="pola">
-<label>Kolor główny<input type="color" name="kolor1" value="${E(w.kolor1 || '#f2c94c')}"></label>
-<label>Kolor drugi<input type="color" name="kolor2" value="${E(w.kolor2 || '#14161b')}"></label>
-<label class="szer">Wzór<select name="wzor">${opcjeWzor}</select></label>
-<small class="szer">Prosty podgląd – pełny kreator koszulek dojdzie wkrótce.</small></div></div></fieldset>
+<fieldset class="barwy"><legend>Strój</legend>
+${poleStroju(w.stroj, 'Strój projektujesz w kreatorze (otworzy się w nowej karcie). Gotowy strój zapisuje się w tej przeglądarce – po powrocie tutaj pojawi się sam. Nazwę, skrót i sponsora z kreatora wpiszę za Ciebie, jeśli pola są puste.')}
+</fieldset>
 <button class="przycisk" type="submit">Wyślij zgłoszenie</button>
 <p class="mal">Zgłoszenie sprawdza boss gry. Jedna osoba – jedna drużyna.</p>
 </form>
+<script src="/pd-kit.js"></script>
 <script>
-const f=document.getElementById('f'),p=document.getElementById('podglad');
-const sk=f.skrot; sk.addEventListener('input',()=>{sk.value=sk.value.replace(/[^a-z]/gi,'').toUpperCase()});
-f.addEventListener('input',async e=>{if(!['kolor1','kolor2','wzor'].includes(e.target.name))return;
-const r=await fetch('/koszulka?k1='+encodeURIComponent(f.kolor1.value)+'&k2='+encodeURIComponent(f.kolor2.value)+'&w='+f.wzor.value);p.innerHTML=await r.text();});
+const sk=document.getElementById('f').skrot; sk.addEventListener('input',()=>{sk.value=sk.value.replace(/[^a-z]/gi,'').toUpperCase()});
+${KLIENT_STROJ}
 </script>`;
 }
 
@@ -232,14 +314,16 @@ async function zaloz(req, env, s) {
 
   const f = await req.formData();
   const w = {};
-  for (const k of ['nazwa', 'skrot', 'kraj', 'miasto', 'sponsor1', 'sponsor2', 'kolor1', 'kolor2', 'wzor']) w[k] = String(f.get(k) || '').trim().replace(/\s+/g, ' ');
+  for (const k of ['nazwa', 'skrot', 'kraj', 'miasto', 'sponsor1', 'sponsor2', 'stroj']) w[k] = String(f.get(k) || '').trim().replace(/\s+/g, ' ');
   w.skrot = w.skrot.toUpperCase();
   const bledy = [];
   if (!/^[\p{L}\p{N}][\p{L}\p{N} .&'’-]{2,39}$/u.test(w.nazwa)) bledy.push('Nazwa: 3–40 znaków, litery, cyfry, spacje i - . & \'.');
   if (!/^[A-Z]{3}$/.test(w.skrot)) bledy.push('Skrót: dokładnie 3 litery.');
   if (!KRAJ[w.kraj]) bledy.push('Wybierz kraj z listy.');
-  if (!/^#[0-9a-f]{6}$/i.test(w.kolor1) || !/^#[0-9a-f]{6}$/i.test(w.kolor2)) bledy.push('Nieprawidłowe kolory.');
-  if (!WZORY[w.wzor]) w.wzor = 'jednolita';
+  const ks = await sprawdzStroj(env, w.stroj);
+  if (ks.blad) bledy.push(ks.blad);
+  else { w.stroj = ks.kod; w.kolor1 = ks.st.c1; w.kolor2 = ks.st.c2; }
+  w.wzor = 'jednolita';
   for (const k of ['miasto', 'sponsor1', 'sponsor2']) if (w[k] && !/^[\p{L}\p{N} .&'’-]{1,40}$/u.test(w[k])) bledy.push(`Pole ${k}: tylko litery, cyfry i spacje.`);
   const male = w.nazwa.toLowerCase();
   const zajete = Object.keys(dane.druzyny || {}).map((n) => n.toLowerCase());
@@ -250,8 +334,8 @@ async function zaloz(req, env, s) {
   if (skroty.includes(w.skrot)) bledy.push('Taki skrót jest już zajęty.');
   if (bledy.length) return html(strona(env, s, 'Załóż drużynę', tytul + formularz(env, w, bledy), { admin: jestAdminem(env, s) }), 400);
 
-  await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, utworzono)
-VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, teraz()).run();
+  await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, stroj, utworzono)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, w.stroj, teraz()).run();
   return przekieruj('/');
 }
 
@@ -268,10 +352,17 @@ async function admin(req, env, s) {
   }
   const wszystkie = (await env.DB.prepare('SELECT * FROM zgloszenia_druzyn ORDER BY id DESC LIMIT 300').all()).results || [];
   const czeka = wszystkie.filter((z) => z.status === 'oczekuje');
-  const karta = (z) => `<article class="zgloszenie">${koszulka(z.kolor1, z.kolor2, z.wzor, 72)}
+  const zeStrojem = wszystkie.filter((z) => z.stroj && z.status !== 'odrzucona');
+  const podobny = (z) => {
+    const st = z.status === 'oczekuje' && dekoduj(z.stroj);
+    const n = st && najpodobniejszy(st, zeStrojem.filter((x) => x.id !== z.id));
+    return n && n.sim >= 0.72 ? `<br><span class="status odrzucona">strój podobny do: ${E(n.nazwa)} (${Math.round(n.sim * 100)}%)</span>` : '';
+  };
+  const dane = await daneGry(env);
+  const karta = (z) => `<article class="zgloszenie">${stroj(z.stroj, z, 72)}
 <div class="opis"><strong>${E(z.nazwa)}</strong> <span class="skrot">${E(z.skrot)}</span><br>
 <span class="mal">${flaga(env, z.kraj)} ${E(KRAJ[z.kraj] || z.kraj)}${z.miasto ? ' · ' + E(z.miasto) : ''}${z.sponsor1 ? ' · ' + E([z.sponsor1, z.sponsor2].filter(Boolean).join(' – ')) : ''}</span><br>
-<span class="mal">Menadżer: ${E(z.menadzer)} · Discord ID <span class="mono">${E(z.discord_id)}</span> · ${E(z.utworzono.slice(0, 16).replace('T', ' '))}</span></div>
+<span class="mal">Menadżer: ${E(z.menadzer)} · Discord ID <span class="mono">${E(z.discord_id)}</span> · ${E(z.utworzono.slice(0, 16).replace('T', ' '))}</span>${podobny(z)}</div>
 ${z.status === 'oczekuje' ? `<form method="post" class="decyzja"><input type="hidden" name="id" value="${z.id}">
 <button class="przycisk maly" name="decyzja" value="przyjmij">Przyjmij</button>
 <input name="powod" placeholder="powód odrzucenia" maxlength="200"><button class="przycisk maly drugi" name="decyzja" value="odrzuc">Odrzuć</button></form>`
@@ -283,7 +374,30 @@ ${await sekcjaRund(env)}
 <h2>Drużyny</h2>
 <p class="mal">Przyjęte drużyny automat dopisuje do gry (dane/gracze.csv) co 30 minut albo po ręcznym uruchomieniu „Synchronizuj panel” na GitHubie.</p>
 <h2>Czekają (${czeka.length})</h2>${czeka.map(karta).join('') || '<p class="pusto">Brak nowych zgłoszeń.</p>'}
-<h2>Wszystkie</h2>${wszystkie.filter((z) => z.status !== 'oczekuje').map(karta).join('') || '<p class="pusto">Jeszcze nic.</p>'}`, { admin: true }));
+<h2>Wszystkie</h2>${wszystkie.filter((z) => z.status !== 'oczekuje').map(karta).join('') || '<p class="pusto">Jeszcze nic.</p>'}
+${dane.zasady?.testy ? SEKCJA_RESETU : ''}`, { admin: true }));
+}
+
+// ---------- czyszczenie testów przed startem gry ----------
+const SEKCJA_RESETU = `<h2>Czyszczenie testów</h2>
+<div class="komunikat info">Przed startem gry. Kasuje składy, kasę, transfery, licytacje, priorytety, kary, wyniki i rozliczenia, a w panelu okna ofert, koperty, przebicia, zgłoszenia składów i kolarzy spoza bazy.
+<b>Drużyny zostają</b> (ze strojami) i dostają od nowa budżet startowy. Po użyciu ta sekcja znika – automat przestawia w config.ini <span class="mono">testy = nie</span>.</div>
+<form method="post" action="/admin/reset" class="nowa-runda"><input name="potwierdz" placeholder="wpisz RESET" required pattern="RESET" autocomplete="off"><button class="przycisk maly drugi">Wyczyść stan testowy</button></form>`;
+async function adminReset(req, env, s) {
+  const tytul = `<section class="powitanie">${PROFIL}<p class="nadtytul">Panel bossa</p><h1>Czyszczenie testów</h1></section>`;
+  const wynik = (typ, t) => html(strona(env, s, 'Czyszczenie testów', tytul + komunikat(typ, t) + '<p><a href="/admin">← Admin</a></p>', { admin: true }));
+  const f = await req.formData();
+  if (String(f.get('potwierdz') || '').trim() !== 'RESET') return wynik('blad', 'Wpisz RESET wielkimi literami, żeby potwierdzić.');
+  const dane = await daneGry(env);
+  if (!dane.zasady?.testy) return wynik('blad', 'Tryb testowy jest wyłączony (config.ini: testy = nie). Nic nie wyczyszczono.');
+  if (!env.GITHUB_TOKEN) return wynik('blad', 'Brak sekretu GITHUB_TOKEN w panelu – automat nie ruszy.');
+  try {
+    await uruchomSkrypt(env, 'reset_testow.py --tak');
+  } catch (e) {
+    return wynik('blad', 'Nie udało się uruchomić automatu: ' + E(e.message) + '. Nic nie wyczyszczono.');
+  }
+  await env.DB.batch(['przebicia', 'oferty', 'kolarze_spoza', 'rundy', 'zgloszenia_skladu', 'zadania'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  return wynik('ok', 'Panel wyczyszczony. Automat czyści pliki gry i wpisuje budżety – za 2–3 minuty strona gry i panel pokażą czysty stan. Przebieg: GitHub → Actions → „Uruchom skrypt”.');
 }
 
 // ---------- oferty w ciemno ----------
@@ -581,8 +695,12 @@ async function apiDruzyny(req, env) {
   const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
   const naglowek = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!rowne(naglowek, klucz)) return json({ blad: 'brak dostępu' }, 401);
-  const r = await env.DB.prepare("SELECT nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, menadzer, discord_id, decyzja FROM zgloszenia_druzyn WHERE status='przyjeta' ORDER BY id").all();
+  const r = await env.DB.prepare("SELECT nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, stroj, menadzer, discord_id, decyzja FROM zgloszenia_druzyn WHERE status='przyjeta' ORDER BY id").all();
   return json({ druzyny: r.results || [] });
+}
+// publiczne: kody strojów zgłoszonych drużyn (kreator porównuje z nimi nowy strój)
+async function apiStroje(env) {
+  return json({ stroje: (await kodyStrojow(env)).map((r) => ({ nazwa: r.nazwa, kod: r.stroj })) });
 }
 
 export default {
@@ -598,6 +716,9 @@ export default {
       switch (url.pathname) {
         case '/': return start(req, env, s);
         case '/druzyna': return druzyna(req, env, s);
+        case '/druzyna/stroj': return req.method === 'POST' ? druzynaStroj(req, env, s) : przekieruj('/druzyna');
+        case '/api/stroje': return apiStroje(env);
+        case '/admin/reset': return jestAdminem(env, s) && req.method === 'POST' ? adminReset(req, env, s) : przekieruj('/admin');
         case '/zaloz': return zaloz(req, env, s);
         case '/admin': return admin(req, env, s);
         case '/admin/rundy': return jestAdminem(env, s) && req.method === 'POST' ? adminRundy(req, env) : przekieruj('/admin');
