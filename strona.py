@@ -8,8 +8,9 @@ Nic nie pobiera z internetu. Czyta to, co już masz:
   dane\\gracze.csv, dane\\druzyny.csv, wartosci.csv, stan\\ksiega.csv, stan\\historia.csv
   dane\\kolarze_info.csv (opcjonalnie: pcs_slug;kraj;ekipa - ręczna poprawka kraju/ekipy)
 Wynik: folder "strona" - otwórz strona\\index.html. Cały folder można wrzucić na darmowy hosting.
+Strona powstaje w dwóch językach: polska w strona\\, angielska w strona\\en\\ (wspólne flagi, stroje i styl).
 """
-import datetime as dt, html, json, os, re, shutil, subprocess
+import datetime as dt, functools, html, json, os, re, shutil, subprocess
 from collections import defaultdict
 
 import gra, pcs, rozlicz
@@ -20,6 +21,43 @@ TU = gra.TU
 WYJ = os.path.join(TU, 'strona')
 E = html.escape
 MIES = ['', 'sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru']
+MIES_EN = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+JEZ = 'pl'      # język budowanej właśnie wersji
+OUT = WYJ       # jej folder: strona/ albo strona/en/
+
+
+def L(pl, en):
+    return en if JEZ == 'en' else pl
+
+
+def A(gleb):
+    """Ścieżka do wspólnych plików (flagi, stroje, styl) - angielska wersja leży piętro niżej."""
+    return '../' * gleb + ('../' if JEZ == 'en' else '')
+
+
+SPOSOBY_EN = {'oferta w ciemno': 'sealed bid', 'licytacja': 'auction', 'przydział (minimum składu)': 'assigned (minimum squad)',
+              'cofnięty zakup (debet przed sezonem)': 'purchase reversed (pre-season debt)', 'zwolnienie (ponad limit składu)': 'released (over squad limit)',
+              'koniec kontraktu': 'contract ended', 'wymiana': 'swap', 'zwolnienie': 'released', 'zwolnienie (doping/koniec kariery)': 'released (doping/retirement)'}
+UWAGI_EN = [(r'kasa (-?\d+) C - limit zgłoszeń (\d+), bez rezerwowych \(pkt 6\.5\)', r'cash \1 C - entry limit \2, no reserves (rule 6.5)'),
+            (r'zgłoszono (\d+), limit (\d+) - liczeni pierwsi (\d+)', r'\1 entered, limit \2 - first \3 count'),
+            (r'(\S+) nie wystartował', r'\1 did not start'), (r'rezerwowy (\S+) wszedł do składu', r'reserve \1 moved into the squad'),
+            (r'tryb automatyczny - bez kary', 'automatic mode - no penalty'), (r'urlop - auto-zgłoszenie bez kary \(pkt 1\.10\)', 'holiday - auto entry without penalty (rule 1.10)'),
+            (r'auto-zgłoszenie nr (\d+) w miesiącu - (\d+)% punktów', r'auto entry no. \1 this month - \2% of points'),
+            (r'kasa (-?\d+) C - punktuje najwyżej (\d+) \(pkt 6\.5\)', r'cash \1 C - at most \2 score (rule 6.5)'),
+            (r'priorytet odrzucony: mistrzostwa nie mogą być priorytetem \(pkt 10\.5\)', 'priority rejected: championships cannot be a priority (rule 10.5)'),
+            (r'priorytet odrzucony', 'priority rejected'), (r'priorytet', 'priority')]
+
+
+def sposob(t):
+    return SPOSOBY_EN.get(t, t) if JEZ == 'en' else t
+
+
+def uwagi(t):
+    if JEZ != 'en':
+        return t
+    for wz, za in UWAGI_EN:
+        t = re.sub(wz, za, t)
+    return t
 PARTYKULY = {'van', 'de', 'der', 'den', 'del', 'della', 'da', 'di', 'le', 'la', 'du', 'dos', 'das', 'von', 'ten', 'ter'}
 
 
@@ -53,7 +91,7 @@ def kraj_info(kraj):
 def flaga_img(kraj, gleb=0):
     kod, nazwa_k = kraj_info(kraj)
     if kod and os.path.exists(os.path.join(FLAGI, kod + '.svg')):
-        return f'<img class="fl" src="{"../" * gleb}flagi/{kod}.svg" alt="{kod.upper()}" title="{E(nazwa_k)}">'
+        return f'<img class="fl" src="{A(gleb)}flagi/{kod}.svg" alt="{kod.upper()}" title="{E(nazwa_k)}">'
     return ''
 
 
@@ -63,13 +101,13 @@ def kraj_html(kraj, gleb=0):
         return '–'
     if kod and os.path.exists(os.path.join(FLAGI, kod + '.svg')):
         UZYTE_FLAGI.add(kod)
-        return f'<img class="fl" src="{"../" * gleb}flagi/{kod}.svg" alt="{kod.upper()}" title="{E(nazwa)}"> {E(nazwa)}'
+        return f'<img class="fl" src="{A(gleb)}flagi/{kod}.svg" alt="{kod.upper()}" title="{E(nazwa)}"> {E(nazwa)}'
     return E(nazwa)
 
 
 def liczba(x, miejsca=0):
-    s = f'{x:,.{miejsca}f}'.replace(',', ' ').replace('.', ',')
-    return s
+    s = f'{x:,.{miejsca}f}'
+    return s if JEZ == 'en' else s.replace(',', ' ').replace('.', ',')
 
 
 def imie_z_pcs(nazwisko):
@@ -87,7 +125,7 @@ def data_txt(d):
     if not d:
         return ''
     r, m, dz = d
-    return f'{dz} {MIES[m]} {r}' if m else str(r)
+    return f'{dz} {(MIES_EN if JEZ == "en" else MIES)[m]} {r}' if m else str(r)
 
 
 # ---------- wczytywanie ----------
@@ -110,6 +148,7 @@ def info_profilu(h):
     return out
 
 
+@functools.lru_cache(maxsize=None)
 def profile():
     folder = gra.folder('kolarze', 'kolarze')
     wynik = defaultdict(dict)
@@ -130,6 +169,7 @@ def profile():
     return wynik
 
 
+@functools.lru_cache(maxsize=None)
 def archiwum():
     """Rozliczone wyścigi: id -> dane wyścigu z wynikami kolarzy (punkty wg skali gry)."""
     c = gra.cfg()
@@ -177,6 +217,7 @@ def archiwum():
     return wyscigi
 
 
+@functools.lru_cache(maxsize=None)
 def wyniki_gry():
     """id wyścigu -> lista {druzyna, kolarz, punkty, startowe, uwagi} z folderu wyniki."""
     out = {}
@@ -202,6 +243,7 @@ header .w{display:flex;align-items:center;gap:26px;height:60px}
 .logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--akcent);color:#16130a;font:800 14px/1 var(--fh);font-style:normal;transform:skewX(-8deg)}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav a{color:var(--szary);font:600 14px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-radius:8px;white-space:nowrap}
 nav a:hover{color:var(--tekst);background:var(--panel)}nav a.panel{color:var(--akcent)}
+.jezyk{margin-left:auto;flex:none;font:700 12px/1 var(--fm);letter-spacing:.08em;padding:6px 8px;border:1px solid var(--linia);border-radius:8px;color:var(--szary)}.jezyk:hover{border-color:var(--akcent);color:var(--akcent)}
 .w{max-width:1100px;margin:0 auto;padding:0 20px}main{padding:30px 20px 60px}
 h1{font:800 clamp(30px,4.6vw,52px)/1 var(--fh);text-transform:uppercase;margin:6px 0 10px}
 h2{font:700 21px/1 var(--fh);letter-spacing:.07em;text-transform:uppercase;margin:38px 0 12px;display:flex;align-items:center;gap:12px}
@@ -248,9 +290,11 @@ document.querySelectorAll('table.sort').forEach(function(t){t.querySelectorAll('
 var b=t.tBodies[0],rs=[].slice.call(b.rows),num=th.classList.contains('n'),kier=th.dataset.k=th.dataset.k==='1'?'-1':'1';
 rs.sort(function(a,c){var x=a.cells[i].dataset.v||a.cells[i].innerText,y=c.cells[i].dataset.v||c.cells[i].innerText;
 if(num){x=parseFloat(x)||0;y=parseFloat(y)||0;return (x-y)*kier}return x.localeCompare(y,'pl')*kier});rs.forEach(function(r){b.appendChild(r)})})})});
+document.querySelectorAll('a.jezyk').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('pd_jezyk',a.dataset.j)}catch(e){}})});
 """
 
 
+@functools.lru_cache(maxsize=None)
 def rysuj_stroje():
     """Kody strojów z kreatora (dane/druzyny_info.csv, kolumna stroj) -> strona/stroje/*.svg.
     Potrzebny Node.js (jest na GitHubie). Bez niego strona pokazuje kolorowe kwadraciki zamiast koszulek."""
@@ -276,19 +320,23 @@ def rysuj_stroje():
 def strona(tytul, tresc, gleb=0):
     u = '../' * gleb
     teraz = dt.datetime.now().strftime('%d.%m.%Y %H:%M')
-    return f"""<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+    return f"""<!DOCTYPE html><html lang="{JEZ}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(tytul)} – Peloton Dynasty</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{u}styl.css"></head><body>
+<link rel="stylesheet" href="{A(gleb)}styl.css"></head><body>
 <header><div class="w"><a class="logo" href="{u}index.html"><i>PD</i>Peloton <span>Dynasty</span></a>
-<nav><a href="{u}index.html">Tabela</a><a href="{u}kalendarz.html">Kalendarz</a><a href="{u}wyniki.html">Wyniki</a><a href="{u}kolarze.html">Kolarze</a><a class="panel" href="https://panel.pelotondynasty.workers.dev">Panel ↗</a></nav></div></header>
+<nav><a href="{u}index.html">{L('Tabela', 'Standings')}</a><a href="{u}kalendarz.html">{L('Kalendarz', 'Calendar')}</a><a href="{u}wyniki.html">{L('Wyniki', 'Results')}</a><a href="{u}kolarze.html">{L('Kolarze', 'Riders')}</a><a class="panel" href="https://panel.pelotondynasty.workers.dev/jezyk?l={JEZ}&amp;r=/">Panel ↗</a></nav><!--PRZELACZ--></div></header>
 <main class="w">{tresc}</main>
-<footer class="w">Peloton Dynasty – gra fantasy fanów kolarstwa. Aktualizacja: {teraz}.</footer><script src="{u}skrypt.js"></script></body></html>"""
+<footer class="w">Peloton Dynasty – {L('gra fantasy fanów kolarstwa', 'a fantasy game for cycling fans')}. {L('Aktualizacja', 'Updated')}: {teraz}.</footer><script src="{A(gleb)}skrypt.js"></script></body></html>"""
 
 
 def zapisz(sciezka, tresc):
-    p = os.path.join(WYJ, sciezka)
+    if sciezka.endswith('.html'):  # przełącznik języka: ta sama podstrona w drugiej wersji
+        gleb = sciezka.count('/')
+        cel = ('../' * gleb + 'en/' + sciezka, 'EN', 'English') if JEZ == 'pl' else ('../' * (gleb + 1) + sciezka, 'PL', 'Polski')
+        tresc = tresc.replace('<!--PRZELACZ-->', f'<a class="jezyk" href="{cel[0]}" title="{cel[2]}" data-j="{cel[1].lower()}">{cel[1]}</a>')
+    p = os.path.join(OUT, sciezka)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:
         f.write(tresc)
@@ -299,7 +347,8 @@ def karty(pary):
                                            for e, v in pary) + '</div>'
 
 
-def tabela(naglowki, wiersze, klasa='', tid='', pusty='Brak danych.'):
+def tabela(naglowki, wiersze, klasa='', tid='', pusty=None):
+    pusty = pusty or L('Brak danych.', 'No data.')
     if not wiersze:
         return f'<p class="pusto">{pusty}</p>'
     def kl(n):
@@ -311,7 +360,7 @@ def tabela(naglowki, wiersze, klasa='', tid='', pusty='Brak danych.'):
 
 def szczegoly(pkt):
     """Krótki opis punktów z etapówki: 'GC 4., et. 16 ITT: 4., 3× dzień lidera'."""
-    nazwy = {'GC': 'GC', 'Points': 'punktowa', 'Mountains': 'górska', 'Youth': 'młodzieżowa'}
+    nazwy = {'GC': 'GC', 'Points': L('punktowa', 'points'), 'Mountains': L('górska', 'mountains'), 'Youth': L('młodzieżowa', 'youth')}
     czesci, lider = [], 0
     for o, m, _ in pkt:
         if o == 'wynik':
@@ -321,7 +370,7 @@ def szczegoly(pkt):
             continue
         e = re.match(r'(Stage (\d+[ab]?)|Prologue)', o)
         if e:
-            et = f'et. {e.group(2)}' if e.group(2) else 'prolog'
+            et = f'{L("et.", "st.")} {e.group(2)}' if e.group(2) else L('prolog', 'prologue')
             if 'TTT' in o:
                 et += ' TTT'
             elif 'ITT' in o:
@@ -331,7 +380,7 @@ def szczegoly(pkt):
             czesci.append(f'{nazwy.get(o, o)} {m}.')
     czesci.reverse()
     if lider:
-        czesci.append(f'{lider}× dzień lidera')
+        czesci.append(f'{lider}× {L("dzień lidera", "day in the lead")}')
     return ', '.join(czesci)
 
 
@@ -343,10 +392,10 @@ def szczegoly_arch(opisy):
             lider += 1
             continue
         e = re.match(r'stage-(\d+[ab]?)(.*)', o)
-        czesci.append(f'et. {e.group(1)}{e.group(2)}' if e else 'prolog' if o.startswith('prologue') else o)
+        czesci.append(f'{L("et.", "st.")} {e.group(1)}{e.group(2)}' if e else L('prolog', 'prologue') if o.startswith('prologue') else o)
     if lider:
-        czesci.append(f'{lider}× dzień lidera')
-    return ('punkty za: ' + ', '.join(czesci)) if czesci else ''
+        czesci.append(f'{lider}× {L("dzień lidera", "day in the lead")}')
+    return (L('punkty za: ', 'points for: ') + ', '.join(czesci)) if czesci else ''
 
 
 # ---------- budowa ----------
@@ -364,11 +413,12 @@ def main():
     hist = gra.czytaj('stan/historia.csv')
     reczne = {r['pcs_slug'].strip().lower(): r for r in gra.czytaj('dane/kolarze_info.csv') if r.get('pcs_slug')}
 
-    if os.path.isdir(WYJ):
-        shutil.rmtree(WYJ)
-    os.makedirs(WYJ)
-    zapisz('styl.css', CSS)
-    zapisz('skrypt.js', JS)
+    if JEZ == 'pl':
+        if os.path.isdir(WYJ):
+            shutil.rmtree(WYJ)
+        os.makedirs(WYJ)
+        zapisz('styl.css', CSS)
+        zapisz('skrypt.js', JS)
 
     # wyścigi w kolejności dat
     def klucz_daty(wid):
@@ -452,7 +502,7 @@ def main():
     def link_d(d, gleb):
         k = barwy.get(d, '')
         if ident(d) in stroje:
-            znak = f'<img class="ik" src="{"../" * gleb}stroje/{ident(d)}_ikona.svg" alt="" loading="lazy">'
+            znak = f'<img class="ik" src="{A(gleb)}stroje/{ident(d)}_ikona.svg" alt="" loading="lazy">'
         else:
             znak = f'<i style="background:{E(k)}"></i>' if re.fullmatch(r'#[0-9a-fA-F]{6}', k or '') else ''
         return f'<a class="dr" href="{"../" * gleb}druzyna/{ident(d)}.html">{znak}{E(d)}</a>'
@@ -470,24 +520,24 @@ def main():
             status = f'<span class="pd">{link_d(druz[0], 1)}</span>'.replace('<a ', '<a style="color:#fff" ')
             status_l = druz[0]
         elif s in koniec:
-            status = '<span class="wolny">koniec kariery</span>'
+            status = f'<span class="wolny">{L("koniec kariery", "retired")}</span>'
             status_l = 'koniec kariery'
         else:
-            status = '<span class="wolny">wolny</span>'
+            status = f'<span class="wolny">{L("wolny", "free agent")}</span>'
             status_l = ''
-        pary = [('Numer', gra.pd(s) or '–'), ('Rocznik', E(rocznik(s)) or '–'), ('Kraj', kraj_html(kraj, 1)), ('Ekipa (świat)', E(ekipa) or '–'),
-                ('Peloton Dynasty', status)]
+        pary = [(L('Numer', 'Number'), gra.pd(s) or '–'), (L('Rocznik', 'Born'), E(rocznik(s)) or '–'), (L('Kraj', 'Country'), kraj_html(kraj, 1)),
+                (L('Ekipa (świat)', 'Real team'), E(ekipa) or '–'), ('Peloton Dynasty', status)]
         if druz:
-            pary.append(('Kontrakt', f'{liczba(druz[1])} C'))
+            pary.append((L('Kontrakt', 'Contract'), f'{liczba(druz[1])} C'))
         if wartosc is not None:
-            pary.append(('Wartość', liczba(wartosc)))
+            pary.append((L('Wartość', 'Value'), liczba(wartosc)))
             if not druz:
-                pary.append(('Cena wywoławcza', f'{gra.cena_wywolawcza(wartosc)} C'))
+                pary.append((L('Cena wywoławcza', 'Reserve price'), f'{gra.cena_wywolawcza(wartosc)} C'))
         t = f'<h1>{E(nazwa(s))}</h1>'
         t += karty(pary)
 
         # w grze
-        t += '<h2>W Peloton Dynasty</h2>'
+        t += f'<h2>{L("W Peloton Dynasty", "In Peloton Dynasty")}</h2>'
         w = []
         suma = 0
         for wid, d, p in sorted(pkt_kolarza.get(s, []), key=lambda x: klucz_daty(x[0])):
@@ -495,15 +545,15 @@ def main():
             w.append(f'<tr><td class="mal">{data_txt(klucz_daty(wid)) if klucz_daty(wid)[0] else ""}</td><td>{link_w(wid, 1)}</td>'
                      f'<td>{link_d(d, 1)}</td><td class="n">{p}</td></tr>')
         if w:
-            w.append(f'<tr class="suma"><td></td><td>Razem</td><td></td><td class="n">{suma}</td></tr>')
-        t += tabela(['Data', 'Wyścig', 'Drużyna', '#Punkty'], w, pusty='Jeszcze nie punktował w grze.')
+            w.append(f'<tr class="suma"><td></td><td>{L("Razem", "Total")}</td><td></td><td class="n">{suma}</td></tr>')
+        t += tabela([L('Data', 'Date'), L('Wyścig', 'Race'), L('Drużyna', 'Team'), L('#Punkty', '#Points')], w, pusty=L('Jeszcze nie punktował w grze.', 'No points in the game yet.'))
         h = [r for r in hist if r['kolarz'] == s]
         if h:
-            t += '<h2>Historia w grze</h2>'
-            t += tabela(['Data', 'Z drużyny', 'Do drużyny', '#Kontrakt', 'Sposób'],
+            t += f'<h2>{L("Historia w grze", "Game history")}</h2>'
+            t += tabela([L('Data', 'Date'), L('Z drużyny', 'From'), L('Do drużyny', 'To'), L('#Kontrakt', '#Contract'), L('Sposób', 'How')],
                         [f'<tr><td class="mal">{E(r["data"])}</td><td>{link_d(r["z"], 1) if r["z"] else "–"}</td>'
                          f'<td>{link_d(r["do"], 1) if r["do"] else "–"}</td><td class="n">{E(r["kontrakt"])}</td>'
-                         f'<td>{E(r["sposob"])}</td></tr>' for r in h])
+                         f'<td>{E(sposob(r["sposob"]))}</td></tr>' for r in h])
 
         # świat: rozliczone wyścigi (archiwum), osobno każdy rok, od najnowszego
         lata = defaultdict(list)
@@ -520,10 +570,10 @@ def main():
                 w.append(f'<tr><td class="mal">{data_txt(a["data"])}</td><td>{link_w(a["id"], 1)}'
                          f'{f"<br><span class=mal>{szcz}</span>" if szcz else ""}</td>'
                          f'<td class="n">{E(a["miejsca"].get(s, ""))}</td><td class="n">{p or ""}</td></tr>')
-            w.append(f'<tr class="suma"><td></td><td>Razem</td><td></td><td class="n">{suma}</td></tr>')
-            t += f'<h2>Sezon {rok} – wyścigi rozliczone w grze</h2>'
-            t += '<p class="mal">Punkty według skali gry z mnożnikiem obsady – tyle kolarz daje drużynie, która go zgłosi.</p>'
-            t += tabela(['Data', 'Wyścig', '#Miejsce', '#Punkty'], w)
+            w.append(f'<tr class="suma"><td></td><td>{L("Razem", "Total")}</td><td></td><td class="n">{suma}</td></tr>')
+            t += f'<h2>{L("Sezon", "Season")} {rok} – {L("wyścigi rozliczone w grze", "races scored in the game")}</h2>'
+            t += f'<p class="mal">{L("Punkty według skali gry z mnożnikiem obsady – tyle kolarz daje drużynie, która go zgłosi.", "Points on the game scale with the field-strength multiplier – what the rider earns for the team that enters him.")}</p>'
+            t += tabela([L('Data', 'Date'), L('Wyścig', 'Race'), L('#Miejsce', '#Place'), L('#Punkty', '#Points')], w)
 
         # świat: profile PCS (np. sezon 2026)
         for sz in sorted(prof.get(s, {}), reverse=True):
@@ -536,11 +586,11 @@ def main():
                 w.append(f'<tr><td class="mal">{E(r["data"])}</td><td>{E(r["nazwa"])} <span class="mal">({E(r["kat"])})</span>'
                          f'{f"<br><span class=mal>{szcz}</span>" if szcz else ""}</td><td class="n">{E(r["wynik"])}</td>'
                          f'<td class="n">{liczba(p) if p else ""}</td></tr>')
-            w.append(f'<tr class="suma"><td></td><td>Razem</td><td></td><td class="n">{liczba(suma)}</td></tr>')
-            t += f'<h2>Sezon {E(sz)} – wszystkie wyniki</h2>'
-            t += ('<p class="mal">Sezon juniorski – wyniki juniorów nie dają punktów w grze.</p>' if sezon_juniorski(k)
-                  else '<p class="mal">Punkty według skali gry (bez mnożnika obsady).</p>')
-            t += tabela(['Data', 'Wyścig', '#Wynik', '#Punkty'], w)
+            w.append(f'<tr class="suma"><td></td><td>{L("Razem", "Total")}</td><td></td><td class="n">{liczba(suma)}</td></tr>')
+            t += f'<h2>{L("Sezon", "Season")} {E(sz)} – {L("wszystkie wyniki", "all results")}</h2>'
+            t += (f'<p class="mal">{L("Sezon juniorski – wyniki juniorów nie dają punktów w grze.", "Junior season – junior results score no game points.")}</p>' if sezon_juniorski(k)
+                  else f'<p class="mal">{L("Punkty według skali gry (bez mnożnika obsady).", "Points on the game scale (without the field-strength multiplier).")}</p>')
+            t += tabela([L('Data', 'Date'), L('Wyścig', 'Race'), L('#Wynik', '#Result'), L('#Punkty', '#Points')], w)
         zapisz(f'kolarz/{s}.html', strona(nazwa(s), t, 1))
         pkt_gra = sum(p for _, _, p in pkt_kolarza.get(s, []))
         lista.append((s, kraj, ekipa, status_l, wartosc, pkt_gra))
@@ -550,13 +600,13 @@ def main():
     for s, kraj, ekipa, d, wartosc, pg in sorted(lista, key=lambda x: (-(x[4] or 0), nazwa(x[0]))):
         szuk = gra.bez_ogonkow(f'{gra.pd(s)} {nazwa(s)} {kraj_info(kraj)[1]} {ekipa} {d}').lower()
         w.append(f'<tr data-s="{E(szuk)}"><td class="mal ukryj">{gra.pd(s)}</td><td>{link_k(s, 0)}</td><td class="n ukryj">{E(rocznik(s))}</td><td>{kraj_html(kraj)}</td>'
-                 f'<td class="ukryj">{E(ekipa)}</td><td>{"<span class=mal>koniec kariery</span>" if d == "koniec kariery" else link_d(d, 0) if d else "<span class=mal>wolny</span>"}</td>'
+                 f'<td class="ukryj">{E(ekipa)}</td><td>{"<span class=mal>" + L("koniec kariery", "retired") + "</span>" if d == "koniec kariery" else link_d(d, 0) if d else "<span class=mal>" + L("wolny", "free agent") + "</span>"}</td>'
                  f'<td class="n" data-v="{wartosc or 0}">{liczba(wartosc) if wartosc is not None else ""}</td>'
                  f'<td class="n ukryj">{pg or ""}</td></tr>')
-    t = (f'<h1>Kolarze</h1><p class="pod">{len(lista)} kolarzy. Kliknij nagłówek, żeby posortować.</p>'
-         '<input class="szukaj" data-tab="tk" placeholder="Szukaj: nazwisko, numer PD, kraj, ekipa, drużyna…">'
-         + tabela(['~Nr', 'Kolarz', '~#Rocznik', 'Kraj', '~Ekipa (świat)', 'Drużyna PD', '#Wartość', f'~#Pkt {sezon}'], w, 'sort', 'tk'))
-    zapisz('kolarze.html', strona('Kolarze', t))
+    t = (f'<h1>{L("Kolarze", "Riders")}</h1><p class="pod">{len(lista)} {L("kolarzy. Kliknij nagłówek, żeby posortować.", "riders. Click a column header to sort.")}</p>'
+         f'<input class="szukaj" data-tab="tk" placeholder="{L("Szukaj: nazwisko, numer PD, kraj, ekipa, drużyna…", "Search: name, PD number, country, team…")}">'
+         + tabela([L('~Nr', '~No.'), L('Kolarz', 'Rider'), L('~#Rocznik', '~#Born'), L('Kraj', 'Country'), L('~Ekipa (świat)', '~Real team'), L('Drużyna PD', 'PD team'), L('#Wartość', '#Value'), f'~#{L("Pkt", "Pts")} {sezon}'], w, 'sort', 'tk'))
+    zapisz('kolarze.html', strona(L('Kolarze', 'Riders'), t))
 
     # ----- drużyny -----
     ranking = sorted(gracze, key=lambda d: (-pkt_druz.get(d, 0), d))
@@ -576,15 +626,15 @@ def main():
                      f'<td class="n">{liczba(k["kontrakt"])}</td><td class="n">{liczba(wv) if wv is not None else ""}</td>'
                      f'<td class="n">{pkt_sez.get(s, "") or ""}</td></tr>')
         if ident(d) in stroje:
-            t = (f'<div class="stroje"><figure><img src="../stroje/{ident(d)}.svg" alt="Strój podstawowy {E(d)}"><figcaption>podstawowy</figcaption></figure>'
-                 f'<figure><img src="../stroje/{ident(d)}_alt.svg" alt="Strój alternatywny {E(d)}"><figcaption>alternatywny</figcaption></figure></div>')
+            t = (f'<div class="stroje"><figure><img src="{A(1)}stroje/{ident(d)}.svg" alt="{L("Strój podstawowy", "Home kit")} {E(d)}"><figcaption>{L("podstawowy", "home")}</figcaption></figure>'
+                 f'<figure><img src="{A(1)}stroje/{ident(d)}_alt.svg" alt="{L("Strój alternatywny", "Away kit")} {E(d)}"><figcaption>{L("alternatywny", "away")}</figcaption></figure></div>')
         else:
             t = ''
-        t += f'<h1>{E(d)}</h1><p class="pod">Menadżer: {E(gracze[d].get("menadzer", ""))}</p>'
-        t += karty([('Punkty', liczba(pkt_druz.get(d, 0))), ('Kasa', f'{liczba(kasa.get(d, 0))} C'),
-                    ('Kolarzy', f'{len(sk)}'), ('Miejsce', f'{ranking.index(d) + 1}.')])
-        t += '<h2>Skład</h2>' + tabela(['Kolarz', '#Rocznik', 'Kraj', '~Ekipa (świat)', '#Kontrakt', '#Wartość', '#Pkt'],
-                                       w, 'sort', pusty='Skład jest pusty.')
+        t += f'<h1>{E(d)}</h1><p class="pod">{L("Menadżer", "Manager")}: {E(gracze[d].get("menadzer", ""))}</p>'
+        t += karty([(L('Punkty', 'Points'), liczba(pkt_druz.get(d, 0))), (L('Kasa', 'Cash'), f'{liczba(kasa.get(d, 0))} C'),
+                    (L('Kolarzy', 'Riders'), f'{len(sk)}'), (L('Miejsce', 'Rank'), f'{ranking.index(d) + 1}.')])
+        t += f'<h2>{L("Skład", "Squad")}</h2>' + tabela([L('Kolarz', 'Rider'), L('#Rocznik', '#Born'), L('Kraj', 'Country'), L('~Ekipa (świat)', '~Real team'), L('#Kontrakt', '#Contract'), L('#Wartość', '#Value'), L('#Pkt', '#Pts')],
+                                       w, 'sort', pusty=L('Skład jest pusty.', 'The squad is empty.'))
         w = []
         for wid in kolejnosc:
             rows = [r for r in wg.get(wid, []) if r['druzyna'] == d]
@@ -595,14 +645,14 @@ def main():
             kto = ', '.join(f'{link_k(r["kolarz"], 1)} {r["punkty"]}' for r in rows if r.get('kolarz'))
             w.append(f'<tr><td class="mal">{data_txt(klucz_daty(wid)) if klucz_daty(wid)[0] else ""}</td><td>{link_w(wid, 1)}'
                      f'<br><span class="mal">{kto}</span></td><td class="n">{p}</td><td class="n">{("−" + stw) if stw not in ("", "0") else ""}</td></tr>')
-        t += '<h2>Wyniki</h2>' + tabela(['Data', 'Wyścig', '#Punkty', '#Startowe'], w, pusty='Jeszcze bez wyników.')
+        t += f'<h2>{L("Wyniki", "Results")}</h2>' + tabela([L('Data', 'Date'), L('Wyścig', 'Race'), L('#Punkty', '#Points'), L('#Startowe', '#Entry fee')], w, pusty=L('Jeszcze bez wyników.', 'No results yet.'))
         h = [r for r in hist if d in (r['z'], r['do'])]
         if h:
-            t += '<h2>Ruchy kadrowe</h2>' + tabela(
-                ['Data', 'Kolarz', 'Ruch', '#Kontrakt', 'Sposób'],
+            t += f'<h2>{L("Ruchy kadrowe", "Transfers")}</h2>' + tabela(
+                [L('Data', 'Date'), L('Kolarz', 'Rider'), L('Ruch', 'Move'), L('#Kontrakt', '#Contract'), L('Sposób', 'How')],
                 [f'<tr><td class="mal">{E(r["data"])}</td><td>{link_k(r["kolarz"], 1)}</td>'
-                 f'<td>{"przyszedł" + (" z " + link_d(r["z"], 1) if r["z"] else "") if r["do"] == d else "odszedł" + (" do " + link_d(r["do"], 1) if r["do"] else "")}</td>'
-                 f'<td class="n">{E(r["kontrakt"])}</td><td>{E(r["sposob"])}</td></tr>' for r in reversed(h)])
+                 f'<td>{L("przyszedł", "joined") + ((L(" z ", " from ")) + link_d(r["z"], 1) if r["z"] else "") if r["do"] == d else L("odszedł", "left") + ((L(" do ", " to ")) + link_d(r["do"], 1) if r["do"] else "")}</td>'
+                 f'<td class="n">{E(r["kontrakt"])}</td><td>{E(sposob(r["sposob"]))}</td></tr>' for r in reversed(h)])
         zapisz(f'druzyna/{ident(d)}.html', strona(d, t, 1))
 
     # ----- wyścigi -----
@@ -611,8 +661,8 @@ def main():
         rows = wg.get(wid, [])
         t = f'<h1>{E(a["nazwa"] if a else wid)}</h1>'
         if a:
-            t += karty([('Data', data_txt(a['data']) or '–'), ('Kategoria', E(a['kat'])),
-                        ('Wskaźnik obsady', liczba(a['wo']) if a['wo'] else '–'), ('Mnożnik obsady', liczba(a['mn'], 2))])
+            t += karty([(L('Data', 'Date'), data_txt(a['data']) or '–'), (L('Kategoria', 'Category'), E(a['kat'])),
+                        (L('Wskaźnik obsady', 'Field strength'), liczba(a['wo']) if a['wo'] else '–'), (L('Mnożnik obsady', 'Field multiplier'), liczba(a['mn'], 2))])
         druz = defaultdict(list)
         for r in rows:
             druz[r['druzyna']].append(r)
@@ -626,12 +676,12 @@ def main():
             kto = ', '.join(f'{link_k(r["kolarz"], 1)} {r["punkty"]}' for r in rr if r.get('kolarz'))
             uw = rr[0].get('uwagi', '')
             w.append(f'<tr><td class="n">{i}.</td><td>{link_d(d, 1)}<br><span class="mal">{kto}</span>'
-                     f'{f"<br><span class=mal>{E(uw)}</span>" if uw else ""}</td><td class="n">{p}</td>'
+                     f'{f"<br><span class=mal>{E(uwagi(uw))}</span>" if uw else ""}</td><td class="n">{p}</td>'
                      f'<td class="n">{rr[0].get("startowe_druzyny", "")}</td></tr>')
-        t += '<h2>Drużyny Peloton Dynasty</h2>' + tabela(['#', 'Drużyna', '#Punkty', '#Startowe'], w,
-                                                          pusty='Wyścig nie jest jeszcze rozliczony w grze.')
+        t += f'<h2>{L("Drużyny Peloton Dynasty", "Peloton Dynasty teams")}</h2>' + tabela(['#', L('Drużyna', 'Team'), L('#Punkty', '#Points'), L('#Startowe', '#Entry fee')], w,
+                                                          pusty=L('Wyścig nie jest jeszcze rozliczony w grze.', 'This race is not scored in the game yet.'))
         if zera:
-            t += f'<p class="mal">Bez punktów: {zera} drużyn (szczegóły na stronach drużyn).</p>'
+            t += f'<p class="mal">{L("Bez punktów", "No points")}: {zera} {L("drużyn (szczegóły na stronach drużyn).", "teams (details on the team pages).")}</p>'
         if a:
             top = sorted(a['pkt'].items(), key=lambda x: -x[1])[:30]
             w = []
@@ -640,12 +690,12 @@ def main():
                     continue
                 d = w_druzynie.get(s, ('',))[0]
                 w.append(f'<tr><td>{link_k(s, 1)}</td><td class="ukryj">{E(a["kolarze"][s]["ekipa"]) if s in a["kolarze"] else ""}</td>'
-                         f'<td class="n">{E(a["miejsca"].get(s, ""))}</td><td>{link_d(d, 1) if d else "<span class=mal>wolny</span>"}</td>'
+                         f'<td class="n">{E(a["miejsca"].get(s, ""))}</td><td>{link_d(d, 1) if d else "<span class=mal>" + L("wolny", "free agent") + "</span>"}</td>'
                          f'<td class="n">{p}</td></tr>')
-            t += '<h2>Najwięcej punktów wg skali gry</h2>' + tabela(
-                ['Kolarz', '~Ekipa (świat)', '#Miejsce', 'Drużyna PD', '#Punkty'], w)
-            NAZWY_TAB = {'Result': 'Wynik', 'Stage': 'Etap', 'GC': 'Klasyfikacja generalna', 'Points': 'Punktowa',
-                         'KOM': 'Górska', 'Youth': 'Młodzieżowa', 'Teams': 'Drużynowa'}
+            t += f'<h2>{L("Najwięcej punktów wg skali gry", "Most points on the game scale")}</h2>' + tabela(
+                [L('Kolarz', 'Rider'), L('~Ekipa (świat)', '~Real team'), L('#Miejsce', '#Place'), L('Drużyna PD', 'PD team'), L('#Punkty', '#Points')], w)
+            NAZWY_TAB = {'Result': L('Wynik', 'Result'), 'Stage': L('Etap', 'Stage'), 'GC': L('Klasyfikacja generalna', 'General classification'), 'Points': L('Punktowa', 'Points'),
+                         'KOM': L('Górska', 'Mountains'), 'Youth': L('Młodzieżowa', 'Youth'), 'Teams': L('Drużynowa', 'Teams')}
 
             def wyniki_tabeli(tab, czasowa=True):
                 wiersze = []
@@ -659,25 +709,25 @@ def main():
                                    f'<td>{flaga_img(r.get("kraj", ""), 1)}{link_k(r["slug"], 1)}</td>'
                                    f'<td>{link_d(d, 1) if d else "<span class=mal>—</span>"}</td><td class="ukryj mal">{E(r.get("ekipa", ""))}</td>'
                                    f'<td class="n czas">{E(cz)}</td><td class="n">{pg or ""}</td></tr>')
-                return tabela(['#', 'Kolarz', 'Drużyna PD', '~Ekipa (świat)', '#' + ('Czas' if czasowa else 'Pkt'), '#Pkt gry'], wiersze)
+                return tabela(['#', L('Kolarz', 'Rider'), L('Drużyna PD', 'PD team'), L('~Ekipa (świat)', '~Real team'), '#' + (L('Czas', 'Time') if czasowa else L('Pkt', 'Pts')), L('#Pkt gry', '#Game pts')], wiersze)
 
             if not a['etapowy']:
                 tab = next((x['tabele'].get('Result') for x in a['strony'] if x['tabele'].get('Result')), None) \
                     or next(iter(a['strony'][0]['tabele'].values()), [])
-                t += '<h2>Wyniki</h2>' + wyniki_tabeli(tab)
+                t += f'<h2>{L("Wyniki", "Results")}</h2>' + wyniki_tabeli(tab)
             else:
                 ost = a['strony'][-1]['tabele']
-                t += '<h2>Klasyfikacje końcowe</h2>'
+                t += f'<h2>{L("Klasyfikacje końcowe", "Final classifications")}</h2>'
                 for k in ('GC', 'Points', 'KOM', 'Youth'):
                     if ost.get(k):
                         t += f'<h3>{NAZWY_TAB[k]}</h3>' + wyniki_tabeli(ost[k], k in ('GC', 'Youth'))
-                t += '<h2>Etapy</h2>'
+                t += f'<h2>{L("Etapy", "Stages")}</h2>'
                 for x in a['strony']:
                     tab = x['tabele'].get('Stage') or x['tabele'].get('Result') or []
                     if not tab:
                         continue
-                    nazwa_et = x['czesc'].replace('stage-', 'Etap ').replace('prologue', 'Prolog') or 'Etap'
-                    t += f'<details class="etap"><summary>{E(nazwa_et)} · wygrał {E(nazwa(tab[0]["slug"]))}</summary>{wyniki_tabeli(tab)}</details>'
+                    nazwa_et = x['czesc'].replace('stage-', L('Etap ', 'Stage ')).replace('prologue', L('Prolog', 'Prologue')) or L('Etap', 'Stage')
+                    t += f'<details class="etap"><summary>{E(nazwa_et)} · {L("wygrał", "won by")} {E(nazwa(tab[0]["slug"]))}</summary>{wyniki_tabeli(tab)}</details>'
         zapisz(f'wyscig/{wid}.html', strona(a['nazwa'] if a else wid, t, 1))
 
     w = []
@@ -688,14 +738,15 @@ def main():
             sumy[r['druzyna']] += int(float(r['punkty'] or 0))
         najl = max(sumy.items(), key=lambda x: x[1]) if sumy else None
         w.append(f'<tr><td class="mal">{data_txt(klucz_daty(wid)) if klucz_daty(wid)[0] else ""}</td><td>{link_w(wid, 0)}</td>'
-                 f'<td>{link_d(najl[0], 0) + " – " + str(najl[1]) if najl else "<span class=mal>nierozliczony</span>"}</td></tr>')
-    zapisz('wyniki.html', strona('Wyniki', '<h1>Wyniki</h1><p class="pod">Od najnowszych.</p>' +
-                                 tabela(['Data', 'Wyścig', 'Najlepsza drużyna'], w, pusty='Brak rozliczonych wyścigów.')))
+                 f'<td>{link_d(najl[0], 0) + " – " + str(najl[1]) if najl else "<span class=mal>" + L("nierozliczony", "not scored") + "</span>"}</td></tr>')
+    zapisz('wyniki.html', strona(L('Wyniki', 'Results'), f'<h1>{L("Wyniki", "Results")}</h1><p class="pod">{L("Od najnowszych.", "Newest first.")}</p>' +
+                                 tabela([L('Data', 'Date'), L('Wyścig', 'Race'), L('Najlepsza drużyna', 'Best team')], w, pusty=L('Brak rozliczonych wyścigów.', 'No scored races yet.'))))
 
     # ----- kalendarz -----
-    MIES = ['', 'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień']
+    MIES = L(['', 'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'],
+             ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'])
     dzis = dt.date.today().isoformat()
-    t, mies_akt = '<h1>Kalendarz</h1><p class="pod">Sezon ' + E(sezon) + '. Kliknij rozliczony wyścig, żeby zobaczyć pełne wyniki z drużynami Peloton Dynasty.</p>', ''
+    t, mies_akt = f'<h1>{L("Kalendarz", "Calendar")}</h1><p class="pod">{L("Sezon", "Season")} ' + E(sezon) + L('. Kliknij rozliczony wyścig, żeby zobaczyć pełne wyniki z drużynami Peloton Dynasty.', '. Click a scored race to see full results with Peloton Dynasty teams.') + '</p>', ''
     for r in sorted(gra.czytaj('dane/kalendarz.csv'), key=lambda r: (r['data_startu'], r['wyscig'])):
         if not r.get('data_startu', '').strip():
             continue
@@ -711,25 +762,31 @@ def main():
             for x in wg[wid]:
                 sumy[x['druzyna']] += int(float(x['punkty'] or 0))
             najl = max(sumy.items(), key=lambda x: x[1]) if sumy else None
-            stan = f'<span class="s ok">{E(najl[0]) + " · " + str(najl[1]) + " pkt" if najl and najl[1] else "rozliczony"}</span>'
+            stan = f'<span class="s ok">{E(najl[0]) + " · " + str(najl[1]) + L(" pkt", " pts") if najl and najl[1] else L("rozliczony", "scored")}</span>'
             t += f'<a href="wyscig/{wid}.html"><span class="d">{daty}</span><span class="k">{E(r["kategoria"])}</span><b>{E(r["wyscig"])}</b>{stan}</a>'
         else:
-            stan = '<span class="s">' + ('czeka na wyniki' if d2 < dzis else 'za ' + str((dt.date.fromisoformat(d1) - dt.date.today()).days) + ' dni' if d1 > dzis else 'trwa') + '</span>'
+            za = (dt.date.fromisoformat(d1) - dt.date.today()).days
+            stan = '<span class="s">' + (L('czeka na wyniki', 'awaiting results') if d2 < dzis else L(f'za {za} dni', f'in {za} days') if d1 > dzis else L('trwa', 'in progress')) + '</span>'
             t += f'<div class="{"przyszly" if d1 > dzis else ""}"><span class="d">{daty}</span><span class="k">{E(r["kategoria"])}</span><b>{E(r["wyscig"])}</b>{stan}</div>'
-    t += '</div>' if mies_akt else '<p class="pusto">Kalendarz jest pusty.</p>'
-    zapisz('kalendarz.html', strona('Kalendarz', t))
+    t += '</div>' if mies_akt else f'<p class="pusto">{L("Kalendarz jest pusty.", "The calendar is empty.")}</p>'
+    zapisz('kalendarz.html', strona(L('Kalendarz', 'Calendar'), t))
 
     # ----- strona główna -----
     w = [f'<tr><td class="n">{i}.</td><td>{link_d(d, 0)}<br><span class="mal">{E(gracze[d].get("menadzer", ""))}</span></td>'
          f'<td class="n">{liczba(pkt_druz.get(d, 0))}</td><td class="n">{liczba(kasa.get(d, 0))} C</td>'
          f'<td class="n">{len(sklady.get(d, []))}</td></tr>' for i, d in enumerate(ranking, 1)]
-    t = f'<h1>Peloton Dynasty</h1><p class="pod">Sezon {E(sezon)}</p>'
-    t += '<h2>Tabela</h2>' + tabela(['#', 'Drużyna', '#Punkty', '#Kasa', '#Kolarzy'], w, pusty='Brak drużyn w dane/gracze.csv.')
+    t = f'<h1>Peloton Dynasty</h1><p class="pod">{L("Sezon", "Season")} {E(sezon)}</p>'
+    t += f'<h2>{L("Tabela", "Standings")}</h2>' + tabela(['#', L('Drużyna', 'Team'), L('#Punkty', '#Points'), L('#Kasa', '#Cash'), L('#Kolarzy', '#Riders')], w, pusty=L('Brak drużyn w dane/gracze.csv.', 'No teams yet.'))
     ost = [wid for wid in reversed(kolejnosc) if wid in wg][:8]
     if ost:
-        t += '<h2>Ostatnie wyścigi</h2><ul>' + ''.join(f'<li>{link_w(wid, 0)}</li>' for wid in ost) + '</ul>'
-    zapisz('index.html', strona('Tabela', t))
+        t += f'<h2>{L("Ostatnie wyścigi", "Latest races")}</h2><ul>' + ''.join(f'<li>{link_w(wid, 0)}</li>' for wid in ost) + '</ul>'
+    if JEZ == 'pl':  # pierwsza wizyta z nie-polskiej przeglądarki -> wersja angielska
+        t += '<script>try{if(!localStorage.getItem("pd_jezyk")&&!/^pl/i.test(navigator.language||""))location.replace("en/")}catch(e){}</script>'
+    zapisz('index.html', strona(L('Tabela', 'Standings'), t))
 
+    if JEZ != 'pl':
+        print(f'English: {len(lista)} riders, {len(ranking)} teams.')
+        return
     # ----- dane dla panelu (panel.pelotondynasty.workers.dev czyta ten plik) -----
     info = {r['druzyna']: r for r in gra.czytaj('dane/druzyny_info.csv')}
     dane = {'sezon': sezon, 'aktualizacja': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
@@ -778,6 +835,14 @@ def main():
     print(f'Otwórz: {os.path.join(WYJ, "index.html")}')
 
 
+def zbuduj():
+    """Obie wersje językowe: najpierw polska (czyści folder strona), potem angielska w strona/en."""
+    global JEZ, OUT
+    for j in ('pl', 'en'):
+        JEZ, OUT = j, (WYJ if j == 'pl' else os.path.join(WYJ, 'en'))
+        main()
+
+
 if __name__ == '__main__':
     os.chdir(TU)
-    main()
+    zbuduj()

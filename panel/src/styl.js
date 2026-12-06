@@ -156,4 +156,7 @@ dialog.okno::backdrop{background:rgba(5,6,8,.7);backdrop-filter:blur(3px)}dialog
 .zmiana-stroju{margin:0 0 18px;background:var(--panel);border:1px solid var(--linia);border-radius:var(--r);padding:12px 18px}
 .zmiana-stroju summary{cursor:pointer;font:700 15px var(--fh);text-transform:uppercase;letter-spacing:.04em}.zmiana-stroju form{margin-top:14px}
 @media(max-width:720px){.barwy-uklad:has(.stroje-para),.barwy-uklad:has(.stroj-pusty){grid-template-columns:1fr}}
+.jezyk{font:700 12px/1 var(--fm,monospace);letter-spacing:.08em;padding:6px 8px;border:1px solid var(--linia);border-radius:8px;color:inherit;text-decoration:none;opacity:.75;margin-left:10px;flex:none}.jezyk:hover{opacity:1;border-color:#f2c94c;color:#f2c94c}
+header.gora .w{max-width:1340px}
+@media(max-width:1320px){.gora .w{gap:16px}nav a{padding:9px 7px;letter-spacing:.04em}.jezyk{margin-left:0}}
 `;

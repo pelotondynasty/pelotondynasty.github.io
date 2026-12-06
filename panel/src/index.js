@@ -7,6 +7,7 @@ import { stanWszystkich, sprawdz, minimum, stronaLicytacji } from './licytacje.j
 import { stronaListy, stronaFormularza, sprawdzZgloszenie, tresc as trescZgloszenia } from './zglos.js';
 import { wyslijBlob, zlecRozliczenie, stronaRozliczen, uruchomSkrypt } from './rozlicz.js';
 import './pd-kit.js'; // kreator strojów: ustawia globalThis.PDKit
+import { L, mn, lokal, wybierzJezyk, wJezyku, jezyk, sciezka } from './i18n.js';
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
 const KRAJ = Object.fromEntries(KRAJE);
@@ -78,7 +79,7 @@ function mojaDruzyna(dane, s) {
   for (const [nazwa, d] of Object.entries(dane.druzyny || {})) if (d.discord_id === s.id) return { nazwa, ...d };
   return null;
 }
-const liczba = (x) => Math.round(x || 0).toLocaleString('pl-PL').replace(/ /g, ' ');
+const liczba = (x) => Math.round(x || 0).toLocaleString(lokal()).replace(/ /g, ' ');
 const flaga = (env, kod) => (kod ? `<img class="fl" src="${env.STRONA_URL}/flagi/${E(kod)}.svg" alt="${E(kod.toUpperCase())}">` : '');
 
 // ---------- grafika ----------
@@ -128,19 +129,19 @@ function najpodobniejszy(st, inne) {
 // sprawdzenie stroju przy zgłoszeniu drużyny i zmianie stroju -> { kod, st } albo { blad }
 async function sprawdzStroj(env, kod, pominId) {
   const st = dekoduj(String(kod || '').trim().slice(0, 800));
-  if (!st) return { blad: 'Zaprojektuj strój w kreatorze i kliknij „Wczytaj strój z kreatora” (albo wklej kod stroju).' };
+  if (!st) return { blad: L('Zaprojektuj strój w kreatorze i kliknij „Wczytaj strój z kreatora” (albo wklej kod stroju).', 'Design a kit in the kit creator and click “Load kit from creator” (or paste a kit code).') };
   const inne = (await kodyStrojow(env)).filter((r) => r.id !== pominId);
   const n = najpodobniejszy(st, inne);
-  if (n && n.sim >= 1) return { blad: `Taki sam strój ma już drużyna ${n.nazwa}.` };
-  if (n && n.sim >= 0.85) return { blad: `Strój jest prawie identyczny ze strojem drużyny ${n.nazwa} (${Math.round(n.sim * 100)}%). Zmień kolory albo wzór – w peletonie drużyny muszą się odróżniać.` };
+  if (n && n.sim >= 1) return { blad: L(`Taki sam strój ma już drużyna ${n.nazwa}.`, `${n.nazwa} already has exactly this kit.`) };
+  if (n && n.sim >= 0.85) return { blad: L(`Strój jest prawie identyczny ze strojem drużyny ${n.nazwa} (${Math.round(n.sim * 100)}%). Zmień kolory albo wzór – w peletonie drużyny muszą się odróżniać.`, `Your kit is nearly identical to ${n.nazwa}'s (${Math.round(n.sim * 100)}%). Change the colours or pattern – teams must be distinguishable in the peloton.`) };
   return { kod: PDKit.encode(st), st };
 }
 // skrypt przeglądarki: wczytanie stroju z kreatora (localStorage 'pd-kit') albo z wklejonego kodu
-const KLIENT_STROJ = String.raw`
+const KLIENT_STROJ = () => String.raw`
 (function(){
 const h=document.getElementById('stroj'),p=document.getElementById('podglad'),info=document.getElementById('stroj-info'),f=h.form;
 const wypelnij=!!f.nazwa,D=PDKit.DEF;
-function ustaw(kod,tekst){let st;try{st=PDKit.decode(kod)}catch(e){info.textContent='To nie jest poprawny kod stroju ('+e.message+').';return}
+function ustaw(kod,tekst){let st;try{st=PDKit.decode(kod)}catch(e){info.textContent='${L('To nie jest poprawny kod stroju', 'This is not a valid kit code')} ('+e.message+').';return}
  kod=PDKit.encode(st);h.value=kod;
  p.innerHTML='<div class="stroje-para"><span class="stroj">'+PDKit.render(kod,{size:130})+'</span><span class="stroj">'+PDKit.render(kod,{variant:'alt',size:130})+'</span></div>';
  if(wypelnij){if(!f.nazwa.value&&st.name&&st.name!==D.name)f.nazwa.value=st.name.slice(0,40);
@@ -150,22 +151,22 @@ function ustaw(kod,tekst){let st;try{st=PDKit.decode(kod)}catch(e){info.textCont
 let znany=null;
 function zKreatora(cicho){let t=null,s=null;try{t=localStorage.getItem('pd-kit');s=JSON.parse(t||'null')}catch(e){}
  znany=t;
- if(!s||typeof s!=='object'){if(!cicho)info.textContent='Nie widzę stroju z kreatora w tej przeglądarce – otwórz kreator, zaprojektuj strój i wróć tutaj.';return}
+ if(!s||typeof s!=='object'){if(!cicho)info.textContent='${L('Nie widzę stroju z kreatora w tej przeglądarce – otwórz kreator, zaprojektuj strój i wróć tutaj.', 'No kit from the creator in this browser – open the kit creator, design a kit and come back here.')}';return}
  const kod=PDKit.encode(Object.assign({},D,s));
- if(kod===h.value){if(!cicho)info.textContent='To już jest strój z kreatora.';return}
- ustaw(kod,'Wczytano strój z kreatora. Zmieniasz go w kreatorze – po powrocie do tej karty odświeży się sam.')}
+ if(kod===h.value){if(!cicho)info.textContent='${L('To już jest strój z kreatora.', 'This is already the kit from the creator.')}';return}
+ ustaw(kod,'${L('Wczytano strój z kreatora. Zmieniasz go w kreatorze – po powrocie do tej karty odświeży się sam.', 'Kit loaded from the creator. Edit it in the creator – it refreshes here when you come back to this tab.')}')}
 document.getElementById('wczytaj').onclick=function(){zKreatora(false)};
-document.getElementById('kod').addEventListener('change',function(e){if(e.target.value.trim())ustaw(e.target.value.trim(),'Wczytano strój z kodu.')});
+document.getElementById('kod').addEventListener('change',function(e){if(e.target.value.trim())ustaw(e.target.value.trim(),'${L('Wczytano strój z kodu.', 'Kit loaded from code.')}')});
 window.addEventListener('focus',function(){let t=null;try{t=localStorage.getItem('pd-kit')}catch(e){}if(t&&t!==znany)zKreatora(true)});
 if(!h.value)zKreatora(true);else try{znany=localStorage.getItem('pd-kit')}catch(e){}
-f.addEventListener('submit',function(e){if(!h.value){e.preventDefault();info.textContent='Najpierw wczytaj strój z kreatora albo wklej jego kod.';info.scrollIntoView({block:'center'})}});
+f.addEventListener('submit',function(e){if(!h.value){e.preventDefault();info.textContent='${L('Najpierw wczytaj strój z kreatora albo wklej jego kod.', 'First load a kit from the creator or paste its code.')}';info.scrollIntoView({block:'center'})}});
 })();`;
 function poleStroju(kod, opis) {
-  return `<div class="barwy-uklad"><div id="podglad">${dekoduj(kod) ? paraStrojow(kod, null, 130) : '<div class="stroj-pusty">Tu pojawi się Twój strój</div>'}</div>
+  return `<div class="barwy-uklad"><div id="podglad">${dekoduj(kod) ? paraStrojow(kod, null, 130) : `<div class="stroj-pusty">${L('Tu pojawi się Twój strój', 'Your kit will appear here')}</div>`}</div>
 <div class="pola"><input type="hidden" name="stroj" id="stroj" value="${E(kod)}">
 <p class="szer mal" id="stroj-info">${opis}</p>
-<div class="szer przyciski"><a class="przycisk drugi maly" href="/generator/" target="_blank" rel="noopener">Otwórz kreator strojów ↗</a><button type="button" class="przycisk maly" id="wczytaj">Wczytaj strój z kreatora</button></div>
-<label class="szer">…albo wklej kod stroju<input id="kod" class="mono" placeholder="PD2:…" autocomplete="off"></label></div></div>`;
+<div class="szer przyciski"><a class="przycisk drugi maly" href="/generator/" target="_blank" rel="noopener">${L('Otwórz kreator strojów', 'Open the kit creator')} ↗</a><button type="button" class="przycisk maly" id="wczytaj">${L('Wczytaj strój z kreatora', 'Load kit from creator')}</button></div>
+<label class="szer">${L('…albo wklej kod stroju', '…or paste a kit code')}<input id="kod" class="mono" placeholder="PD2:…" autocomplete="off"></label></div></div>`;
 }
 
 // profil etapu w nagłówku (dekoracja)
@@ -176,33 +177,37 @@ const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="
 // ---------- szablon ----------
 function strona(env, s, tytul, tresc, { admin = false } = {}) {
   const nav = s
-    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a><a href="/licytacje">Licytacje</a><a href="/zglos">Zgłoś skład</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
-    : `<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`;
+    ? `<a href="/">${L('Start', 'Home')}</a><a href="/druzyna">${L('Moja drużyna', 'My team')}</a><a href="/oferty">${L('Oferty', 'Offers')}</a><a href="/licytacje">${L('Licytacje', 'Auctions')}</a><a href="/zglos">${L('Zgłoś skład', 'Race entries')}</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${stronaGry(env)}" target="_blank" rel="noopener">${L('Tabela', 'Standings')} ↗</a>`
+    : `<a href="${stronaGry(env)}" target="_blank" rel="noopener">${L('Tabela', 'Standings')} ↗</a>`;
+  const inny = jezyk() === 'en' ? 'pl' : 'en';
+  const przelacz = `<a class="jezyk" href="/jezyk?l=${inny}&amp;r=${encodeURIComponent(sciezka())}" title="${inny === 'en' ? 'English' : 'Polski'}">${inny.toUpperCase()}</a>`;
   const kto = s
-    ? `<div class="kto">${s.avatar ? `<img src="https://cdn.discordapp.com/avatars/${E(s.id)}/${E(s.avatar)}.png?size=64" alt="">` : ''}<span>${E(s.nazwa)}</span><a class="wyloguj" href="/auth/logout">Wyloguj</a></div>`
-    : `<a class="przycisk maly" href="/auth/login">Zaloguj przez Discord</a>`;
-  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    ? `<div class="kto">${s.avatar ? `<img src="https://cdn.discordapp.com/avatars/${E(s.id)}/${E(s.avatar)}.png?size=64" alt="">` : ''}<span>${E(s.nazwa)}</span><a class="wyloguj" href="/auth/logout">${L('Wyloguj', 'Log out')}</a></div>`
+    : `<a class="przycisk maly" href="/auth/login">${L('Zaloguj przez Discord', 'Log in with Discord')}</a>`;
+  return `<!doctype html><html lang="${jezyk()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${E(tytul)} · Peloton Dynasty</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body>
-<header class="gora"><div class="w"><a class="logo" href="/"><span class="znak">PD</span>Peloton<b>Dynasty</b></a><nav>${nav}</nav>${kto}</div></header>
+<header class="gora"><div class="w"><a class="logo" href="/"><span class="znak">PD</span>Peloton<b>Dynasty</b></a><nav>${nav}</nav>${przelacz}${kto}</div></header>
 <main class="w">${tresc}</main>
-<footer class="w stopka">Peloton Dynasty · gra menadżerska na prawdziwych wynikach · <a href="${env.STRONA_URL}">strona gry</a></footer>
+<footer class="w stopka">Peloton Dynasty · ${L('gra menadżerska na prawdziwych wynikach', 'a cycling manager game on real race results')} · <a href="${stronaGry(env)}">${L('strona gry', 'game website')}</a></footer>
 </body></html>`;
 }
+// strona gry w języku panelu (angielska wersja jest w /en/)
+const stronaGry = (env) => env.STRONA_URL + (jezyk() === 'en' ? '/en/' : '/');
 function komunikat(typ, tekst) { return `<div class="komunikat ${typ}">${tekst}</div>`; }
 
 // ---------- strony ----------
 async function start(req, env, s) {
   if (!s) {
-    return html(strona(env, s, 'Witaj', `
+    return html(strona(env, s, L('Witaj', 'Welcome'), `
 <section class="hero">${PROFIL}
-<p class="nadtytul">Sezon 2027 · gra menadżerska</p>
-<h1>Zbuduj zespół.<br>Ścigaj się prawdziwymi wynikami.</h1>
-<p class="lead">Kupujesz kolarzy w tajnych ofertach, licytujesz się z innymi menadżerami i zbierasz punkty z każdego prawdziwego wyścigu – od Tour Down Under po Il Lombardia.</p>
-<a class="przycisk" href="/auth/login"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Zaloguj przez Discord</a>
-<p class="mal">Logujesz się kontem Discord – nie zakładasz nowego konta i nie podajesz hasła.</p>
+<p class="nadtytul">${L('Sezon 2027 · gra menadżerska', 'Season 2027 · manager game')}</p>
+<h1>${L('Zbuduj zespół.<br>Ścigaj się prawdziwymi wynikami.', 'Build a team.<br>Race on real results.')}</h1>
+<p class="lead">${L('Kupujesz kolarzy w tajnych ofertach, licytujesz się z innymi menadżerami i zbierasz punkty z każdego prawdziwego wyścigu – od Tour Down Under po Il Lombardia.', 'Sign riders with sealed bids, battle other managers in auctions and score points from every real race – from the Tour Down Under to Il Lombardia.')}</p>
+<a class="przycisk" href="/auth/login"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>${L('Zaloguj przez Discord', 'Log in with Discord')}</a>
+<p class="mal">${L('Logujesz się kontem Discord – nie zakładasz nowego konta i nie podajesz hasła.', 'You log in with your Discord account – no new account, no password.')}</p>
 </section>`));
   }
   const dane = await daneGry(env);
@@ -212,23 +217,23 @@ async function start(req, env, s) {
   let karta;
   if (moja) {
     karta = `<a class="kafel duzy" href="/druzyna">${stroj((zgl?.status === 'przyjeta' && zgl.stroj) || moja.info?.stroj, moja.info, 84)}
-<div><span class="etykieta">Twoja drużyna</span><strong>${E(moja.nazwa)}</strong><span class="mal">${moja.miejsce}. miejsce · ${liczba(moja.punkty)} pkt · ${liczba(moja.kasa)} C</span></div></a>`;
+<div><span class="etykieta">${L('Twoja drużyna', 'Your team')}</span><strong>${E(moja.nazwa)}</strong><span class="mal">${L(`${moja.miejsce}. miejsce`, `rank ${moja.miejsce}`)} · ${liczba(moja.punkty)} ${L('pkt', 'pts')} · ${liczba(moja.kasa)} C</span></div></a>`;
   } else if (zgl && zgl.status === 'oczekuje') {
-    karta = `<div class="kafel duzy">${stroj(zgl.stroj, zgl, 84)}<div><span class="etykieta">Zgłoszenie czeka na akceptację</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Boss sprawdzi nazwę i skrót – dostaniesz wiadomość na Discordzie.</span></div></div>`;
+    karta = `<div class="kafel duzy">${stroj(zgl.stroj, zgl, 84)}<div><span class="etykieta">${L('Zgłoszenie czeka na akceptację', 'Application awaiting approval')}</span><strong>${E(zgl.nazwa)}</strong><span class="mal">${L('Boss sprawdzi nazwę i skrót – dostaniesz wiadomość na Discordzie.', 'The game boss will check the name and code – you will get a message on Discord.')}</span></div></div>`;
   } else if (zgl && zgl.status === 'przyjeta') {
-    karta = `<div class="kafel duzy">${stroj(zgl.stroj, zgl, 84)}<div><span class="etykieta">Drużyna przyjęta</span><strong>${E(zgl.nazwa)}</strong><span class="mal">Pojawi się w grze przy najbliższej aktualizacji strony.</span></div></div>`;
+    karta = `<div class="kafel duzy">${stroj(zgl.stroj, zgl, 84)}<div><span class="etykieta">${L('Drużyna przyjęta', 'Team approved')}</span><strong>${E(zgl.nazwa)}</strong><span class="mal">${L('Pojawi się w grze przy najbliższej aktualizacji strony.', 'It will appear in the game with the next site update.')}</span></div></div>`;
   } else {
-    karta = `<a class="kafel duzy akcent" href="/zaloz"><div><span class="etykieta">Nie masz jeszcze drużyny</span><strong>Załóż drużynę →</strong>
-<span class="mal">${zgl && zgl.status === 'odrzucona' ? `Poprzednie zgłoszenie odrzucone: ${E(zgl.powod || 'bez uzasadnienia')}` : 'Nazwa, skrót, kraj i strój z kreatora – zajmie kilka minut.'}</span></div></a>`;
+    karta = `<a class="kafel duzy akcent" href="/zaloz"><div><span class="etykieta">${L('Nie masz jeszcze drużyny', 'No team yet')}</span><strong>${L('Załóż drużynę', 'Create a team')} →</strong>
+<span class="mal">${zgl && zgl.status === 'odrzucona' ? `${L('Poprzednie zgłoszenie odrzucone', 'Previous application rejected')}: ${E(zgl.powod || L('bez uzasadnienia', 'no reason given'))}` : L('Nazwa, skrót, kraj i strój z kreatora – zajmie kilka minut.', 'Name, code, country and a kit from the kit creator – takes a few minutes.')}</span></div></a>`;
   }
-  return html(strona(env, s, 'Start', `
-<section class="powitanie">${PROFIL}<p class="nadtytul">Cześć, ${E(s.nazwa)}</p><h1>Pulpit menadżera</h1></section>
+  return html(strona(env, s, L('Start', 'Home'), `
+<section class="powitanie">${PROFIL}<p class="nadtytul">${L('Cześć', 'Hi')}, ${E(s.nazwa)}</p><h1>${L('Pulpit menadżera', 'Manager dashboard')}</h1></section>
 <div class="kafle">${karta}
-${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">Okno otwarte do ${E(poPolsku(runda.termin))}</span><strong>Oferty w ciemno →</strong><span class="mal">${E(runda.nazwa)} – wybierz kolarzy i zapieczętuj oferty.</span></a>`
-  : '<div class="kafel wkrotce"><span class="etykieta">Okno zamknięte</span><strong>Oferty w ciemno</strong><span class="mal">Termin kolejnego okna poda boss.</span></div>'}
-${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">Bierzesz udział</span><strong>Licytacje →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} licytacji z Twoim udziałem.</span></a>`
-  : `<a class="kafel" href="/licytacje"><span class="etykieta">${(dane.licytacje || []).length} trwa</span><strong>Licytacje</strong><span class="mal">Podbij albo spasuj.</span></a>`}
-<a class="kafel" href="/zglos"><span class="etykieta">Wyścigi</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia.</span></a>
+${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">${L('Okno otwarte do', 'Window open until')} ${E(poPolsku(runda.termin))}</span><strong>${L('Oferty w ciemno', 'Sealed bids')} →</strong><span class="mal">${E(runda.nazwa)} – ${L('wybierz kolarzy i zapieczętuj oferty.', 'pick riders and seal your bids.')}</span></a>`
+  : `<div class="kafel wkrotce"><span class="etykieta">${L('Okno zamknięte', 'Window closed')}</span><strong>${L('Oferty w ciemno', 'Sealed bids')}</strong><span class="mal">${L('Termin kolejnego okna poda boss.', 'The boss will announce the next window.')}</span></div>`}
+${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">${L('Bierzesz udział', 'You are bidding')}</span><strong>${L('Licytacje', 'Auctions')} →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} ${L('licytacji z Twoim udziałem.', 'auctions with your team.')}</span></a>`
+  : `<a class="kafel" href="/licytacje"><span class="etykieta">${(dane.licytacje || []).length} ${L('trwa', 'running')}</span><strong>${L('Licytacje', 'Auctions')}</strong><span class="mal">${L('Podbij albo spasuj.', 'Raise or pass.')}</span></a>`}
+<a class="kafel" href="/zglos"><span class="etykieta">${L('Wyścigi', 'Races')}</span><strong>${L('Zgłoś skład', 'Race entries')}</strong><span class="mal">${L('Najbliższe wyścigi i zgłoszenia.', 'Upcoming races and your entries.')}</span></a>
 </div>`, { admin: jestAdminem(env, s) }));
 }
 
@@ -240,11 +245,11 @@ async function druzyna(req, env, s, wiadomosc = '') {
   const inf = d.info || {};
   const zg = await env.DB.prepare("SELECT id, stroj FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
   const kod = zg?.stroj || inf.stroj || '';
-  const zmiana = zg ? `<details class="zmiana-stroju"${wiadomosc.includes('blad') ? ' open' : ''}><summary>Zmień strój</summary>
-<form method="post" action="/druzyna/stroj" class="formularz">${poleStroju('', 'Zaprojektuj nowy strój w kreatorze (otworzy się w nowej karcie), wróć tutaj i kliknij „Zapisz strój”. Strój nie może być prawie identyczny z cudzym.')}
-<button class="przycisk" type="submit">Zapisz strój</button></form>
-<script src="/pd-kit.js"></script><script>${KLIENT_STROJ}</script></details>` : '';
-  const wiersze = (d.sklad || []).map((k) => `<tr><td class="mono">${E(k.pd)}</td><td>${flaga(env, k.kraj)} <a href="${env.STRONA_URL}/kolarz/${E(k.slug)}.html" target="_blank" rel="noopener">${E(k.kolarz)}</a></td>
+  const zmiana = zg ? `<details class="zmiana-stroju"${wiadomosc.includes('blad') ? ' open' : ''}><summary>${L('Zmień strój', 'Change kit')}</summary>
+<form method="post" action="/druzyna/stroj" class="formularz">${poleStroju('', L('Zaprojektuj nowy strój w kreatorze (otworzy się w nowej karcie), wróć tutaj i kliknij „Zapisz strój”. Strój nie może być prawie identyczny z cudzym.', 'Design a new kit in the kit creator (opens in a new tab), come back here and click “Save kit”. It must not be nearly identical to another team’s kit.'))}
+<button class="przycisk" type="submit">${L('Zapisz strój', 'Save kit')}</button></form>
+<script src="/pd-kit.js"></script><script>${KLIENT_STROJ()}</script></details>` : '';
+  const wiersze = (d.sklad || []).map((k) => `<tr><td class="mono">${E(k.pd)}</td><td>${flaga(env, k.kraj)} <a href="${stronaGry(env)}kolarz/${E(k.slug)}.html" target="_blank" rel="noopener">${E(k.kolarz)}</a></td>
 <td class="n">${E(k.rocznik)}</td><td class="n">${liczba(k.kontrakt)}</td><td class="n">${liczba(k.wartosc)}</td></tr>`).join('');
   const sponsorzy = [inf.sponsor1, inf.sponsor2].filter(Boolean).join(' – ');
   return html(strona(env, s, d.nazwa, `
@@ -254,14 +259,14 @@ ${paraStrojow(kod, inf, 132)}
 <h1>${E(d.nazwa)}</h1>${sponsorzy ? `<p class="mal">${E(sponsorzy)}</p>` : ''}</div></section>
 ${wiadomosc}${zmiana}
 <div class="liczniki">
-<div><span>Miejsce</span><strong>${d.miejsce}.</strong></div>
-<div><span>Punkty</span><strong>${liczba(d.punkty)}</strong></div>
-<div><span>Kasa</span><strong>${liczba(d.kasa)} <small>C</small></strong></div>
-<div><span>Kolarzy</span><strong>${(d.sklad || []).length}</strong></div></div>
-<h2>Skład</h2>
-<div class="tabela"><table><thead><tr><th>PD</th><th>Kolarz</th><th class="n">Rocznik</th><th class="n">Kontrakt</th><th class="n">Wartość</th></tr></thead>
-<tbody>${wiersze || '<tr><td colspan="5" class="pusto">Skład jest pusty – kolarzy kupisz w oknie ofert.</td></tr>'}</tbody></table></div>
-<p class="mal">Dane z ${E((dane.aktualizacja || '').replace('T', ' ').slice(0, 16))} UTC. Historia, wyniki i ruchy kadrowe: <a href="${env.STRONA_URL}" target="_blank" rel="noopener">strona gry</a>.</p>`,
+<div><span>${L('Miejsce', 'Rank')}</span><strong>${d.miejsce}.</strong></div>
+<div><span>${L('Punkty', 'Points')}</span><strong>${liczba(d.punkty)}</strong></div>
+<div><span>${L('Kasa', 'Cash')}</span><strong>${liczba(d.kasa)} <small>C</small></strong></div>
+<div><span>${L('Kolarzy', 'Riders')}</span><strong>${(d.sklad || []).length}</strong></div></div>
+<h2>${L('Skład', 'Squad')}</h2>
+<div class="tabela"><table><thead><tr><th>PD</th><th>${L('Kolarz', 'Rider')}</th><th class="n">${L('Rocznik', 'Born')}</th><th class="n">${L('Kontrakt', 'Contract')}</th><th class="n">${L('Wartość', 'Value')}</th></tr></thead>
+<tbody>${wiersze || `<tr><td colspan="5" class="pusto">${L('Skład jest pusty – kolarzy kupisz w oknie ofert.', 'Your squad is empty – sign riders in the offer window.')}</td></tr>`}</tbody></table></div>
+<p class="mal">${L('Dane z', 'Data from')} ${E((dane.aktualizacja || '').replace('T', ' ').slice(0, 16))} UTC. ${L('Historia, wyniki i ruchy kadrowe', 'History, results and transfers')}: <a href="${stronaGry(env)}" target="_blank" rel="noopener">${L('strona gry', 'game website')}</a>.</p>`,
     { admin: jestAdminem(env, s) }));
 }
 
@@ -273,7 +278,7 @@ async function druzynaStroj(req, env, s) {
   const w = await sprawdzStroj(env, f.get('stroj'), zg.id);
   if (w.blad) return druzyna(req, env, s, komunikat('blad', E(w.blad)));
   await env.DB.prepare('UPDATE zgloszenia_druzyn SET stroj=?, kolor1=?, kolor2=? WHERE id=?').bind(w.kod, w.st.c1, w.st.c2, zg.id).run();
-  return druzyna(req, env, s, komunikat('ok', 'Nowy strój zapisany. Tutaj widać go od razu, na stronie gry pojawi się po najbliższej synchronizacji (do 30 minut).'));
+  return druzyna(req, env, s, komunikat('ok', L('Nowy strój zapisany. Tutaj widać go od razu, na stronie gry pojawi się po najbliższej synchronizacji (do 30 minut).', 'New kit saved. You can see it here right away; the game website shows it after the next sync (up to 30 minutes).')));
 }
 
 function formularz(env, w = {}, bledy = []) {
@@ -281,25 +286,25 @@ function formularz(env, w = {}, bledy = []) {
   return `${bledy.length ? komunikat('blad', '<ul>' + bledy.map((b) => `<li>${E(b)}</li>`).join('') + '</ul>') : ''}
 <form method="post" action="/zaloz" class="formularz" id="f">
 <div class="pola">
-<label class="szer">Nazwa drużyny<input name="nazwa" required minlength="4" maxlength="40" value="${E(w.nazwa)}" placeholder="np. Baltic Breeze Cycling">
-<small>Fikcyjna, nie obraźliwa, brzmiąca jak zespół kolarski. Nie może to być nazwa prawdziwej grupy.</small></label>
-<label>Skrót<input name="skrot" required pattern="[A-Za-z]{3}" maxlength="3" value="${E(w.skrot)}" placeholder="BBC" class="mono duze">
-<small>3 litery, jak kody UCI. Unikalny.</small></label>
-<label>Kraj<select name="kraj" required><option value="">– wybierz –</option>${opcjeKraj}</select></label>
-<label>Siedziba (miasto)<input name="miasto" maxlength="40" value="${E(w.miasto)}" placeholder="opcjonalnie"></label>
-<label>Sponsor tytularny<input name="sponsor1" maxlength="30" value="${E(w.sponsor1)}" placeholder="opcjonalnie, fikcyjny"></label>
-<label>Drugi sponsor<input name="sponsor2" maxlength="30" value="${E(w.sponsor2)}" placeholder="opcjonalnie, fikcyjny"></label>
+<label class="szer">${L('Nazwa drużyny', 'Team name')}<input name="nazwa" required minlength="4" maxlength="40" value="${E(w.nazwa)}" placeholder="${L('np. Baltic Breeze Cycling', 'e.g. Baltic Breeze Cycling')}">
+<small>${L('Fikcyjna, nie obraźliwa, brzmiąca jak zespół kolarski. Nie może to być nazwa prawdziwej grupy.', 'Fictional, not offensive, sounding like a cycling team. It must not be the name of a real team.')}</small></label>
+<label>${L('Skrót', 'Code')}<input name="skrot" required pattern="[A-Za-z]{3}" maxlength="3" value="${E(w.skrot)}" placeholder="BBC" class="mono duze">
+<small>${L('3 litery, jak kody UCI. Unikalny.', '3 letters, like UCI codes. Must be unique.')}</small></label>
+<label>${L('Kraj', 'Country')}<select name="kraj" required><option value="">${L('– wybierz –', '– choose –')}</option>${opcjeKraj}</select></label>
+<label>${L('Siedziba (miasto)', 'Home city')}<input name="miasto" maxlength="40" value="${E(w.miasto)}" placeholder="${L('opcjonalnie', 'optional')}"></label>
+<label>${L('Sponsor tytularny', 'Title sponsor')}<input name="sponsor1" maxlength="30" value="${E(w.sponsor1)}" placeholder="${L('opcjonalnie, fikcyjny', 'optional, fictional')}"></label>
+<label>${L('Drugi sponsor', 'Second sponsor')}<input name="sponsor2" maxlength="30" value="${E(w.sponsor2)}" placeholder="${L('opcjonalnie, fikcyjny', 'optional, fictional')}"></label>
 </div>
-<fieldset class="barwy"><legend>Strój</legend>
-${poleStroju(w.stroj, 'Strój projektujesz w kreatorze (otworzy się w nowej karcie). Gotowy strój zapisuje się w tej przeglądarce – po powrocie tutaj pojawi się sam. Nazwę, skrót i sponsora z kreatora wpiszę za Ciebie, jeśli pola są puste.')}
+<fieldset class="barwy"><legend>${L('Strój', 'Kit')}</legend>
+${poleStroju(w.stroj, L('Strój projektujesz w kreatorze (otworzy się w nowej karcie). Gotowy strój zapisuje się w tej przeglądarce – po powrocie tutaj pojawi się sam. Nazwę, skrót i sponsora z kreatora wpiszę za Ciebie, jeśli pola są puste.', 'Design your kit in the kit creator (opens in a new tab). The kit is saved in this browser and appears here when you come back. Name, code and sponsor from the creator fill in the empty fields.'))}
 </fieldset>
-<button class="przycisk" type="submit">Wyślij zgłoszenie</button>
-<p class="mal">Zgłoszenie sprawdza boss gry. Jedna osoba – jedna drużyna.</p>
+<button class="przycisk" type="submit">${L('Wyślij zgłoszenie', 'Submit application')}</button>
+<p class="mal">${L('Zgłoszenie sprawdza boss gry. Jedna osoba – jedna drużyna.', 'The game boss reviews every application. One person – one team.')}</p>
 </form>
 <script src="/pd-kit.js"></script>
 <script>
 const sk=document.getElementById('f').skrot; sk.addEventListener('input',()=>{sk.value=sk.value.replace(/[^a-z]/gi,'').toUpperCase()});
-${KLIENT_STROJ}
+${KLIENT_STROJ()}
 </script>`;
 }
 
@@ -309,30 +314,30 @@ async function zaloz(req, env, s) {
   if (mojaDruzyna(dane, s)) return przekieruj('/druzyna');
   const czeka = await env.DB.prepare("SELECT id FROM zgloszenia_druzyn WHERE discord_id=? AND status IN ('oczekuje','przyjeta')").bind(s.id).first();
   if (czeka) return przekieruj('/');
-  const tytul = '<section class="powitanie">' + PROFIL + '<p class="nadtytul">Nowy zespół</p><h1>Załóż drużynę</h1></section>';
-  if (req.method === 'GET') return html(strona(env, s, 'Załóż drużynę', tytul + formularz(env), { admin: jestAdminem(env, s) }));
+  const tytul = '<section class="powitanie">' + PROFIL + `<p class="nadtytul">${L('Nowy zespół', 'New team')}</p><h1>${L('Załóż drużynę', 'Create a team')}</h1></section>`;
+  if (req.method === 'GET') return html(strona(env, s, L('Załóż drużynę', 'Create a team'), tytul + formularz(env), { admin: jestAdminem(env, s) }));
 
   const f = await req.formData();
   const w = {};
   for (const k of ['nazwa', 'skrot', 'kraj', 'miasto', 'sponsor1', 'sponsor2', 'stroj']) w[k] = String(f.get(k) || '').trim().replace(/\s+/g, ' ');
   w.skrot = w.skrot.toUpperCase();
   const bledy = [];
-  if (!/^[\p{L}\p{N}][\p{L}\p{N} .&'’-]{2,39}$/u.test(w.nazwa)) bledy.push('Nazwa: 3–40 znaków, litery, cyfry, spacje i - . & \'.');
-  if (!/^[A-Z]{3}$/.test(w.skrot)) bledy.push('Skrót: dokładnie 3 litery.');
-  if (!KRAJ[w.kraj]) bledy.push('Wybierz kraj z listy.');
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} .&'’-]{2,39}$/u.test(w.nazwa)) bledy.push(L('Nazwa: 3–40 znaków, litery, cyfry, spacje i - . & \'.', 'Name: 3–40 characters – letters, digits, spaces and - . & \'.'));
+  if (!/^[A-Z]{3}$/.test(w.skrot)) bledy.push(L('Skrót: dokładnie 3 litery.', 'Code: exactly 3 letters.'));
+  if (!KRAJ[w.kraj]) bledy.push(L('Wybierz kraj z listy.', 'Choose a country from the list.'));
   const ks = await sprawdzStroj(env, w.stroj);
   if (ks.blad) bledy.push(ks.blad);
   else { w.stroj = ks.kod; w.kolor1 = ks.st.c1; w.kolor2 = ks.st.c2; }
   w.wzor = 'jednolita';
-  for (const k of ['miasto', 'sponsor1', 'sponsor2']) if (w[k] && !/^[\p{L}\p{N} .&'’-]{1,40}$/u.test(w[k])) bledy.push(`Pole ${k}: tylko litery, cyfry i spacje.`);
+  for (const k of ['miasto', 'sponsor1', 'sponsor2']) if (w[k] && !/^[\p{L}\p{N} .&'’-]{1,40}$/u.test(w[k])) bledy.push(L(`Pole ${k}: tylko litery, cyfry i spacje.`, `Field ${k}: letters, digits and spaces only.`));
   const male = w.nazwa.toLowerCase();
   const zajete = Object.keys(dane.druzyny || {}).map((n) => n.toLowerCase());
   const skroty = Object.values(dane.druzyny || {}).map((d) => (d.info?.skrot || '').toUpperCase());
   const wBazie = await env.DB.prepare("SELECT nazwa, skrot FROM zgloszenia_druzyn WHERE status IN ('oczekuje','przyjeta')").all();
   for (const r of wBazie.results || []) { zajete.push(r.nazwa.toLowerCase()); skroty.push(r.skrot); }
-  if (zajete.includes(male)) bledy.push('Taka nazwa jest już zajęta.');
-  if (skroty.includes(w.skrot)) bledy.push('Taki skrót jest już zajęty.');
-  if (bledy.length) return html(strona(env, s, 'Załóż drużynę', tytul + formularz(env, w, bledy), { admin: jestAdminem(env, s) }), 400);
+  if (zajete.includes(male)) bledy.push(L('Taka nazwa jest już zajęta.', 'This name is already taken.'));
+  if (skroty.includes(w.skrot)) bledy.push(L('Taki skrót jest już zajęty.', 'This code is already taken.'));
+  if (bledy.length) return html(strona(env, s, L('Załóż drużynę', 'Create a team'), tytul + formularz(env, w, bledy), { admin: jestAdminem(env, s) }), 400);
 
   await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, stroj, utworzono)
 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, w.stroj, teraz()).run();
@@ -340,7 +345,7 @@ VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kra
 }
 
 async function admin(req, env, s) {
-  if (!jestAdminem(env, s)) return html(strona(env, s, 'Brak dostępu', komunikat('blad', 'Ta strona jest tylko dla bossa gry.')), 403);
+  if (!jestAdminem(env, s)) return html(strona(env, s, L('Brak dostępu', 'No access'), komunikat('blad', L('Ta strona jest tylko dla bossa gry.', 'This page is for the game boss only.'))), 403);
   if (req.method === 'POST') {
     const f = await req.formData();
     const id = Number(f.get('id'));
@@ -405,21 +410,21 @@ async function oferty(req, env, s) {
   if (!s) return przekieruj('/auth/login');
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
-  const tytul = '<section class="powitanie">' + PROFIL + '<p class="nadtytul">Oferty w ciemno</p><h1>Okno transferowe</h1></section>';
-  if (!d) return html(strona(env, s, 'Oferty', tytul + komunikat('info', 'Oferty składa drużyna przyjęta do gry. <a href="/">Wróć na pulpit</a>.'), { admin: jestAdminem(env, s) }));
+  const tytul = '<section class="powitanie">' + PROFIL + `<p class="nadtytul">${L('Oferty w ciemno', 'Sealed bids')}</p><h1>${L('Okno transferowe', 'Transfer window')}</h1></section>`;
+  if (!d) return html(strona(env, s, L('Oferty', 'Offers'), tytul + komunikat('info', L('Oferty składa drużyna przyjęta do gry. <a href="/">Wróć na pulpit</a>.', 'Only approved teams can make offers. <a href="/">Back to dashboard</a>.')), { admin: jestAdminem(env, s) }));
   const runda = await otwartaRunda(env);
   if (!runda) {
     const ost = await env.DB.prepare("SELECT * FROM rundy ORDER BY termin DESC LIMIT 1").first();
-    return html(strona(env, s, 'Oferty', tytul + komunikat('info', 'Okno ofert jest zamknięte.' + (ost ? ` Ostatnie: ${E(ost.nazwa)} (termin ${E(poPolsku(ost.termin))}) – ${ost.status === 'rozstrzygnieta' ? 'rozstrzygnięte, sprawdź skład.' : 'czeka na otwarcie kopert przez automat.'}` : '')), { admin: jestAdminem(env, s) }));
+    return html(strona(env, s, L('Oferty', 'Offers'), tytul + komunikat('info', L('Okno ofert jest zamknięte.', 'The offer window is closed.') + (ost ? ` ${L('Ostatnie', 'Last one')}: ${E(ost.nazwa)} (${L('termin', 'deadline')} ${E(poPolsku(ost.termin))}) – ${ost.status === 'rozstrzygnieta' ? L('rozstrzygnięte, sprawdź skład.', 'resolved, check your squad.') : L('czeka na otwarcie kopert przez automat.', 'waiting for the envelopes to be opened.')}` : '')), { admin: jestAdminem(env, s) }));
   }
-  return html(strona(env, s, 'Oferty', stronaOfert(runda), { admin: jestAdminem(env, s) }));
+  return html(strona(env, s, L('Oferty', 'Offers'), stronaOfert(runda), { admin: jestAdminem(env, s) }));
 }
 
 async function apiRynek(req, env, s) {
-  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  if (!s) return json({ blad: L('Zaloguj się.', 'Please log in.') }, 401);
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
-  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  if (!d) return json({ blad: L('Nie masz drużyny w grze.', 'You have no team in the game.') }, 403);
   const runda = await otwartaRunda(env);
   const moja = runda ? await env.DB.prepare('SELECT wyslano FROM oferty WHERE runda_id=? AND discord_id=?').bind(runda.id, s.id).first() : null;
   const spoza = runda ? (await env.DB.prepare("SELECT slug, imie, kraj, data_ur FROM kolarze_spoza WHERE runda_id=? AND discord_id=? AND status!='odrzucony'").bind(runda.id, s.id).all()).results || [] : [];
@@ -427,17 +432,17 @@ async function apiRynek(req, env, s) {
 }
 
 async function apiOferty(req, env, s) {
-  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  if (!s) return json({ blad: L('Zaloguj się.', 'Please log in.') }, 401);
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
-  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  if (!d) return json({ blad: L('Nie masz drużyny w grze.', 'You have no team in the game.') }, 403);
   const runda = await otwartaRunda(env);
   let b;
-  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
-  if (!runda || Number(b.runda) !== runda.id) return json({ blad: 'Okno ofert jest już zamknięte.' }, 409);
+  try { b = await req.json(); } catch { return json({ blad: L('Zły format.', 'Bad format.') }, 400); }
+  if (!runda || Number(b.runda) !== runda.id) return json({ blad: L('Okno ofert jest już zamknięte.', 'The offer window is already closed.') }, 409);
   const k = String(b.koperta || '');
-  if (k.length > 60000) return json({ blad: 'Za dużo ofert w jednej kopercie.' }, 413);
-  if (rundaKoperty(k) !== runda.drand) return json({ blad: 'Koperta nie jest zamknięta na termin tego okna.' }, 400);
+  if (k.length > 60000) return json({ blad: L('Za dużo ofert w jednej kopercie.', 'Too many offers in one envelope.') }, 413);
+  if (rundaKoperty(k) !== runda.drand) return json({ blad: L('Koperta nie jest zamknięta na termin tego okna.', 'The envelope is not sealed for this window’s deadline.') }, 400);
   const t = new Date().toISOString();
   await env.DB.prepare(`INSERT INTO oferty (runda_id, discord_id, druzyna, koperta, wyslano) VALUES (?,?,?,?,?)
 ON CONFLICT(runda_id, discord_id) DO UPDATE SET koperta=excluded.koperta, wyslano=excluded.wyslano, druzyna=excluded.druzyna`).bind(runda.id, s.id, d.nazwa, k, t).run();
@@ -448,27 +453,27 @@ ON CONFLICT(runda_id, discord_id) DO UPDATE SET koperta=excluded.koperta, wyslan
 const BAZY = /(^|\.)(procyclingstats\.com|firstcycling\.com|cqranking\.com|cyclingdatabase\.|cycling-?db|.*cycling.*)$/i;
 const slugify = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 async function apiSpoza(req, env, s) {
-  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  if (!s) return json({ blad: L('Zaloguj się.', 'Please log in.') }, 401);
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
-  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  if (!d) return json({ blad: L('Nie masz drużyny w grze.', 'You have no team in the game.') }, 403);
   const runda = await otwartaRunda(env);
-  if (!runda) return json({ blad: 'Okno ofert jest zamknięte.' }, 409);
+  if (!runda) return json({ blad: L('Okno ofert jest zamknięte.', 'The offer window is closed.') }, 409);
   let b;
-  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+  try { b = await req.json(); } catch { return json({ blad: L('Zły format.', 'Bad format.') }, 400); }
   const imie = String(b.imie || '').trim().replace(/\s+/g, ' ');
   const data = String(b.data_ur || '');
-  if (!/^[\p{L}][\p{L} .'’-]{2,59}$/u.test(imie)) return json({ blad: 'Podaj imię i nazwisko.' }, 400);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return json({ blad: 'Podaj datę urodzenia.' }, 400);
-  if (Number(data.slice(0, 4)) > Number(dane.sezon || 2027) - 18) return json({ blad: `Kolarz musi mieć skończone 18 lat w sezonie ${dane.sezon} – urodzony najpóźniej w ${Number(dane.sezon || 2027) - 18} (pkt 2.2).` }, 400);
-  if (!KRAJ[b.kraj]) return json({ blad: 'Wybierz narodowość.' }, 400);
+  if (!/^[\p{L}][\p{L} .'’-]{2,59}$/u.test(imie)) return json({ blad: L('Podaj imię i nazwisko.', 'Enter the full name.') }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return json({ blad: L('Podaj datę urodzenia.', 'Enter the date of birth.') }, 400);
+  if (Number(data.slice(0, 4)) > Number(dane.sezon || 2027) - 18) return json({ blad: L(`Kolarz musi mieć skończone 18 lat w sezonie ${dane.sezon} – urodzony najpóźniej w ${Number(dane.sezon || 2027) - 18} (pkt 2.2).`, `The rider must turn 18 in the ${dane.sezon} season – born in ${Number(dane.sezon || 2027) - 18} or earlier (rule 2.2).`) }, 400);
+  if (!KRAJ[b.kraj]) return json({ blad: L('Wybierz narodowość.', 'Choose the nationality.') }, 400);
   let url;
-  try { url = new URL(String(b.link || '')); } catch { return json({ blad: 'Podaj poprawny link.' }, 400); }
-  if (!/^https?:$/.test(url.protocol) || !BAZY.test(url.hostname)) return json({ blad: 'Link musi prowadzić do bazy kolarskiej (PCS, FirstCycling, CQ Ranking…).' }, 400);
+  try { url = new URL(String(b.link || '')); } catch { return json({ blad: L('Podaj poprawny link.', 'Enter a valid link.') }, 400); }
+  if (!/^https?:$/.test(url.protocol) || !BAZY.test(url.hostname)) return json({ blad: L('Link musi prowadzić do bazy kolarskiej (PCS, FirstCycling, CQ Ranking…).', 'The link must point to a cycling database (PCS, FirstCycling, CQ Ranking…).') }, 400);
   const pcs = url.hostname.endsWith('procyclingstats.com') && url.pathname.match(/\/rider\/([a-z0-9-]+)/);
   const slug = pcs ? pcs[1] : slugify(imie);
-  if ((dane.wolni || []).some((w) => w[0] === slug)) return json({ blad: 'Ten kolarz jest już na liście wolnych – wyszukaj go i złóż zwykłą ofertę.' }, 409);
-  if (Object.values(dane.druzyny || {}).some((x) => (x.sklad || []).some((k) => k.slug === slug))) return json({ blad: 'Ten kolarz jest już w składzie innej drużyny.' }, 409);
+  if ((dane.wolni || []).some((w) => w[0] === slug)) return json({ blad: L('Ten kolarz jest już na liście wolnych – wyszukaj go i złóż zwykłą ofertę.', 'This rider is already on the free agent list – search for him and make a normal offer.') }, 409);
+  if (Object.values(dane.druzyny || {}).some((x) => (x.sklad || []).some((k) => k.slug === slug))) return json({ blad: L('Ten kolarz jest już w składzie innej drużyny.', 'This rider is already in another team’s squad.') }, 409);
   const juz = await env.DB.prepare('SELECT id FROM kolarze_spoza WHERE runda_id=? AND discord_id=? AND slug=?').bind(runda.id, s.id, slug).first();
   if (!juz) await env.DB.prepare('INSERT INTO kolarze_spoza (runda_id, discord_id, druzyna, slug, imie, data_ur, kraj, link, utworzono) VALUES (?,?,?,?,?,?,?,?,?)')
     .bind(runda.id, s.id, d.nazwa, slug, imie, data, b.kraj, url.href.slice(0, 300), teraz()).run();
@@ -554,17 +559,17 @@ async function przebiciaAktywne(env, dane) {
 }
 async function licytacje(req, env, s) {
   if (!s) return przekieruj('/auth/login');
-  return html(strona(env, s, 'Licytacje', stronaLicytacji().replace('<!--profil-->', PROFIL), { admin: jestAdminem(env, s) }));
+  return html(strona(env, s, L('Licytacje', 'Auctions'), stronaLicytacji().replace('<!--profil-->', PROFIL), { admin: jestAdminem(env, s) }));
 }
 async function apiLicytacje(req, env, s) {
-  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  if (!s) return json({ blad: L('Zaloguj się.', 'Please log in.') }, 401);
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
   const prz = await przebiciaAktywne(env, dane);
   if (req.method === 'POST') {
-    if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+    if (!d) return json({ blad: L('Nie masz drużyny w grze.', 'You have no team in the game.') }, 403);
     let b;
-    try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+    try { b = await req.json(); } catch { return json({ blad: L('Zły format.', 'Bad format.') }, 400); }
     const akcja = b.akcja === 'pas' ? 'pas' : 'podbij';
     const kwota = Math.floor(Number(b.kwota));
     const blad = sprawdz(dane, prz, String(b.klucz), d.nazwa, akcja, kwota);
@@ -626,26 +631,26 @@ async function zglos(req, env, s, url) {
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
   const adm = { admin: jestAdminem(env, s) };
-  if (!d) return html(strona(env, s, 'Zgłoś skład', komunikat('info', 'Zgłoszenia składa drużyna przyjęta do gry.'), adm));
+  if (!d) return html(strona(env, s, L('Zgłoś skład', 'Race entries'), komunikat('info', L('Zgłoszenia składa drużyna przyjęta do gry.', 'Only approved teams can enter races.')), adm));
   const wid = decodeURIComponent(url.pathname.slice('/zglos/'.length));
   if (url.pathname === '/zglos' || !wid) {
     const r = (await env.DB.prepare('SELECT wyscig, sklad, priorytet FROM zgloszenia_skladu WHERE discord_id=?').bind(s.id).all()).results || [];
     const moje = Object.fromEntries(r.map((z) => [z.wyscig, { n: JSON.parse(z.sklad).length, prio: !!z.priorytet }]));
-    return html(strona(env, s, 'Zgłoś skład', `<section class="powitanie">${PROFIL}<p class="nadtytul">Zgłoszenia</p><h1>Zgłoś skład</h1></section>` + stronaListy(dane, moje, E, poPolsku), adm));
+    return html(strona(env, s, L('Zgłoś skład', 'Race entries'), `<section class="powitanie">${PROFIL}<p class="nadtytul">${L('Zgłoszenia', 'Entries')}</p><h1>${L('Zgłoś skład', 'Race entries')}</h1></section>` + stronaListy(dane, moje, E, poPolsku), adm));
   }
   const w = (dane.kalendarz || []).find((x) => x[0] === wid);
-  if (!w) return html(strona(env, s, 'Zgłoś skład', komunikat('blad', 'Nie ma takiego wyścigu. <a href="/zglos">Wróć do listy</a>.'), adm), 404);
+  if (!w) return html(strona(env, s, L('Zgłoś skład', 'Race entries'), komunikat('blad', L('Nie ma takiego wyścigu. <a href="/zglos">Wróć do listy</a>.', 'No such race. <a href="/zglos">Back to the list</a>.')), adm), 404);
   const z = await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=? AND discord_id=?').bind(wid, s.id).first();
-  return html(strona(env, s, w[1], `<section class="powitanie">${PROFIL}<p class="nadtytul"><a href="/zglos">← Zgłoś skład</a> · ${E(w[4])} · ${E(w[2])}</p><h1>${E(w[1])}</h1></section>`
+  return html(strona(env, s, w[1], `<section class="powitanie">${PROFIL}<p class="nadtytul"><a href="/zglos">← ${L('Zgłoś skład', 'Race entries')}</a> · ${E(w[4])} · ${E(w[2])}</p><h1>${E(w[1])}</h1></section>`
     + stronaFormularza(w, d, dane, z, E, poPolsku, env.STRONA_URL), adm));
 }
 async function apiZglos(req, env, s) {
-  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  if (!s) return json({ blad: L('Zaloguj się.', 'Please log in.') }, 401);
   const dane = await daneGry(env);
   const d = mojaDruzyna(dane, s);
-  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  if (!d) return json({ blad: L('Nie masz drużyny w grze.', 'You have no team in the game.') }, 403);
   let b;
-  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+  try { b = await req.json(); } catch { return json({ blad: L('Zły format.', 'Bad format.') }, 400); }
   const w = (dane.kalendarz || []).find((x) => x[0] === String(b.wyscig));
   const v = sprawdzZgloszenie(w, d, dane, b);
   if (typeof v === 'string') return json({ blad: v }, 400);
@@ -672,15 +677,15 @@ async function powrot(req, env) {
   const url = new URL(req.url);
   const kod = url.searchParams.get('code');
   const stan = url.searchParams.get('state');
-  if (!kod || !stan || stan !== ciastka(req).pd_stan) return html(strona(env, null, 'Błąd logowania', komunikat('blad', 'Logowanie przerwane albo wygasło. <a href="/auth/login">Spróbuj jeszcze raz</a>.')), 400);
+  if (!kod || !stan || stan !== ciastka(req).pd_stan) return html(strona(env, null, L('Błąd logowania', 'Login error'), komunikat('blad', L('Logowanie przerwane albo wygasło. <a href="/auth/login">Spróbuj jeszcze raz</a>.', 'Login was interrupted or expired. <a href="/auth/login">Try again</a>.'))), 400);
   const t = await fetch('https://discord.com/api/oauth2/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET, grant_type: 'authorization_code', code: kod, redirect_uri: env.PANEL_URL + '/auth/callback' }),
   });
-  if (!t.ok) return html(strona(env, null, 'Błąd logowania', komunikat('blad', 'Discord nie potwierdził logowania. <a href="/auth/login">Spróbuj jeszcze raz</a>.')), 502);
+  if (!t.ok) return html(strona(env, null, L('Błąd logowania', 'Login error'), komunikat('blad', L('Discord nie potwierdził logowania. <a href="/auth/login">Spróbuj jeszcze raz</a>.', 'Discord did not confirm the login. <a href="/auth/login">Try again</a>.'))), 502);
   const { access_token } = await t.json();
   const u = await (await fetch('https://discord.com/api/users/@me', { headers: { Authorization: 'Bearer ' + access_token } })).json();
-  if (!u.id) return html(strona(env, null, 'Błąd logowania', komunikat('blad', 'Nie udało się pobrać konta Discord.')), 502);
+  if (!u.id) return html(strona(env, null, L('Błąd logowania', 'Login error'), komunikat('blad', L('Nie udało się pobrać konta Discord.', 'Could not fetch your Discord account.'))), 502);
   const nazwa = u.global_name || u.username;
   await env.DB.prepare(`INSERT INTO uzytkownicy (discord_id, nazwa, avatar, utworzono, ostatnio) VALUES (?,?,?,?,?)
 ON CONFLICT(discord_id) DO UPDATE SET nazwa=excluded.nazwa, avatar=excluded.avatar, ostatnio=excluded.ostatnio`).bind(u.id, nazwa, u.avatar || '', teraz(), teraz()).run();
@@ -706,11 +711,21 @@ async function apiStroje(env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/jezyk') {
+      const l = url.searchParams.get('l') === 'pl' ? 'pl' : 'en';
+      const r = url.searchParams.get('r') || '/';
+      return przekieruj(r.startsWith('/') && !r.startsWith('//') ? r : '/', { 'Set-Cookie': `pd_jezyk=${l}; Path=/; Secure; SameSite=Lax; Max-Age=31536000` });
+    }
+    return wJezyku(wybierzJezyk(req), url.pathname + url.search, () => obsluz(req, env, url));
+  },
+};
+
+async function obsluz(req, env, url) {
     const s = await sesja(req, env);
     // formularze tylko z tej samej strony (ochrona przed podszywaniem się innych stron)
     if (req.method === 'POST') {
       const o = req.headers.get('Origin');
-      if (o && o !== url.origin) return new Response('Zły adres', { status: 403 });
+      if (o && o !== url.origin) return new Response(L('Zły adres', 'Bad origin'), { status: 403 });
     }
     try {
       switch (url.pathname) {
@@ -744,11 +759,10 @@ export default {
         case '/api/druzyny': return apiDruzyny(req, env);
         default:
           if (url.pathname === '/zglos' || url.pathname.startsWith('/zglos/')) return zglos(req, env, s, url);
-          return html(strona(env, s, 'Nie ma takiej strony', komunikat('blad', 'Nie ma takiej strony. <a href="/">Wróć na start</a>.')), 404);
+          return html(strona(env, s, L('Nie ma takiej strony', 'Page not found'), komunikat('blad', L('Nie ma takiej strony. <a href="/">Wróć na start</a>.', 'Page not found. <a href="/">Back to home</a>.'))), 404);
       }
     } catch (e) {
       console.error(e);
-      return html(strona(env, s, 'Błąd', komunikat('blad', 'Coś poszło nie tak. Spróbuj za chwilę.')), 500);
+      return html(strona(env, s, L('Błąd', 'Error'), komunikat('blad', L('Coś poszło nie tak. Spróbuj za chwilę.', 'Something went wrong. Try again in a moment.'))), 500);
     }
-  },
-};
+}

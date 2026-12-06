@@ -2,6 +2,8 @@
 name = "panel"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+# AsyncLocalStorage - język (PL/EN) osobno dla każdego żądania
+compatibility_flags = ["nodejs_als"]
 workers_dev = true
 
 [vars]
