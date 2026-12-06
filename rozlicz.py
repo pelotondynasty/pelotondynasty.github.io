@@ -595,12 +595,13 @@ def main(argv):
             wyniki.append({'druzyna': druz, 'punkty': suma, 'startowe': startowe, 'kolarze': sklad_pkt, 'uwagi': uwagi})
     wyniki.sort(key=lambda w: -w['punkty'])
     # ---------- raport ----------
-    linie = [f'**{st["nazwa"]} {st["rok"]}** ({st["kat"]}, obsada {wo}, mnożnik obsady ' + f'{mn:.2f}'.replace('.', ',') + ')']
+    from jezyk import T, liczba as lb, przetlumacz_uwagi
+    linie = [f'**{st["nazwa"]} {st["rok"]}** ({st["kat"]}, {T("obsada", "field strength")} {wo}, {T("mnożnik obsady", "field multiplier")} {lb(mn)})']
     for i, w in enumerate(wyniki, 1):
         kol = ', '.join(f'{k.split("-")[-1].capitalize()} {p}' for k, p in sorted(w['kolarze'], key=lambda x: -x[1]) if p)
-        linie.append(f'{i}. {w["druzyna"]}: **{w["punkty"]} pkt**, startowe −{w["startowe"]} C' + (f' ({kol})' if kol else ''))
+        linie.append(f'{i}. {w["druzyna"]}: **{w["punkty"]} {T("pkt", "pts")}**, {T("startowe", "entry fee")} −{w["startowe"]} C' + (f' ({kol})' if kol else ''))
         for u in w['uwagi']:
-            linie.append(f'   - {u}')
+            linie.append(f'   - {przetlumacz_uwagi(u)}')
     raport = '\n'.join(linie)
     print(raport)
     if problemy:

@@ -111,16 +111,17 @@ def main(a):
             if w['lider']:
                 nowe_zob[w['lider']] = nowe_zob.get(w['lider'], 0) + w['cena'] + oplata
         zob = nowe_zob
-    linie = [f'**Licytacje - stan na {gra.po_polsku(teraz)}**']
+    from jezyk import T, data
+    linie = [f'**{T("Licytacje - stan na", "Auctions - status at")} {data(teraz)}**']
     for r in trwa:
         w = wyniki[r['slug']]
         if w['zakonczona']:
-            linie.append(f'- {r["kolarz"]}: **ZAKOŃCZONA** → {w["lider"]} za {w["cena"]:.0f} C')
+            linie.append(f'- {r["kolarz"]}: **{T("ZAKOŃCZONA", "FINISHED")}** → {w["lider"]} {T("za", "for")} {w["cena"]:.0f} C')
         else:
-            linie.append(f'- {r["kolarz"]}: prowadzi {w["lider"] or "nikt (remis)"} {w["cena"]:.0f} C, '
-                         f'koniec {gra.po_polsku(w["koniec"])}' + (f', spasowali: {", ".join(sorted(w["pas"]))}' if w['pas'] else ''))
+            linie.append(f'- {r["kolarz"]}: {T("prowadzi", "leader")} {w["lider"] or T("nikt (remis)", "nobody (tie)")} {w["cena"]:.0f} C, '
+                         f'{T("koniec", "ends")} {data(w["koniec"])}' + (f', {T("spasowali", "passed")}: {", ".join(sorted(w["pas"]))}' if w['pas'] else ''))
         if not w['lider'] and teraz > w['koniec']:
-            linie.append('   - nikt nie przebił remisu - decyzja bossa (np. losowanie)')
+            linie.append(T('   - nikt nie przebił remisu - decyzja bossa (np. losowanie)', '   - nobody broke the tie - the boss decides (e.g. a draw)'))
         for u in w['uwagi']:
             linie.append(f'   - {u}')
     raport = '\n'.join(linie)
@@ -130,8 +131,8 @@ def main(a):
         for r in trwa:
             w = wyniki[r['slug']]
             if r['watek']:
-                gra.webhook(url, (f'**Zakończona:** {w["lider"]} za {w["cena"]:.0f} C' if w['zakonczona'] else
-                                  f'Stan: prowadzi {w["lider"] or "nikt"} **{w["cena"]:.0f} C**, koniec {gra.po_polsku(w["koniec"])}'),
+                gra.webhook(url, (f'**{T("Zakończona", "Finished")}:** {w["lider"]} {T("za", "for")} {w["cena"]:.0f} C' if w['zakonczona'] else
+                                  f'{T("Stan: prowadzi", "Status: leader")} {w["lider"] or T("nikt", "nobody")} **{w["cena"]:.0f} C**, {T("koniec", "ends")} {data(w["koniec"])}'),
                             watek=r['watek'])
         gra.webhook(c.get('discord', 'webhook_wyniki'), raport)
         print('Wysłano na Discord.')

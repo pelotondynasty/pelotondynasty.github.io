@@ -309,14 +309,17 @@ def main(a):
         if not w_sezonie and len(sk.get(d, [])) + sum(w['druzyna'] == d for w in wygrane) > limit:
             problemy.append(f'{d}: skład ponad limit {limit} - nadwyżkę trzeba zwolnić przed pierwszym wyścigiem (pkt 3.4)')
     # --- raport ---
-    r = [f'**Oferty w ciemno - rozstrzygnięcie** (termin {gra.po_polsku(termin)})', '', '**Kupieni od razu:**']
+    from jezyk import T, data
+    TRYB = {'jedyna oferta': T('jedyna oferta', 'only offer'), 'zasada przewagi': T('zasada przewagi', 'clear-lead rule')}
+    r = [f'**{T("Oferty w ciemno - rozstrzygnięcie", "Sealed bids - results")}** ({T("termin", "deadline")} {data(termin)})', '', f'**{T("Kupieni od razu", "Signed outright")}:**']
     for w in sorted(wygrane, key=lambda w: -w['cena']):
-        r.append(f'- {w["kolarz"]} → {w["druzyna"]} za {w["cena"]} C ({w["tryb"]})')
-    r += ['', f'**Do licytacji** (koniec {gra.po_polsku(koniec)}, przebicie w ostatnich 24 h przedłuża o dobę):']
+        r.append(f'- {w["kolarz"]} → {w["druzyna"]} {T("za", "for")} {w["cena"]} C ({TRYB.get(w["tryb"], w["tryb"])})')
+    r += ['', f'**{T("Do licytacji", "To auction")}** ({T("koniec", "ends")} {data(koniec)}, {T("przebicie w ostatnich 24 h przedłuża o dobę", "a raise in the last 24 h extends it by a day")}, '
+              f'{T("licytacja w panelu", "bid in the panel")}: {c.get("panel", "url", fallback="https://panel.pelotondynasty.workers.dev")}/licytacje):']
     for l in licytacje:
-        r.append(f'- {l["kolarz"]}: start {l["cena"]} C, prowadzi {l["prowadzi"] or "remis - pierwszy, kto przebije"}, '
-                 f'licytują: {l["uczestnicy"].replace(",", ", ")}')
-    r += ['', '**Wszystkie oferty:**']
+        r.append(f'- {l["kolarz"]}: start {l["cena"]} C, {T("prowadzi", "leader")} {l["prowadzi"] or T("remis - pierwszy, kto przebije", "tie - first to raise leads")}, '
+                 f'{T("licytują", "bidders")}: {l["uczestnicy"].replace(",", ", ")}')
+    r += ['', f'**{T("Wszystkie oferty", "All offers")}:**']
     for kolarz, slug, d, kw in sorted(wszystkie, key=lambda x: (x[0], -x[3])):
         r.append(f'- {kolarz}: {d} {kw} C')
     raport = '\n'.join(r)
@@ -343,11 +346,11 @@ def main(a):
             rows = gra.czytaj('stan/licytacje.csv')
             for row in rows:
                 if row['status'] == 'trwa' and not row['watek']:
-                    tresc = (f'**Licytacja: {row["kolarz"]}**\nStart: **{row["cena"]} C**, prowadzi: '
-                             f'{row["prowadzi"] or "remis"}\nLicytują: {row["uczestnicy"].replace(",", ", ")}\n'
-                             f'Koniec: {gra.po_polsku(dt.datetime.fromisoformat(row["koniec"]))} (przebicie w ostatnich 24 h = +1 doba)\n\n'
-                             f'Pisz samą kwotę, np. `{math.ceil(max(float(row["cena"]) * 1.05, float(row["cena"]) + 5))}`, albo `pas`. '
-                             f'Nie edytuj wiadomości.')
+                    tresc = (f'**{T("Licytacja", "Auction")}: {row["kolarz"]}**\nStart: **{row["cena"]} C**, {T("prowadzi", "leader")}: '
+                             f'{row["prowadzi"] or T("remis", "tie")}\n{T("Licytują", "Bidders")}: {row["uczestnicy"].replace(",", ", ")}\n'
+                             f'{T("Koniec", "Ends")}: {data(dt.datetime.fromisoformat(row["koniec"]))} ({T("przebicie w ostatnich 24 h = +1 doba", "a raise in the last 24 h = +1 day")})\n\n'
+                             + T(f'Pisz samą kwotę, np. `{math.ceil(max(float(row["cena"]) * 1.05, float(row["cena"]) + 5))}`, albo `pas`. Nie edytuj wiadomości.',
+                                 f'Post just the amount, e.g. `{math.ceil(max(float(row["cena"]) * 1.05, float(row["cena"]) + 5))}`, or `pass`. Do not edit messages.'))
                     row['watek'] = gra.webhook(url, tresc, tytul=f'{row["kolarz"]} | start {row["cena"]} C')
             gra.zapisz('stan/licytacje.csv', rows, list(rows[0].keys()))
             print('Założono wątki licytacji.')

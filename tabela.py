@@ -3,6 +3,7 @@ Remis w punktach: zwycięstwa (wyścigi i etapy) w WorldTour, potem .Pro, .1, .2
 import sys
 from collections import defaultdict
 import gra
+from jezyk import T, przetlumacz_uwagi
 
 pkt = defaultdict(int)
 for r in gra.czytaj('stan/ksiega.csv'):
@@ -13,17 +14,18 @@ for r in gra.czytaj('stan/zwyciestwa.csv'):
 KLASY = ('wt', 'pro', '1', '2')
 kasa, sk = gra.kasa(), gra.sklady()
 kolejnosc = sorted(gra.gracze(), key=lambda d: (-pkt[d],) + tuple(-zw[d][k] for k in KLASY))
-linie = ['**Peloton Dynasty – tabela**']
+linie = [T('**Peloton Dynasty – tabela**', '**Peloton Dynasty – standings**')]
 for i, d in enumerate(kolejnosc, 1):
     wygr = sum(zw[d].values())
-    linie.append(f'{i}. {d}: **{pkt[d]} pkt** | zwycięstwa {wygr} | kasa {kasa.get(d, 0)} C | kolarzy {len(sk.get(d, []))}')
+    linie.append(f'{i}. {d}: **{pkt[d]} {T("pkt", "pts")}** | {T("zwycięstwa", "wins")} {wygr} | {T("kasa", "cash")} {kasa.get(d, 0)} C | {T("kolarzy", "riders")} {len(sk.get(d, []))}')
 import datetime as dt
 for d, od in sorted(gra.minus_od().items()):
     dni = (dt.date.today() - dt.date.fromisoformat(od)).days
-    linie.append(f'{d}: kasa na minusie od {od} ({dni} dni)' + (' - PONAD 2 MIESIĄCE: przymusowa licytacja (pkt 6.5)' if dni > 61 else ''))
+    linie.append(T(f'{d}: kasa na minusie od {od} ({dni} dni)', f'{d}: negative cash since {od} ({dni} days)')
+                 + (T(' - PONAD 2 MIESIĄCE: przymusowa licytacja (pkt 6.5)', ' - OVER 2 MONTHS: forced auction (rule 6.5)') if dni > 61 else ''))
 for a, b in zip(kolejnosc, kolejnosc[1:]):
     if pkt[a] == pkt[b] and all(zw[a][k] == zw[b][k] for k in KLASY):
-        linie.append(f'UWAGA: {a} i {b} mają pełny remis - o kolejności decyduje losowanie (pkt 1.6).')
+        linie.append(T(f'UWAGA: {a} i {b} mają pełny remis - o kolejności decyduje losowanie (pkt 1.6).', f'NOTE: {a} and {b} are fully tied - the order is decided by a draw (rule 1.6).'))
 raport = '\n'.join(linie)
 print(raport)
 if '--wyslij' in sys.argv:

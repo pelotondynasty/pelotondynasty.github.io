@@ -13,7 +13,7 @@ Strona powstaje w dwóch językach: polska w strona\\, angielska w strona\\en\\ 
 import datetime as dt, functools, html, json, os, re, shutil, subprocess
 from collections import defaultdict
 
-import gra, pcs, rozlicz
+import gra, jezyk, pcs, rozlicz
 from punktacja import punkty_wyscigu as punkty_profilu, sezon_juniorski
 from wartosci import parsuj, wczytaj as wczytaj_profil
 
@@ -38,26 +38,12 @@ def A(gleb):
 SPOSOBY_EN = {'oferta w ciemno': 'sealed bid', 'licytacja': 'auction', 'przydział (minimum składu)': 'assigned (minimum squad)',
               'cofnięty zakup (debet przed sezonem)': 'purchase reversed (pre-season debt)', 'zwolnienie (ponad limit składu)': 'released (over squad limit)',
               'koniec kontraktu': 'contract ended', 'wymiana': 'swap', 'zwolnienie': 'released', 'zwolnienie (doping/koniec kariery)': 'released (doping/retirement)'}
-UWAGI_EN = [(r'kasa (-?\d+) C - limit zgłoszeń (\d+), bez rezerwowych \(pkt 6\.5\)', r'cash \1 C - entry limit \2, no reserves (rule 6.5)'),
-            (r'zgłoszono (\d+), limit (\d+) - liczeni pierwsi (\d+)', r'\1 entered, limit \2 - first \3 count'),
-            (r'(\S+) nie wystartował', r'\1 did not start'), (r'rezerwowy (\S+) wszedł do składu', r'reserve \1 moved into the squad'),
-            (r'tryb automatyczny - bez kary', 'automatic mode - no penalty'), (r'urlop - auto-zgłoszenie bez kary \(pkt 1\.10\)', 'holiday - auto entry without penalty (rule 1.10)'),
-            (r'auto-zgłoszenie nr (\d+) w miesiącu - (\d+)% punktów', r'auto entry no. \1 this month - \2% of points'),
-            (r'kasa (-?\d+) C - punktuje najwyżej (\d+) \(pkt 6\.5\)', r'cash \1 C - at most \2 score (rule 6.5)'),
-            (r'priorytet odrzucony: mistrzostwa nie mogą być priorytetem \(pkt 10\.5\)', 'priority rejected: championships cannot be a priority (rule 10.5)'),
-            (r'priorytet odrzucony', 'priority rejected'), (r'priorytet', 'priority')]
-
-
 def sposob(t):
     return SPOSOBY_EN.get(t, t) if JEZ == 'en' else t
 
 
 def uwagi(t):
-    if JEZ != 'en':
-        return t
-    for wz, za in UWAGI_EN:
-        t = re.sub(wz, za, t)
-    return t
+    return jezyk.przetlumacz_uwagi(t, JEZ)
 PARTYKULY = {'van', 'de', 'der', 'den', 'del', 'della', 'da', 'di', 'le', 'la', 'du', 'dos', 'das', 'von', 'ten', 'ter'}
 
 
