@@ -169,8 +169,8 @@ $('wyslij').addEventListener('click', async () => {
   const tekst = Object.entries(kosz).map(([s, k]) => s + ' ' + k).join('\n') || '# brak ofert';
   const b = $('wyslij'); b.disabled = true; b.textContent = 'Pieczętuję…';
   try {
-    const [tl, bf] = await Promise.all([import('https://cdn.jsdelivr.net/npm/tlock-js@0.9.0/+esm'), import('https://cdn.jsdelivr.net/npm/buffer@6.0.3/+esm')]);
-    const koperta = await tl.timelockEncrypt(CFG.runda.drand, bf.Buffer.from(tekst, 'utf8'), klient);
+    const tl = await import('/tlock.js');
+    const koperta = await tl.timelockEncrypt(CFG.runda.drand, tl.Buffer.from(tekst, 'utf8'), klient);
     const odp = await fetch('/api/oferty', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runda: CFG.runda.id, koperta, ile: n }) });
     const j = await odp.json();
     if (!odp.ok) throw new Error(j.blad || 'błąd serwera');

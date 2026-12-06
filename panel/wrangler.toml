@@ -14,3 +14,7 @@ PANEL_URL = "https://panel.pelotondynasty.workers.dev"
 binding = "DB"
 database_name = "peloton"
 database_id = "__D1_ID__"
+
+# biblioteka kopert czasowych (public/tlock.js) - budowana przez automat przed wgraniem
+[assets]
+directory = "./public"

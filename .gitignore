@@ -10,3 +10,7 @@ problemy.txt
 narzedzia/node_modules/
 narzedzia/package-lock.json
 narzedzia/package.json
+panel/node_modules/
+panel/public/
+panel/package.json
+panel/package-lock.json

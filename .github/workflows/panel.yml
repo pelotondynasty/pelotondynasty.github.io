@@ -38,6 +38,12 @@ jobs:
           if [ -z "$ID" ]; then echo "Nie udało się znaleźć ani założyć bazy D1"; exit 1; fi
           sed -i "s/__D1_ID__/$ID/" wrangler.toml
           npx -y wrangler@4 d1 execute peloton --remote --file=schema.sql
+      - name: Biblioteka kopert dla przeglądarki
+        run: |
+          npm install --no-save --no-audit --no-fund tlock-js@0.9.0 buffer@6.0.3 esbuild@0.24.2
+          mkdir -p public
+          npx esbuild build/wejscie.js --bundle --format=esm --platform=browser --minify --define:global=globalThis --outfile=public/tlock.js
+          ls -la public
       - name: Wgraj panel
         run: npx -y wrangler@4 deploy
       - name: Sekrety panelu
