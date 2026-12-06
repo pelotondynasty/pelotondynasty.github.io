@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="pd-panel" content="1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peloton Dynasty – stroje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warsztat zespołu przed prezentacją strojów, rzeczowo i sportowo
+   IDEA: wieszak w ciemnym studiu – dwa stroje obok siebie jak na premierze sezonu
+   PICTURE: dwie koszulki SVG na asfaltowym tle, generowane na żywo
+   COLOUR+TYPE: asfalt #15171c, białe panele, kolory drużyny prowadzą; Barlow Condensed + Barlow
+   LAYOUT: scena po lewej (przyklejona), panel sterowania po prawej; poniżej propozycje; stack < 900px */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0d0f13);--panel:light-dark(#fff,#181b21);--ink:light-dark(#14161b,#eceef2);--mute:light-dark(#5d6370,#9aa1ad);--line:light-dark(#dfe2e7,#2a2e36);--field:light-dark(#fafbfc,#11141a);--road:#15171c;--hi:#e8322b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:22px max(4vw,16px) 14px}
+.top h1{font-size:clamp(32px,4.4vw,46px);font-weight:800}
+.top p{margin:0;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px;padding:0 max(4vw,16px) 24px;max-width:1500px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:radial-gradient(120% 90% at 50% 0%,var(--glow,#3a1414) 0%,var(--road) 62%);border-radius:14px;padding:22px 18px 18px;color:#fff;position:sticky;top:12px;align-self:start}
+@media(max-width:900px){.stage{position:static}}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.cap h2{font-size:clamp(26px,3.2vw,38px);font-weight:800}
+.cap span{color:#c9ccd3;font-size:15px}
+.cap .code{display:inline-block;background:#fff;color:#111;font:800 15px "Barlow Condensed";padding:1px 8px;border-radius:4px;margin-right:6px;letter-spacing:.04em}
+.kits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kit svg{width:100%;height:auto;display:block}
+.kit p{margin:0;text-align:center;color:#aeb3bc;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.stage .btn{background:#262a33;border-color:#3a3f4a;color:#fff}
+.btn.pri,.stage .btn.pri{background:var(--hi);border-color:var(--hi);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.pat:focus-visible,.sw:focus-visible,.prop:focus-visible{outline:3px solid #4d8dff;outline-offset:2px}
+.icons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.chip{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.chip.dk{background:#0b0c0f;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}
+.chip.lt{background:#fff;color:#14161b}
+.chip #icL{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.chip i{width:1px;height:28px;background:#888;opacity:.5}
+.chip svg{flex:none}
+.sample{margin:0;display:flex;align-items:center;gap:6px;font-size:14px;flex-wrap:wrap;border-top:1px solid #e3e5e9;padding-top:6px}
+.sample .t{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ichint{margin:6px 0 0;color:#8f95a0;font-size:13px}
+@media(max-width:520px){.icons{grid-template-columns:minmax(0,1fr)}}
+#png{display:none;margin-top:14px;background:#0b0c0f;border-radius:10px;padding:12px}
+#png img{width:100%;display:block;border-radius:6px}
+#png p{margin:8px 0 0;color:#aeb3bc;font-size:14px}
+</style>
+<header class="top"><h1>Generator strojów</h1><p>Peloton Dynasty · strój podstawowy i alternatywny dla nowej drużyny</p></header>
+<main class="wrap">
+<section class="stage" id="stage">
+  <div class="cap"><h2 id="tName"></h2><span id="tMeta"></span></div>
+  <div class="kits"><div class="kit" id="k1"></div><div class="kit" id="k2"></div></div>
+  <div class="icons"><div class="chip dk" id="icD"></div><div class="chip lt"><div id="icL"></div><p class="sample" id="sample"></p></div></div>
+  <p class="ichint">Ikony do tabel i wyników (48, 28 i 20 px, podstawowy | alternatywny). Przykładowy wiersz wyników.</p>
+  <div class="acts">
+    <button class="btn pri" id="rAll">Losuj wszystko</button>
+    <button class="btn" id="rCol">Losuj kolory</button>
+    <button class="btn" id="rSp">Losuj sponsorów</button>
+    <button class="btn" id="rPat">Losuj wzór</button>
+    <button class="btn" id="rDet">Losuj detale</button>
+    <button class="btn" id="mkPng">Obraz PNG</button>
+    <button class="btn" id="cpyIcon">Kopiuj SVG ikony</button>
+  </div>
+  <div id="png"><img id="pngImg" alt="Stroje drużyny jako obraz PNG"><p>Kliknij obraz prawym przyciskiem (lub przytrzymaj na telefonie) i wybierz „Zapisz obraz”.</p></div>
+</section>
+
+<style>
+.side{display:grid;gap:14px;align-content:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{font-size:22px;font-weight:700;margin-bottom:10px}
+.box h4{font:600 14px Barlow;color:var(--mute);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input[type=text],select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--field);font-size:16px;color:var(--ink);width:100%}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--hi)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;padding:3px;background:transparent;cursor:pointer}
+.sws{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sw{width:44px;height:30px;border-radius:6px;border:1px solid var(--line);cursor:pointer;padding:0;background:none;overflow:hidden;display:flex}
+.sw i{flex:1}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:430px;overflow-y:auto;padding:2px}
+.pat{border:2px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;padding:4px 2px 3px;text-align:center;font-size:12px;line-height:1.2;color:var(--mute)}
+.pat[aria-pressed=true]{border-color:var(--hi);color:var(--ink)}
+.pat svg{width:100%;height:auto;display:block}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+#altC{display:none;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row input{flex:1 1 180px}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--field);color:var(--ink);font:13px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
+.sum{font-weight:600;margin:12px 0 8px;font-size:15px}
+.sum.bad{color:#d0271f}.sum.warn{color:light-dark(#9a6200,#f0b443)}.sum.ok{color:light-dark(#1d7a3a,#5ccf80)}
+.sim{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-top:6px;font-size:14px}
+.sim small{color:var(--mute)}.sim strong{font:700 20px "Barlow Condensed";font-variant-numeric:tabular-nums}
+.sim.bad{border-color:#d0271f;background:light-dark(#fdeceb,#2a1514)}.sim.warn{border-color:#e0a12c;background:light-dark(#fdf5e6,#2a2213)}
+.sim span{color:var(--mute)}
+#msg{min-height:20px;font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+<aside class="side">
+  <div class="box"><h3>Drużyna</h3>
+    <div class="grid">
+      <label class="full">Nazwa drużyny<input type="text" data-k="name" maxlength="40"></label>
+      <label>Kod (3 litery)<input type="text" data-k="code" maxlength="3"></label>
+      <label>Kraj<input type="text" data-k="country" maxlength="24"></label>
+    </div>
+  </div>
+
+  <div class="box"><h3>Sponsorzy</h3>
+    <div class="grid">
+      <label>Główny sponsor<input type="text" data-k="sp1" maxlength="18"></label>
+      <label>Drugi sponsor<input type="text" data-k="sp2" maxlength="18"></label>
+      <label>Partner 1 (pierś)<input type="text" data-k="p0" maxlength="12"></label>
+      <label>Partner 2 (pierś)<input type="text" data-k="p1" maxlength="12"></label>
+      <label>Partner 3 (rękaw)<input type="text" data-k="p2" maxlength="12"></label>
+      <label>Partner 4 (dół)<input type="text" data-k="p3" maxlength="12"></label>
+    </div>
+  </div>
+
+  <div class="box"><h3>Przód – napisy</h3>
+    <div class="grid">
+      <label>Krój<select data-k="font"><option value="ab">Gruby (Arial Black)</option><option value="im">Wąski (Impact)</option><option value="vd">Szeroki (Verdana)</option><option value="tr">Lekki (Trebuchet)</option><option value="gg">Szeryfowy (Georgia)</option><option value="cr">Maszynowy (Courier)</option></select></label>
+      <label>Wielkość liter<select data-k="case"><option value="up">WIELKIE</option><option value="as">Jak wpisano</option><option value="lo">małe</option></select></label>
+      <label>Styl sponsora<select data-k="spStyle"><option value="flat">Płaski</option><option value="outline">Z obwódką</option><option value="shadow">Z cieniem</option><option value="plate">Na tabliczce</option><option value="italic">Pochylony</option><option value="plateit">Tabliczka + pochylenie</option></select></label>
+      <label>Kolor sponsora<select data-k="spColor"><option value="auto">automatycznie</option><option value="w">biały</option><option value="b">czarny</option><option value="s">drugi kolor</option><option value="a">akcent</option></select></label>
+      <label>Położenie<select data-k="spPos"><option value="high">Wysoko (pod kołnierzem)</option><option value="mid">Środek piersi</option><option value="low">Nisko (brzuch)</option></select></label>
+      <label>Drugi sponsor<select data-k="sp2Pos"><option value="under">Pod głównym</option><option value="belly">Na dole koszulki</option><option value="side">Obok głównego</option><option value="none">Ukryty</option></select></label>
+      <label>Emblemat<select data-k="emblem"><option value="none">brak</option><option value="romb">romb</option><option value="kolo">koło</option><option value="pierscien">pierścień</option><option value="trojkat">trójkąt</option><option value="skos">dwa skosy</option><option value="gwiazda">gwiazda</option><option value="fala">fala</option><option value="kwadrat">kwadrat</option><option value="szczyt">szczyt</option><option value="blyskawica">błyskawica</option><option value="lisc">liść</option></select></label>
+      <label>Emblemat – gdzie<select data-k="emPos"><option value="left">Przed nazwą</option><option value="above">Nad nazwą</option><option value="right">Za nazwą</option></select></label>
+      <label class="full">Wielkość sponsora <input type="range" data-k="spSize" min="70" max="125" step="5"></label>
+      <label>Kolor drobnych logotypów<select data-k="smColor"><option value="auto">jak napisy</option><option value="w">biały</option><option value="b">czarny</option><option value="s">drugi kolor</option><option value="a">akcent</option></select></label>
+      <label>Logotypy partnerów<select data-k="logos"><option value="all">wszystkie</option><option value="chest">tylko pierś</option><option value="none">brak</option></select></label>
+      <label class="full">Kod drużyny na rękawie<select data-k="sleeveCode"><option value="code">kod (np. KAL)</option><option value="partner">partner 3 na obu rękawach</option><option value="none">brak</option></select></label>
+    </div>
+  </div>
+
+  <div class="box"><h3>Kolory</h3>
+    <div class="cols">
+      <label>Główny<input type="color" data-k="c1"></label>
+      <label>Drugi<input type="color" data-k="c2"></label>
+      <label>Akcent<input type="color" data-k="c3"></label>
+    </div>
+    <div class="sws" id="sws"></div>
+    <div class="grid" style="margin-top:10px">
+      <label class="full">Kolor napisów (ogólny)<select data-k="ink"><option value="auto">automatycznie</option><option value="w">biały</option><option value="b">czarny</option><option value="s">drugi kolor</option><option value="a">akcent</option></select></label>
+    </div>
+  </div>
+
+  <div class="box"><h3>Wzór</h3>
+    <div class="pats" id="pats"></div>
+    <div class="grid" style="margin-top:12px">
+      <label>Kolor wzoru<select data-k="pc"><option value="s">drugi kolor</option><option value="a">akcent</option><option value="dk">ciemniejszy główny</option><option value="lt">jaśniejszy główny</option></select></label>
+      <label>Odbicie<select data-k="pmir"><option value="0">normalnie</option><option value="x">lustro poziomo</option><option value="y">do góry nogami</option></select></label>
+      <label class="full">Intensywność <input type="range" data-k="pint" min="15" max="100" step="5"></label>
+    </div>
+    <div class="row"><button class="btn" id="shuf">Przetasuj układ wzoru</button></div>
+    <p class="hint">Przetasowanie zmienia wzory losowe (plamy, trójkąty, glitch, prędkość, konfetti).</p>
+    <h4>Druga warstwa</h4>
+    <div class="grid">
+      <label>Wzór<select data-k="l2" id="p2sel"></select></label>
+      <label>Kolor<select data-k="l2c"><option value="a">akcent</option><option value="s">drugi kolor</option><option value="dk">ciemniejszy główny</option><option value="lt">jaśniejszy główny</option></select></label>
+      <label class="full">Intensywność <input type="range" data-k="l2int" min="15" max="100" step="5"></label>
+    </div>
+  </div>
+
+  <div class="box"><h3>Detale przodu</h3>
+    <div class="grid">
+      <label>Kołnierz<select data-k="collar"><option value="s">drugi kolor</option><option value="a">akcent</option><option value="b">jak koszulka</option><option value="flag">flaga</option><option value="duo">dwa paski</option></select></label>
+      <label>Mankiety<select data-k="cuff"><option value="band">pas + linia</option><option value="plain">pas</option><option value="triple">trzy paski</option><option value="thick">szeroki pas</option><option value="flag">flaga</option><option value="none">brak</option></select></label>
+      <label>Dół koszulki<select data-k="hem"><option value="band">pas + linia</option><option value="plain">pas</option><option value="flag">flaga</option><option value="none">brak</option></select></label>
+      <label>Zamek<select data-k="zip"><option value="ink">jak napisy</option><option value="s">drugi kolor</option><option value="a">akcent</option><option value="hidden">ukryty</option></select></label>
+      <label>Panele boczne<select data-k="sides"><option value="none">brak</option><option value="dark">przyciemnione</option><option value="s">drugi kolor</option><option value="a">akcent</option></select></label>
+      <label>Rękawy<select data-k="sleeves"><option value="body">jak koszulka</option><option value="s">drugi kolor</option><option value="a">akcent</option><option value="dk">ciemniejsze</option></select></label>
+      <label>Cieniowanie<select data-k="shade"><option value="hi">mocne</option><option value="lo">lekkie</option><option value="off">brak</option></select></label>
+      <label>Szwy<select data-k="seams"><option value="1">widoczne</option><option value="0">ukryte</option></select></label>
+      <label>Flaga<select data-k="flag" id="flagSel"></select></label>
+      <label>Flaga na piersi<select data-k="flagChest"><option value="0">nie</option><option value="1">tak</option></select></label>
+    </div>
+    <p class="hint">Flaga działa na kołnierzu, mankietach i dole koszulki – osobno dla każdego.</p>
+  </div>
+
+  <div class="box"><h3>Strój alternatywny</h3>
+    <label>Wariant<select data-k="alt"><option value="white">Biały z kolorami drużyny</option><option value="dark">Ciemny</option><option value="swap">Odwrócone kolory</option><option value="custom">Własne kolory</option></select></label>
+    <div class="cols" id="altC">
+      <label>Główny<input type="color" data-k="a1"></label>
+      <label>Drugi<input type="color" data-k="a2"></label>
+      <label>Akcent<input type="color" data-k="a3"></label>
+    </div>
+  </div>
+
+  <div class="box"><h3>Kod stroju</h3>
+    <p class="hint" style="margin-top:0">Gracz wkleja ten kod przy rejestracji drużyny – z niego odtworzysz dokładnie ten sam strój.</p>
+    <input type="text" id="cur" readonly aria-label="Aktualny kod stroju" style="margin-top:6px;font-size:14px">
+    <div class="row"><button class="btn pri" id="cpy">Kopiuj kod</button><span class="hint" id="clen" style="align-self:center;margin:0"></span></div>
+    <div class="row"><input type="text" id="paste" placeholder="Wklej kod PD1:…" aria-label="Wklej kod stroju"><button class="btn" id="load">Wczytaj</button></div>
+    <p id="msg" role="status"></p>
+  </div>
+
+  <div class="box"><h3>Kontrola podobieństwa</h3>
+    <p class="hint" style="margin-top:0">Wklej kody zatwierdzonych drużyn, jeden w linii. Każda zmiana stroju jest od razu porównywana z listą (kolory z uwzględnieniem wzoru i rękawów, wzór, nazwa, kod). Lista zostaje tylko w tej przeglądarce.</p>
+    <textarea id="list" rows="5" spellcheck="false" aria-label="Kody zatwierdzonych drużyn" placeholder="PD2:…"></textarea>
+    <div class="row"><button class="btn" id="addMe">Dodaj ten strój do listy</button></div>
+    <p id="msg2" class="hint" role="status"></p>
+    <div id="simOut"></div>
+  </div>
+</aside>
+</main>
+
+<style>
+.props{padding:6px max(4vw,16px) 40px;max-width:1500px}
+.props .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}
+.props h2{font-size:30px;font-weight:800}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.prop{background:var(--road);border-radius:12px;border:2px solid transparent;cursor:pointer;padding:10px 8px 8px;color:#fff;text-align:center}
+.prop:hover{border-color:var(--hi)}
+.prop svg{width:100%;height:auto;display:block}
+.prop b{display:block;font:700 16px "Barlow Condensed";margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prop small{color:#9aa1ad;font-size:13px}
+</style>
+<section class="props">
+  <div class="hd"><h2>Propozycje</h2><button class="btn" id="more">Nowe propozycje</button><span class="hint" style="margin:0">Kliknij, żeby przejąć cały projekt (nazwy sponsorów są zmyślone).</span></div>
+  <div class="plist" id="plist"></div>
+</section>
+<script src="/pd-kit.js"></script>
+<script>
+{
+const{DEF,PATS,PAL,FLAGS,kits,jersey,icon,encode,decode,compare,lum,shade,randHex,esc}=PDKit;
+const $=id=>document.getElementById(id);
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const SA=['Vel','Nor','Kal','Tre','Bra','Ost','Mar','Zen','Lu','Dra','Sel','Ard','Fen','Cor','Vix','Ha','Pol','Rim','Sto','Alv','Gre','Tor','Mi','Sar','Ul','Ber','Qua','Jo'];
+const SB=['','a','o','i','e','ra','en','or','an'];
+const SC=['tra','vik','mo','ra','rex','lon','nia','dix','ova','ent','gar','lis','tum','eon','dal','sen','mark','ber'];
+const W2=['group','energy','bank','logistics','tech','mobile','foods','bikes','insurance','solutions','cargo','labs','steel','water','motors','cloud','pharma','glass','homes','air'];
+const TYPE=['Pro Cycling','Racing','Cycling Team','Pro Team','Development',''];
+const word=()=>{let w=R(SA)+R(SB)+R(SC);return w.length>9?w.slice(0,9):w};
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+let S={...DEF};
+try{const s=JSON.parse(localStorage.getItem('pd-kit')||'null');if(s&&typeof s==='object')for(const k in DEF)if(typeof s[k]==='string')S[k]=s[k]}catch(e){}
+
+let uid=0,patsKey='',simT=0;
+function render(){
+  const[h,a]=kits(S);
+  $('k1').innerHTML=jersey(S,h,'m1')+'<p>Strój podstawowy</p>';
+  $('k2').innerHTML=jersey(S,a,'m2')+'<p>Strój alternatywny</p>';
+  $('tName').textContent=S.name||'Bez nazwy';
+  $('tMeta').innerHTML=`<span class="code">${esc((S.code||'---').toUpperCase())}</span>${esc(S.country||'')}`;
+  $('stage').style.setProperty('--glow',shade(S.c1,lum(S.c1)>.5?.35:.6));
+  const key=[S.c1,S.c2,S.c3,S.pattern,S.pc,S.pint,S.pmir,S.seed,S.collar,S.cuff,S.hem,S.sides,S.sleeves,S.shade,S.flag,S.zip,S.ink].join('|');
+  if(key!==patsKey){patsKey=key;const tk={...S,l2:'none'};$('pats').innerHTML=PATS.map(([id,n])=>`<button class="pat" data-p="${id}" aria-pressed="${S.pattern===id}">${jersey({...tk,pattern:id},h,'t'+id,1)}${n}</button>`).join('')}
+  $('altC').style.display=S.alt==='custom'?'grid':'none';
+  document.querySelectorAll('[data-k]').forEach(el=>{if(document.activeElement!==el&&S[el.dataset.k]!==undefined)el.value=S[el.dataset.k]});
+  const ic=v=>[48,28,20].map(z=>icon(S,v,z)).join('');
+  $('icD').innerHTML=ic('home')+'<i></i>'+ic('alt');
+  $('icL').innerHTML=ic('home')+'<i></i>'+ic('alt');
+  $('sample').innerHTML=`<span>J. Nowak</span> ${icon(S,'home',20)} <span>${esc(S.name||'Drużyna')}</span> <span class="t">4:12:33</span>`;
+  const cc=encode(S);$('cur').value=cc;$('clen').textContent=cc.length+' znaków';
+  $('png').style.display='none';
+  clearTimeout(simT);simT=setTimeout(updSim,120);
+  try{localStorage.setItem('pd-kit',JSON.stringify(S))}catch(e){}
+}
+$('sws').innerHTML=PAL.map((p,i)=>`<button class="sw" data-i="${i}" aria-label="Paleta ${i+1}">${p.map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+$('p2sel').innerHTML='<option value="none">brak</option>'+PATS.filter(p=>p[0]!=='plain').map(([id,n])=>`<option value="${id}">${n}</option>`).join('');
+$('flagSel').innerHTML=Object.entries(FLAGS).map(([id,[n]])=>`<option value="${id}">${n}</option>`).join('');
+
+function rCol(t){
+  if(Math.random()<.8){let p=[...R(PAL)];if(Math.random()<.35)p=[p[1],p[0],p[2]];[t.c1,t.c2,t.c3]=p}
+  else{t.c1=randHex();t.c2=lum(t.c1)>.4?shade(randHex(),.35):'#f4f4f2';t.c3=randHex()}
+  t.a1=lum(t.c1)>.6?'#16181d':'#f4f4f2';t.a2=t.c1;t.a3=t.c2;
+  t.alt=lum(t.c1)>.7?R(['dark','swap']):R(['white','white','dark','swap']);
+}
+function rSp(t){
+  const a=cap(word()),b=Math.random()<.75?R(W2):cap(word());
+  t.sp1=a;t.sp2=b;t.name=(a+' '+(Math.random()<.4?cap(b)+' ':'')+R(TYPE)).trim();
+  t.code=(a.slice(0,2)+(b[0]||'X')).toUpperCase();
+  t.p0=word().toUpperCase().slice(0,7);t.p1=word().toUpperCase().slice(0,7);t.p2=word().toUpperCase().slice(0,6);t.p3=word().toUpperCase().slice(0,6);
+  t.emblem=R(['none','none','romb','kolo','pierscien','trojkat','skos','gwiazda','fala','kwadrat','szczyt','blyskawica','lisc']);t.emPos=R(['left','left','left','above','right']);
+  t.font=R(['ab','ab','im','vd','tr','gg','cr']);t.case=R(['up','up','as','lo']);
+  t.spStyle=R(['flat','flat','flat','outline','shadow','plate','italic','plateit']);t.spPos=R(['mid','mid','high','low']);t.sp2Pos=R(['under','under','under','belly','side']);
+}
+function rPat(t){t.pattern=R(PATS)[0];t.pc=R(['s','s','s','a','dk']);t.pint=R(['100','100','80','60']);t.pmir=R(['0','0','0','x','y']);t.seed=String(1+Math.floor(Math.random()*9999));t.l2=Math.random()<.25?R(PATS.filter(p=>p[0]!=='plain'))[0]:'none';t.l2c=R(['a','s']);t.l2int=R(['40','60','80'])}
+function rDet(t){t.collar=R(['s','s','a','b','duo','flag']);t.cuff=R(['band','band','plain','triple','thick','flag','none']);t.hem=R(['band','band','plain','none','flag']);t.zip=R(['ink','ink','s','a','hidden']);t.sides=R(['none','none','dark','s','a']);t.sleeves=R(['body','body','body','s','a','dk']);t.flagChest=R(['0','0','1'])}
+const rAll=t=>{rCol(t);rSp(t);rPat(t);rDet(t);t.ink='auto';t.spColor='auto';t.smColor='auto';return t};
+
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;let v=e.target.value;if(k==='code'){v=v.toUpperCase().replace(/[^A-Z]/g,'');e.target.value=v}S[k]=v;render()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S[k]=e.target.value;render()}});
+$('pats').addEventListener('click',e=>{const b=e.target.closest('.pat');if(!b)return;S.pattern=b.dataset.p;const st=$('pats').scrollTop;render();$('pats').scrollTop=st;$('pats').querySelectorAll('.pat').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===S.pattern));$('pats').querySelector(`[data-p="${S.pattern}"]`).focus({preventScroll:true})});
+$('sws').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b){[S.c1,S.c2,S.c3]=PAL[b.dataset.i];S.a2=S.c1;S.a3=S.c2;render()}});
+$('rAll').onclick=()=>{rAll(S);render()};
+$('rCol').onclick=()=>{rCol(S);render()};
+$('rSp').onclick=()=>{rSp(S);render()};
+$('rPat').onclick=()=>{rPat(S);render()};
+$('rDet').onclick=()=>{rDet(S);render()};
+$('shuf').onclick=()=>{S.seed=String(1+Math.floor(Math.random()*9999));render()};
+
+const enc=()=>encode(S);
+const msg=t=>{$('msg').textContent=t};
+$('cpy').onclick=async()=>{const c=enc();try{await navigator.clipboard.writeText(c);msg('Skopiowano kod stroju.')}catch(e){$('paste').value=c;$('paste').select();msg('Nie udało się skopiować automatycznie – kod jest zaznaczony w polu poniżej.')}};
+$('load').onclick=()=>{try{S=decode($('paste').value);render();msg('Wczytano strój drużyny '+(S.name||'')+'.')}catch(e){msg('To nie jest poprawny kod stroju ('+e.message+').')}};
+
+$('mkPng').onclick=()=>{
+  const[h,a]=kits(S),inner=(k,P)=>jersey(S,k,P).replace('<svg ','<svg width="400" height="420" ');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="880" height="540" viewBox="0 0 880 540"><rect width="880" height="540" fill="#15171c"/><text x="40" y="58" font-family="Arial, sans-serif" font-weight="700" font-size="30" fill="#fff">${esc(S.name)}</text><text x="40" y="86" font-family="Arial, sans-serif" font-size="16" fill="#aeb3bc">${esc((S.code||'').toUpperCase())} · ${esc(S.country)} · Peloton Dynasty</text><g transform="translate(30,105)">${inner(h,'x1')}</g><g transform="translate(450,105)">${inner(a,'x2')}</g></svg>`;
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=1760;c.height=1080;const g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);try{$('pngImg').src=c.toDataURL('image/png')}catch(e){$('pngImg').src=img.src}$('png').style.display='block';$('png').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+};
+
+let props=[];
+function makeProps(){
+  props=Array.from({length:12},()=>rAll({...S}));
+  $('plist').innerHTML=props.map((p,i)=>`<button class="prop" data-i="${i}">${jersey(p,kits(p)[0],'p'+(uid++))}<b>${esc(p.name)}</b><small>${esc(p.code)} · ${esc(PATS.find(x=>x[0]===p.pattern)[1])}</small></button>`).join('');
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.prop');if(b){S={...props[b.dataset.i],country:S.country};render();window.scrollTo({top:0,behavior:'smooth'})}});
+$('more').onclick=makeProps;
+const lvl=r=>r.sameCode?['bad','Ten sam kod drużyny']:r.sameName?['bad','Ta sama nazwa drużyny']:r.sim>=.85?['bad','Prawie identyczny strój']:r.sim>=.72?['warn','Podobny strój']:r.simAlt>=.85?['warn','Podobny do ich stroju alternatywnego']:['ok','Wyraźnie inny'];
+function updSim(){
+  const lines=$('list').value.split('\n').map(t=>t.trim()).filter(Boolean);
+  if(!lines.length){$('simOut').innerHTML='<p class="hint">Lista jest pusta – wklej kody zatwierdzonych drużyn albo dodaj obecny strój.</p>';return}
+  const{list,bad}=compare(S,lines);
+  const hits=list.filter(r=>r.sameCode||r.sameName||r.sim>=.6||r.simAlt>=.85).slice(0,8);
+  const worst=list.find(r=>r.sameCode||r.sameName||r.sim>=.85)?'bad':list.find(r=>r.sim>=.72||r.simAlt>=.85)?'warn':'ok';
+  const head={bad:'Uwaga: kolizja z zatwierdzoną drużyną.',warn:'Są podobne stroje – warto coś zmienić.',ok:'Brak podobnych strojów.'}[worst];
+  $('simOut').innerHTML=`<p class="sum ${worst}">${head} Sprawdzono ${list.length} ${list.length===1?'strój':'strojów'}${bad?`, ${bad} kodów nieczytelnych`:''}.</p>`+hits.map(r=>{const[c,t]=lvl(r);return`<div class="sim ${c}">${icon(r.s,'home',40)}<div><b>${esc(r.s.name||'bez nazwy')}</b> <small>${esc(r.s.code)}</small><br><span>${t}</span></div><strong>${Math.round(r.sim*100)}%</strong></div>`}).join('');
+}
+try{$('list').value=localStorage.getItem('pd-list')||''}catch(e){}
+$('list').addEventListener('input',()=>{try{localStorage.setItem('pd-list',$('list').value)}catch(e){}updSim()});
+$('addMe').onclick=()=>{const c=encode(S),v=$('list').value.trim();if(v.split('\n').map(t=>t.trim()).includes(c)){msg2('Ten strój już jest na liście.');return}$('list').value=(v?v+'\n':'')+c;try{localStorage.setItem('pd-list',$('list').value)}catch(e){}msg2('Dodano strój do listy.');updSim()};
+const msg2=t=>{$('msg2').textContent=t};
+$('cpyIcon').onclick=async()=>{const t=icon(S,'home',24);try{await navigator.clipboard.writeText(t);msg('Skopiowano SVG ikony.')}catch(e){$('paste').value=t;$('paste').select();msg('Kod SVG ikony jest zaznaczony w polu poniżej – skopiuj go ręcznie.')}};
+
+/* tryb panelu: kreator hostowany w panelu gry (meta pd-panel) – lista strojów z panelu i link do zgłoszenia */
+if(document.querySelector('meta[name="pd-panel"]')){
+  const box=document.createElement('div');box.className='box';
+  box.innerHTML='<h3>Gotowe?</h3><p class="hint" style="margin-top:0">Strój zapisuje się sam w tej przeglądarce. W formularzu zgłoszenia kliknij „Wczytaj strój z kreatora”.</p><div class="row"><a class="btn pri" href="/zaloz" style="display:inline-flex;align-items:center;text-decoration:none">Zgłoś drużynę z tym strojem →</a></div>';
+  document.querySelector('.side').prepend(box);
+  fetch('/api/stroje').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.stroje)return;$('list').value=j.stroje.map(x=>x.kod).join('\n');$('list').readOnly=true;$('addMe').style.display='none';
+    $('list').previousElementSibling.textContent='Lista zawiera stroje wszystkich drużyn już zgłoszonych do gry – każda zmiana jest od razu z nimi porównywana.';updSim()}).catch(()=>{});
+}
+render();makeProps();
+}
+</script>
+</body>
+</html>

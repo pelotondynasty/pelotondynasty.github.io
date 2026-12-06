@@ -2,12 +2,12 @@
 Uruchamia go automat GitHuba "Synchronizuj panel" (co 30 minut i ręcznie). Na komputerze:
   set SESJA_KLUCZ=...   (ten sam co sekret na GitHubie)   ->   python panel_sync.py
 - nowa drużyna trafia do dane/gracze.csv i dostaje budżet startowy (start_sezonu.py),
-- skrót, kraj, barwy, miasto i sponsorzy trafiają do dane/druzyny_info.csv (strona i panel je pokazują).
+- skrót, kraj, barwy, kod stroju z kreatora, miasto i sponsorzy trafiają do dane/druzyny_info.csv (strona i panel je pokazują).
 """
 import hashlib, hmac, json, os, sys, urllib.request
 import gra
 
-POLA_INFO = ['druzyna', 'skrot', 'kraj', 'kolor1', 'kolor2', 'wzor', 'miasto', 'sponsor1', 'sponsor2']
+POLA_INFO = ['druzyna', 'skrot', 'kraj', 'kolor1', 'kolor2', 'wzor', 'miasto', 'sponsor1', 'sponsor2', 'stroj']
 
 
 def main():

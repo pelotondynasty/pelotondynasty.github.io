@@ -133,17 +133,12 @@ kbd{font:600 12px var(--fm);background:var(--panel2);border:1px solid var(--lini
 .lista-plikow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista-plikow small{color:var(--szary)}
 .zadanie{background:var(--panel);border:1px solid var(--linia);border-radius:12px;margin-bottom:8px}.zadanie summary{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .zadanie summary small{color:var(--szary);margin-left:auto}.zadanie pre{margin:0;padding:14px 16px;border-top:1px solid var(--linia);white-space:pre-wrap;font:13px/1.5 var(--fm);color:#cfcac0;max-height:480px;overflow:auto}
-.wyscigi{display:flex;flex-direction:column;gap:6px}
-.wyscig{display:grid;grid-template-columns:70px 1fr auto auto;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--linia);border-radius:12px;padding:12px 16px;color:var(--tekst)}
-a.wyscig:hover{border-color:#3a3e48;color:var(--tekst)}.wyscig.zamkniety{opacity:.5}
-.wyscig .kat{font:700 13px/1 var(--fm);text-align:center;background:var(--panel2);border-radius:6px;padding:6px 4px;color:var(--akcent)}
-.wyscig .nazwa{display:flex;flex-direction:column}.wyscig .nazwa b{font:700 18px/1.15 var(--fh);text-transform:uppercase}.wyscig small{color:var(--szary);font-size:13px}
-.wyscig .termin{font-size:13px;color:var(--szary);white-space:nowrap}
-.pasek-zgl{grid-template-columns:repeat(4,1fr) auto}
-.prio{margin:6px 0 12px;font-size:15px}.prio small{color:var(--szary)}
-.wybor{text-align:right;white-space:nowrap}.opcja{font:600 13px var(--fh);letter-spacing:.08em;text-transform:uppercase;background:var(--panel2);color:var(--szary);border:1px solid var(--linia);border-radius:8px;padding:7px 11px;margin-left:6px;cursor:pointer}
-.opcja.wl[data-v=s]{background:var(--akcent);color:#16130a;border-color:var(--akcent)}.opcja.wl[data-v=r]{background:#2b3a52;color:#c9d6f5;border-color:#3d5378}
-tr.w-skladzie td{background:rgba(242,201,76,.06)}tr.w-rezerwie td{background:rgba(120,160,255,.05)}
-.kol{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--panel2);font:600 12px var(--fm);margin-right:4px;color:var(--tekst)}
-@media(max-width:720px){.wyscig{grid-template-columns:56px 1fr}.wyscig .termin,.wyscig .status{grid-column:2}.pasek-zgl{grid-template-columns:repeat(2,1fr)}}
+.stroj-pole{display:flex;flex-direction:column;gap:12px}.stroj-pole .przycisk{align-self:flex-start}
+textarea{width:100%;background:var(--panel2);color:var(--tekst);border:1px solid var(--linia);border-radius:10px;padding:10px 12px;font:13px/1.45 var(--fm);resize:vertical;word-break:break-all}
+textarea:focus{outline:2px solid var(--akcent);outline-offset:1px}
+.stroj-podglad{display:flex;flex-wrap:wrap;gap:16px;margin-top:6px}.stroj-podglad figure{margin:0;text-align:center}.stroj-podglad svg{display:block;max-width:100%;height:auto}
+#podglad.stroj-podglad{display:flex;justify-content:center;gap:28px;padding:14px;min-height:0}#podglad:empty{display:none}
+.stroj-podglad figcaption{font:600 12px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary);margin-top:6px}
+.ostrzezenie{display:inline-block;margin-top:6px;font-size:14px;color:#f3e2a8;background:rgba(242,201,76,.1);border:1px solid rgba(242,201,76,.35);border-radius:8px;padding:3px 9px}
+.kod-stroju{margin-top:8px}.kod-stroju summary{cursor:pointer;color:var(--akcent);font-size:14px}.kod-stroju code{display:block;font:12px/1.4 var(--fm);color:var(--szary);word-break:break-all;margin-top:6px}
 `;

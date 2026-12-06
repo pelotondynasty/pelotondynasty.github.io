@@ -43,7 +43,12 @@ jobs:
           npm install --no-save --no-audit --no-fund tlock-js@0.9.0 buffer@6.0.3 esbuild@0.24.2
           mkdir -p public
           npx esbuild build/wejscie.js --bundle --format=esm --platform=browser --minify --define:global=globalThis --outfile=public/tlock.js
-          ls -la public
+      - name: Kreator strojów (pliki dla przeglądarki)
+        run: |
+          mkdir -p public/generator
+          cp src/pd-kit.js public/pd-kit.js
+          cp generator/index.html public/generator/index.html
+          ls -la public public/generator
       - name: Wgraj panel
         run: npx -y wrangler@4 deploy
       - name: Sekrety panelu
