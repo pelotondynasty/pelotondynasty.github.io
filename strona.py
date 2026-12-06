@@ -595,11 +595,26 @@ def main():
         t += '<h2>Ostatnie wyścigi</h2><ul>' + ''.join(f'<li>{link_w(wid, 0)}</li>' for wid in ost) + '</ul>'
     zapisz('index.html', strona('Tabela', t))
 
+    # ----- dane dla panelu (panel.pelotondynasty.workers.dev czyta ten plik) -----
+    info = {r['druzyna']: r for r in gra.czytaj('dane/druzyny_info.csv')}
+    dane = {'sezon': sezon, 'aktualizacja': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+            'druzyny': {}}
+    for i, d in enumerate(ranking, 1):
+        g = gracze.get(d, {})
+        dane['druzyny'][d] = {
+            'menadzer': g.get('menadzer', ''), 'discord_id': g.get('discord_id', ''),
+            'miejsce': i, 'punkty': round(pkt_druz.get(d, 0)), 'kasa': round(kasa.get(d, 0)),
+            'info': {k: v for k, v in info.get(d, {}).items() if k != 'druzyna'},
+            'sklad': [{'slug': k['slug'], 'pd': gra.pd(k['slug']), 'kolarz': nazwa(k['slug']),
+                       'rocznik': rocznik(k['slug']), 'kraj': kraj_info(wart.get(k['slug'], {}).get('kraj', ''))[0],
+                       'kontrakt': round(k['kontrakt']), 'wartosc': round(wart.get(k['slug'], {}).get('wartosc', 0))}
+                      for k in sorted(sklady.get(d, []), key=lambda k: -k['kontrakt'])],
+        }
+    zapisz('dane.json', json.dumps(dane, ensure_ascii=False, separators=(',', ':')))
+
     print(f'Gotowe: {len(lista)} kolarzy, {len(ranking)} drużyn, {len(kolejnosc)} wyścigów.')
-    if UZYTE_FLAGI:
-        os.makedirs(os.path.join(WYJ, 'flagi'), exist_ok=True)
-        for kod in UZYTE_FLAGI:
-            shutil.copy(os.path.join(FLAGI, kod + '.svg'), os.path.join(WYJ, 'flagi', kod + '.svg'))
+    if os.path.isdir(FLAGI):  # wszystkie flagi - panel pokazuje też kraje drużyn
+        shutil.copytree(FLAGI, os.path.join(WYJ, 'flagi'), dirs_exist_ok=True)
     print(f'Otwórz: {os.path.join(WYJ, "index.html")}')
 
 

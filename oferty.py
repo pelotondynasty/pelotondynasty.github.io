@@ -25,11 +25,17 @@ def dopasuj(fraza, wolni):
         if slug in wolni:
             return slug, None
         return None, (f'{nr} ({slug}) - nie ma go wśród dostępnych kolarzy' if slug else f'{nr} - nie ma takiego numeru w bazie')
-    f = re.sub(r'[^a-z0-9]+', '-', gra.bez_ogonkow(fraza)).strip('-')
+    f = re.sub(r'[^a-z0-9]+', '-', gra.bez_ogonkow(fraza).lower()).strip('-')
     if f in wolni:
         return f, None
     tok = set(f.split('-'))
-    kand = [k for k in wolni if tok <= set(k.split('-'))]
+    # nazwisko z listy wolnych (np. "Pedro Portuondo Torres") albo identyfikator z adresu (np. "pedro-portuondo")
+    nazwy = {k: set(re.sub(r'[^a-z0-9]+', '-', gra.bez_ogonkow(w.get('kolarz', '')).lower()).strip('-').split('-'))
+             for k, w in wolni.items()}
+    dokladne = [k for k in wolni if tok == nazwy[k]]
+    if len(dokladne) == 1:
+        return dokladne[0], None
+    kand = [k for k in wolni if tok <= set(k.split('-')) or tok <= nazwy[k]]
     if len(kand) == 1:
         return kand[0], None
     if len(kand) > 1:

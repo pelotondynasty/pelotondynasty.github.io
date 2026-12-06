@@ -33,44 +33,52 @@ def main(a):
         suma[r['druzyna']] = suma.get(r['druzyna'], 0) + oplata
     for d, s in suma.items():
         linie.append(f'- {d}: opłata za miejsce za {int(s // oplata)} przedłużonych: −{s:.0f} C')
-    # 2. debet tylko na czas zakupów (pkt 4.5): cofnięcie zakupów od ostatniego
+    # 2.+3. debet tylko na czas zakupów (pkt 4.5) i limit składu (pkt 3.4), liczone razem:
+    # kasa po opłatach, zwolnieniach ponad limit i przydziale do minimum musi być >= 0; jeśli nie,
+    # cofamy kolejny zakup od ostatniego (mniejszy skład = mniej zwolnień) i liczymy od nowa.
     kmin = gra.liczba('zwolnienie_min', 50)
-    cofniete = []
+    mini = (limit + 1) // 2
+    w = gra.wartosci()
+    cofniete, zwolnienia = [], []
     hist = gra.czytaj('stan/historia.csv')
+
+    def koszt_zwolnienia(k):
+        return max(0.10 * k['kontrakt'], kmin)
+
     for d in gra.gracze():
-        stan = kasa.get(d, 0) - suma.get(d, 0)
-        if stan >= 0:
-            continue
-        w_skladzie = {k['slug']: k for k in sk.get(d, [])}
-        zakupy = [r for r in reversed(hist) if r['do'] == d and r['sposob'] in ('oferta w ciemno', 'licytacja')
-                  and r['kolarz'] in w_skladzie]
-        widziane = set()
-        for r in zakupy:
-            if stan >= 0:
+        sklad = list(sk.get(d, []))
+        w_skladzie = {k['slug'] for k in sklad}
+        zakupy, widziane = [], set()
+        for r in reversed(hist):
+            if (r['do'] == d and r['sposob'] in ('oferta w ciemno', 'licytacja') and r['kolarz'] in w_skladzie
+                    and r['kolarz'] not in widziane):
+                widziane.add(r['kolarz'])
+                zakupy.append(r)
+        moje_cof = []
+        while True:
+            nadwyzka = sorted(sklad, key=lambda k: w.get(k['slug'], {}).get('wartosc', 0))[:max(0, len(sklad) - limit)]
+            brak = max(0, mini - len(sklad))
+            stan = (kasa.get(d, 0) - suma.get(d, 0) + sum(c[2] - c[3] for c in moje_cof)
+                    - sum(koszt_zwolnienia(k) for k in nadwyzka) - brak * (1 + oplata))
+            if stan >= 0 or not zakupy:
                 break
-            if r['kolarz'] in widziane:
-                continue
-            widziane.add(r['kolarz'])
+            r = zakupy.pop(0)
             cena = float(r['kontrakt'] or 0)
             kara = max(0.10 * cena, kmin)
             if cena <= kara:
                 continue  # cofnięcie taniego kolarza nic nie daje
-            stan += cena - kara
-            cofniete.append((d, r['kolarz'], cena, kara))
-            linie.append(f'- {d}: kasa na minusie - cofnięty zakup {r["kolarz"]} ({gra.pd(r["kolarz"])}): '
-                         f'zwrot {cena:.0f} C, kara {kara:.0f} C (pkt 4.5)')
-        sk[d] = [k for k in sk.get(d, []) if k['slug'] not in {c[1] for c in cofniete if c[0] == d}]
-    # 3. limit składu
-    zwolnienia = []
-    for d, s in sk.items():
-        if len(s) > limit:
-            w = gra.wartosci()
-            for k in sorted(s, key=lambda k: w.get(k['slug'], {}).get('wartosc', 0))[:len(s) - limit]:  # od najniższej wartości
-                koszt = max(0.10 * k['kontrakt'], gra.liczba('zwolnienie_min', 50))
-                zwolnienia.append((d, k['slug'], koszt))
-                linie.append(f'- {d}: skład {len(s)}/{limit} - zwolniony {k["slug"]} ({gra.pd(k["slug"])}), koszt {koszt:.0f} C')
+            moje_cof.append((d, r['kolarz'], cena, kara))
+            sklad = [k for k in sklad if k['slug'] != r['kolarz']]
+        for c in moje_cof:
+            linie.append(f'- {d}: kasa na minusie - cofnięty zakup {c[1]} ({gra.pd(c[1])}): '
+                         f'zwrot {c[2]:.0f} C, kara {c[3]:.0f} C (pkt 4.5)')
+        cofniete += moje_cof
+        for k in nadwyzka:
+            zwolnienia.append((d, k['slug'], koszt_zwolnienia(k)))
+            linie.append(f'- {d}: skład {len(sklad)}/{limit} - zwolniony {k["slug"]} ({gra.pd(k["slug"])}), '
+                         f'koszt {koszt_zwolnienia(k):.0f} C (pkt 3.4)')
+        sk[d] = [k for k in sklad if k not in nadwyzka]
     # 4. minimum składu (pkt 3.5): losowo spośród najtańszych wolnych, za cenę wywoławczą
-    mini = (limit + 1) // 2
     wolni = lista_wolnych()
     for d, slug, *_ in cofniete:
         if slug in gra.wartosci():
@@ -88,10 +96,10 @@ def main(a):
         prog = gra.cena_wywolawcza(wolni[pula[min(len(pula), max(brak * 3, 20)) - 1]]['wartosc'])
         najtansi = [s for s in pula if gra.cena_wywolawcza(wolni[s]['wartosc']) <= prog]
         los = random.Random(f'{sezon}|{d}').sample(najtansi, min(brak, len(najtansi)))
-        for s in los:
+        for n, s in enumerate(los, 1):
             c = gra.cena_wywolawcza(wolni.pop(s)['wartosc'])
             przydzial.append((d, s, c))
-            linie.append(f'- {d}: skład {len(sk.get(d, []))}/{mini} - przydzielony {s} ({gra.pd(s) or "nowy"}), '
+            linie.append(f'- {d}: skład {len(sk.get(d, [])) + n}/{mini} - przydzielony {s} ({gra.pd(s) or "nowy"}), '
                          f'{c} C + opłata {oplata:.0f} C (pkt 3.5)')
     # 5. koniec kariery (pkt 2.7, 11.5)
     koniec = {s for s, ost in gra.koniec_kariery().items() if ost < sezon}
@@ -100,7 +108,7 @@ def main(a):
             if k['slug'] in koniec:
                 linie.append(f'- {d}: {k["slug"]} ({gra.pd(k["slug"])}) zakończył karierę - '
                              f'menadżer może go zwolnić bez kosztów (pkt 11.5)')
-    # 4. ujemna kasa po wszystkim
+    # 6. ujemna kasa po wszystkim
     for d in gra.gracze():
         po = (kasa.get(d, 0) - suma.get(d, 0) - sum(z[2] for z in zwolnienia if z[0] == d)
               + sum(c[2] - c[3] for c in cofniete if c[0] == d)
