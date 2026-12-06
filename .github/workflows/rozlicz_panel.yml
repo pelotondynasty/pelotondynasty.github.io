@@ -1,0 +1,55 @@
+# Rozlicza wyścigi ze stron wrzuconych w panelu (Admin -> Rozlicz wyścig). Uruchamia go panel.
+name: Rozlicz z panelu
+
+on:
+  workflow_dispatch:
+    inputs:
+      zadanie:
+        description: "Numer zadania z panelu"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: gra
+  cancel-in-progress: false
+
+jobs:
+  rozlicz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Rozlicz nowe wyścigi
+        env:
+          PD_SEKRETY: ${{ secrets.SEKRETY }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          set +e
+          python rozlicz_wszystko.py --zapisz --wyslij > /tmp/wynik.txt 2>&1
+          echo $? > /tmp/kod.txt
+          cat /tmp/wynik.txt
+          { echo '```'; tail -c 60000 /tmp/wynik.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Zapis i odświeżenie strony
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Peloton Dynasty bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Rozliczenie z panelu (zadanie ${{ inputs.zadanie }})"
+            git push
+            gh workflow run strona.yml
+          fi
+      - name: Wynik do panelu
+        if: always() && inputs.zadanie != ''
+        env:
+          SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
+          ZADANIE: ${{ inputs.zadanie }}
+        run: python panel_zadanie.py

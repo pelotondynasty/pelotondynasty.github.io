@@ -52,3 +52,13 @@ CREATE TABLE IF NOT EXISTS przebicia (
   czas TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS przebicia_klucz ON przebicia(klucz);
+CREATE TABLE IF NOT EXISTS zadania (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  typ TEXT NOT NULL,             -- rozlicz
+  opis TEXT,
+  pliki INTEGER,
+  status TEXT NOT NULL DEFAULT 'czeka',   -- czeka / ok / blad
+  wynik TEXT,
+  utworzono TEXT NOT NULL,
+  zakonczono TEXT
+);

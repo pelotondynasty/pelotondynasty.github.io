@@ -124,4 +124,13 @@ kbd{font:600 12px var(--fm);background:var(--panel2);border:1px solid var(--lini
 .historia li{display:grid;grid-template-columns:1fr auto auto;gap:10px}.historia b{color:var(--tekst);font-variant-numeric:tabular-nums}
 .lic-akcja{display:flex;gap:8px;align-items:center}.lic-akcja .kwota{flex:1;width:auto}
 .lic-akcja.prowadzisz{color:var(--ziel);font-weight:600;font-size:14px}
+.zakladki{display:flex;gap:6px;margin:6px 0 14px}.zakl{font:700 15px/1 var(--fh);letter-spacing:.08em;text-transform:uppercase;background:var(--panel);color:var(--szary);border:1px solid var(--linia);border-radius:10px;padding:11px 16px;cursor:pointer}
+.zakl.aktywna{color:#16130a;background:var(--akcent);border-color:var(--akcent)}
+.wrzut{background:var(--panel);border:1px solid var(--linia);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}.wrzut p{margin:0}
+.upuść{border:2px dashed #3a3e48;border-radius:12px;padding:34px;text-align:center;cursor:pointer;color:var(--szary);font:500 16px var(--fn);text-transform:none;letter-spacing:0;transition:.15s}
+.upuść.nad,.upuść:hover{border-color:var(--akcent);color:var(--tekst);background:rgba(242,201,76,.04)}.upuść input{display:none}.upuść u{color:var(--akcent)}
+.lista-plikow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.lista-plikow li{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:14px}
+.lista-plikow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista-plikow small{color:var(--szary)}
+.zadanie{background:var(--panel);border:1px solid var(--linia);border-radius:12px;margin-bottom:8px}.zadanie summary{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zadanie summary small{color:var(--szary);margin-left:auto}.zadanie pre{margin:0;padding:14px 16px;border-top:1px solid var(--linia);white-space:pre-wrap;font:13px/1.5 var(--fm);color:#cfcac0;max-height:480px;overflow:auto}
 `;

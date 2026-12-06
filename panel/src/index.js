@@ -4,6 +4,7 @@
 import { KRAJE } from './kraje.js';
 import { CSS } from './styl.js';
 import { stanWszystkich, sprawdz, minimum, stronaLicytacji } from './licytacje.js';
+import { wyslijBlob, zlecRozliczenie, stronaRozliczen } from './rozlicz.js';
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
 const KRAJ = Object.fromEntries(KRAJE);
@@ -276,6 +277,7 @@ ${z.status === 'oczekuje' ? `<form method="post" class="decyzja"><input type="hi
     : `<span class="status ${z.status}">${z.status}${z.powod ? ': ' + E(z.powod) : ''}</span>`}</article>`;
   return html(strona(env, s, 'Admin', `
 <section class="powitanie">${PROFIL}<p class="nadtytul">Panel bossa</p><h1>Admin</h1></section>
+<div class="kafle"><a class="kafel akcent" href="/admin/rozlicz"><span class="etykieta">Wyniki</span><strong>Rozlicz wyścig →</strong><span class="mal">Wrzuć strony wyników – automat policzy punkty i kasę.</span></a></div>
 ${await sekcjaRund(env)}
 <h2>Drużyny</h2>
 <p class="mal">Przyjęte drużyny automat dopisuje do gry (dane/gracze.csv) co 30 minut albo po ręcznym uruchomieniu „Synchronizuj panel” na GitHubie.</p>
@@ -413,6 +415,41 @@ async function apiPrzebicia(req, env) {
   return json({ przebicia: await przebiciaAktywne(env, dane) });
 }
 
+// ---------- rozliczanie wyścigów (admin) ----------
+async function apiAdminRozlicz(req, env, s, url) {
+  if (!jestAdminem(env, s)) return json({ blad: 'Tylko dla bossa.' }, 403);
+  if (!env.GITHUB_TOKEN) return json({ blad: 'Brak sekretu GITHUB_TOKEN – zobacz instrukcję.' }, 500);
+  if (url.pathname === '/api/admin/zadania') {
+    return json({ zadania: (await env.DB.prepare('SELECT * FROM zadania ORDER BY id DESC LIMIT 15').all()).results || [] });
+  }
+  if (req.method !== 'POST') return json({ blad: 'POST' }, 405);
+  const b = await req.json();
+  try {
+    if (url.pathname === '/api/admin/blob') {
+      const b64 = String(b.b64 || '');
+      if (!b64 || b64.length > 20e6) return json({ blad: 'Plik pusty albo za duży (max ok. 15 MB).' }, 413);
+      return json({ sha: await wyslijBlob(env, b64) });
+    }
+    const pliki = (b.pliki || []).filter((p) => /^[0-9a-f]{40}$/.test(p.sha)).slice(0, 80);
+    if (!pliki.length) return json({ blad: 'Brak plików.' }, 400);
+    const znacznik = teraz().slice(0, 19).replace(/[-:T]/g, '');
+    const nazwy = pliki.map((p, i) => ({ sha: p.sha, nazwa: `panel_${znacznik}_${String(i + 1).padStart(2, '0')}_${String(p.nazwa).replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80)}` }));
+    const opis = `${b.typ === 'n' ? 'etapowy' : 'jednodniowy'}: ${pliki.length} ${pliki.length === 1 ? 'plik' : 'pliki'} (${pliki.slice(0, 3).map((p) => p.nazwa).join(', ')}${pliki.length > 3 ? '…' : ''})`;
+    const z = await env.DB.prepare('INSERT INTO zadania (typ, opis, pliki, utworzono) VALUES (?,?,?,?) RETURNING id').bind('rozlicz', opis.slice(0, 300), pliki.length, teraz()).first();
+    await zlecRozliczenie(env, nazwy, opis.slice(0, 80), z.id);
+    return json({ ok: true, id: z.id });
+  } catch (e) {
+    return json({ blad: String(e.message || e) }, 502);
+  }
+}
+async function apiZadania(req, env) {
+  const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
+  if (!rowne((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), klucz)) return json({ blad: 'brak dostępu' }, 401);
+  const b = await req.json();
+  await env.DB.prepare('UPDATE zadania SET status=?, wynik=?, zakonczono=? WHERE id=?').bind(b.status === 'ok' ? 'ok' : 'blad', String(b.wynik || '').slice(-30000), teraz(), Number(b.id)).run();
+  return json({ ok: true });
+}
+
 // ---------- logowanie Discord ----------
 async function logowanie(req, env) {
   const stan = b64u(crypto.getRandomValues(new Uint8Array(18)));
@@ -473,6 +510,9 @@ export default {
         case '/licytacje': return licytacje(req, env, s);
         case '/api/licytacje': return apiLicytacje(req, env, s);
         case '/api/przebicia': return apiPrzebicia(req, env);
+        case '/admin/rozlicz': return jestAdminem(env, s) ? html(strona(env, s, 'Rozlicz wyścig', stronaRozliczen().replace('<!--profil-->', PROFIL), { admin: true })) : przekieruj('/');
+        case '/api/admin/blob': case '/api/admin/rozlicz': case '/api/admin/zadania': return apiAdminRozlicz(req, env, s, url);
+        case '/api/zadania': return req.method === 'POST' ? apiZadania(req, env) : json({ blad: 'POST' }, 405);
         case '/koszulka': return new Response(koszulka(url.searchParams.get('k1'), url.searchParams.get('k2'), url.searchParams.get('w'), 150), { headers: { 'Content-Type': 'image/svg+xml' } });
         case '/auth/login': return logowanie(req, env);
         case '/auth/callback': return powrot(req, env);

@@ -9,6 +9,7 @@ ADMINI = "401458797802946560"
 DANE_URL = "https://pelotondynasty.github.io/dane.json"
 STRONA_URL = "https://pelotondynasty.github.io"
 PANEL_URL = "https://panel.pelotondynasty.workers.dev"
+GITHUB_REPO = "pelotondynasty/pelotondynasty.github.io"
 
 [[d1_databases]]
 binding = "DB"

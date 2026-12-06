@@ -51,7 +51,8 @@ jobs:
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
           SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
+          GITHUB_TOKEN_PANEL: ${{ secrets.PANEL_GITHUB_TOKEN }}
         run: |
-          node -e "const e=process.env;require('fs').writeFileSync('/tmp/sekrety.json',JSON.stringify({DISCORD_CLIENT_ID:e.DISCORD_CLIENT_ID,DISCORD_CLIENT_SECRET:e.DISCORD_CLIENT_SECRET,SESJA_KLUCZ:e.SESJA_KLUCZ}))"
+          node -e "const e=process.env;const s={DISCORD_CLIENT_ID:e.DISCORD_CLIENT_ID,DISCORD_CLIENT_SECRET:e.DISCORD_CLIENT_SECRET,SESJA_KLUCZ:e.SESJA_KLUCZ};if(e.GITHUB_TOKEN_PANEL)s.GITHUB_TOKEN=e.GITHUB_TOKEN_PANEL;require('fs').writeFileSync('/tmp/sekrety.json',JSON.stringify(s))"
           npx -y wrangler@4 secret bulk /tmp/sekrety.json
           rm -f /tmp/sekrety.json
