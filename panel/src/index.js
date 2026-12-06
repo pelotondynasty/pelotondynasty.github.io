@@ -3,6 +3,7 @@
 // Dane gry (składy, kasa, punkty) czyta z dane.json na stronie gry (budowanej przez strona.py na GitHubie).
 import { KRAJE } from './kraje.js';
 import { CSS } from './styl.js';
+import { stanWszystkich, sprawdz, minimum, stronaLicytacji } from './licytacje.js';
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
 const KRAJ = Object.fromEntries(KRAJE);
@@ -103,7 +104,7 @@ const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="
 // ---------- szablon ----------
 function strona(env, s, tytul, tresc, { admin = false } = {}) {
   const nav = s
-    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
+    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a><a href="/licytacje">Licytacje</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
     : `<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`;
   const kto = s
     ? `<div class="kto">${s.avatar ? `<img src="https://cdn.discordapp.com/avatars/${E(s.id)}/${E(s.avatar)}.png?size=64" alt="">` : ''}<span>${E(s.nazwa)}</span><a class="wyloguj" href="/auth/logout">Wyloguj</a></div>`
@@ -153,7 +154,8 @@ async function start(req, env, s) {
 <div class="kafle">${karta}
 ${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">Okno otwarte do ${E(poPolsku(runda.termin))}</span><strong>Oferty w ciemno →</strong><span class="mal">${E(runda.nazwa)} – wybierz kolarzy i zapieczętuj oferty.</span></a>`
   : '<div class="kafel wkrotce"><span class="etykieta">Okno zamknięte</span><strong>Oferty w ciemno</strong><span class="mal">Termin kolejnego okna poda boss.</span></div>'}
-<div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Licytacje</strong><span class="mal">Podbij, pas, pas ostateczny.</span></div>
+${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">Bierzesz udział</span><strong>Licytacje →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} licytacji z Twoim udziałem.</span></a>`
+  : `<a class="kafel" href="/licytacje"><span class="etykieta">${(dane.licytacje || []).length} trwa</span><strong>Licytacje</strong><span class="mal">Podbij albo spasuj.</span></a>`}
 <div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia jednym kliknięciem.</span></div>
 </div>`, { admin: jestAdminem(env, s) }));
 }
@@ -371,6 +373,46 @@ async function apiRundy(req, env, url) {
   return json({ rundy: wynik });
 }
 
+// ---------- licytacje ----------
+async function przebiciaAktywne(env, dane) {
+  const klucze = (dane.licytacje || []).map((l) => l.klucz);
+  if (!klucze.length) return [];
+  const r = await env.DB.prepare(`SELECT * FROM przebicia WHERE klucz IN (${klucze.map(() => '?').join(',')}) ORDER BY czas, id`).bind(...klucze).all();
+  return r.results || [];
+}
+async function licytacje(req, env, s) {
+  if (!s) return przekieruj('/auth/login');
+  return html(strona(env, s, 'Licytacje', stronaLicytacji().replace('<!--profil-->', PROFIL), { admin: jestAdminem(env, s) }));
+}
+async function apiLicytacje(req, env, s) {
+  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  const prz = await przebiciaAktywne(env, dane);
+  if (req.method === 'POST') {
+    if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+    let b;
+    try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+    const akcja = b.akcja === 'pas' ? 'pas' : 'podbij';
+    const kwota = Math.floor(Number(b.kwota));
+    const blad = sprawdz(dane, prz, String(b.klucz), d.nazwa, akcja, kwota);
+    if (blad) return json({ blad }, 400);
+    await env.DB.prepare('INSERT INTO przebicia (klucz, slug, discord_id, druzyna, tresc, czas) VALUES (?,?,?,?,?,?)')
+      .bind(String(b.klucz), String(b.klucz).split('|')[0], s.id, d.nazwa, akcja === 'pas' ? 'pas' : String(kwota), teraz()).run();
+    return json({ ok: true });
+  }
+  const { wyn, lic } = stanWszystkich(dane, prz);
+  return json({ druzyna: d?.nazwa || '', strona: env.STRONA_URL,
+    licytacje: lic.map((l) => ({ ...l, stan: wyn[l.klucz], min: minimum(wyn[l.klucz].cena, wyn[l.klucz].lider, dane.zasady) })) });
+}
+// eksport przebić dla automatu (licytacje.py --offline)
+async function apiPrzebicia(req, env) {
+  const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
+  if (!rowne((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), klucz)) return json({ blad: 'brak dostępu' }, 401);
+  const dane = await daneGry(env);
+  return json({ przebicia: await przebiciaAktywne(env, dane) });
+}
+
 // ---------- logowanie Discord ----------
 async function logowanie(req, env) {
   const stan = b64u(crypto.getRandomValues(new Uint8Array(18)));
@@ -428,6 +470,9 @@ export default {
         case '/api/rynek': return apiRynek(req, env, s);
         case '/api/oferty': return req.method === 'POST' ? apiOferty(req, env, s) : json({ blad: 'POST' }, 405);
         case '/api/rundy': return apiRundy(req, env, url);
+        case '/licytacje': return licytacje(req, env, s);
+        case '/api/licytacje': return apiLicytacje(req, env, s);
+        case '/api/przebicia': return apiPrzebicia(req, env);
         case '/koszulka': return new Response(koszulka(url.searchParams.get('k1'), url.searchParams.get('k2'), url.searchParams.get('w'), 150), { headers: { 'Content-Type': 'image/svg+xml' } });
         case '/auth/login': return logowanie(req, env);
         case '/auth/callback': return powrot(req, env);

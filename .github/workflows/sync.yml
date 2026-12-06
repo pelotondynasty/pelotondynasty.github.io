@@ -36,6 +36,11 @@ jobs:
           PD_SEKRETY: ${{ secrets.SEKRETY }}
           PYTHONIOENCODING: utf-8
         run: python panel_oferty.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Zapisz zakończone licytacje
+        env:
+          SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
+          PYTHONIOENCODING: utf-8
+        run: python panel_licytacje.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Zapis i odświeżenie strony
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +51,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Brak zmian."
           else
-            git commit -m "Panel: drużyny i oferty"
+            git commit -m "Panel: drużyny, oferty, licytacje"
             git push
             gh workflow run strona.yml
           fi

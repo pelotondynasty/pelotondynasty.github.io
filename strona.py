@@ -612,6 +612,15 @@ def main():
         }
     dane['zasady'] = {k: gra.liczba(k, d) for k, d in [('limit_skladu', 30), ('ofert_ponad_wolne', 10), ('debet', 500),
                       ('oplata_miejsce', 50), ('budzet_startowy', 25000), ('cena_wywolawcza_proc', 70)]}
+    dane['zasady'].update({k: gra.liczba(k, d) for k, d in [('przebicie_proc', 5), ('przebicie_min', 10)]})
+    dane['zasady']['okno_w_sezonie'] = bool(c.get('gra', 'okno', fallback='').strip())
+    # trwające licytacje (stan startowy; przebicia z panelu dolicza panel, zapisuje licytacje.py)
+    dane['licytacje'] = [{'klucz': f"{r['slug']}|{r['start']}", 'slug': r['slug'], 'pd': gra.pd(r['slug']), 'kolarz': r['kolarz'],
+                          'kraj': kraj_info(wart.get(r['slug'], {}).get('kraj', ''))[0],
+                          'wartosc': round(wart.get(r['slug'], {}).get('wartosc', 0)),
+                          'cena': float(r['cena']), 'prowadzi': r['prowadzi'], 'uczestnicy': [u for u in r['uczestnicy'].split(',') if u],
+                          'koniec': r['koniec'], 'start': r['start']}
+                         for r in gra.czytaj('stan/licytacje.csv') if r['status'] == 'trwa']
     from oferty import lista_wolnych
     # wolni zawodnicy dla okna ofert: [slug, PD, nazwisko, kraj, rocznik, wartość, cena wywoławcza]
     dane['wolni'] = sorted(([s_, gra.pd(s_), w_['kolarz'], kraj_info(w_.get('kraj', ''))[0], w_.get('rocznik', ''),

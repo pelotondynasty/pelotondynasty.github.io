@@ -54,7 +54,7 @@ def main():
         polecenie = [sys.executable, os.path.join(TU, 'oferty.py'), '--termin', termin_txt,
                      '--koperty', baza + '_koperty.txt', '--otwarte', baza + '_oferty.txt', '--zapisz']
         if os.environ.get('PD_SEKRETY', '').strip():
-            polecenie += ['--wyslij', '--otworz']
+            polecenie += ['--wyslij']  # licytacje toczą się w panelu (bez wątków na Discordzie)
         p = subprocess.run(polecenie, capture_output=True, text=True, encoding='utf-8', cwd=TU)
         wynik = p.stdout + (('\n' + p.stderr) if p.stderr else '')
         print(wynik)

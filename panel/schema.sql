@@ -42,3 +42,13 @@ CREATE TABLE IF NOT EXISTS oferty (
   wyslano TEXT NOT NULL,
   PRIMARY KEY (runda_id, discord_id)
 );
+CREATE TABLE IF NOT EXISTS przebicia (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  klucz TEXT NOT NULL,           -- slug|start licytacji
+  slug TEXT NOT NULL,
+  discord_id TEXT NOT NULL,
+  druzyna TEXT NOT NULL,
+  tresc TEXT NOT NULL,           -- kwota albo 'pas'
+  czas TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS przebicia_klucz ON przebicia(klucz);

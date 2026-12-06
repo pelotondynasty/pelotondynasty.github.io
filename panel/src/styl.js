@@ -13,7 +13,7 @@ a{color:var(--akcent);text-decoration:none}a:hover{color:var(--akcent2)}
 .logo{display:flex;align-items:center;gap:9px;font:700 21px/1 var(--fh);letter-spacing:.04em;text-transform:uppercase;color:var(--tekst)}
 .logo b{color:var(--akcent);font-weight:800;margin-left:-4px}
 .znak{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--akcent);color:#16130a;font:800 15px/1 var(--fh);transform:skewX(-8deg)}
-nav{display:flex;gap:4px;flex:1}nav a{color:var(--szary);font:600 15px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:8px}
+nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}nav a{color:var(--szary);font:600 14px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-radius:8px;white-space:nowrap}
 nav a:hover{color:var(--tekst);background:var(--panel)}
 .kto{display:flex;align-items:center;gap:10px;font-size:14px}.kto img{width:28px;height:28px;border-radius:50%}
 .wyloguj{color:var(--szary);font-size:13px}
@@ -108,4 +108,20 @@ kbd{font:600 12px var(--fm);background:var(--panel2);border:1px solid var(--lini
 @media(max-width:820px){.pasek{grid-template-columns:repeat(3,1fr)}.pasek .p-akcja{grid-column:1/-1}.pasek strong{font-size:19px}}
 #dymek{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;transition:.25s;background:#2a1714;border:1px solid rgba(229,98,79,.5);color:#f6c3b9;padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw;box-shadow:0 18px 40px -12px #000;pointer-events:none}
 #dymek.widoczny{opacity:1;transform:translate(-50%,0)}
+.licytacje{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.lic{background:var(--panel);border:1px solid var(--linia);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:12px;position:relative}
+.lic.prow{border-color:rgba(95,191,143,.5);box-shadow:inset 4px 0 0 var(--ziel)}
+.lic.przebity{border-color:rgba(242,201,76,.55);box-shadow:inset 4px 0 0 var(--akcent)}
+.lic header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lic header strong{font:700 21px/1.1 var(--fh);text-transform:uppercase;flex:1;min-width:120px}
+.lic header .mono{color:var(--szary)}
+.zegar{font:600 16px var(--fm);color:var(--akcent);background:rgba(242,201,76,.08);padding:5px 9px;border-radius:7px}
+.lic-cena{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px;background:var(--linia);border-radius:10px;overflow:hidden}
+.lic-cena div{background:var(--panel2);padding:9px 12px}.lic-cena span{display:block;font:600 11px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary)}
+.lic-cena b{font:700 19px/1.4 var(--fh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.uczestnicy{display:flex;flex-wrap:wrap;gap:6px}.ucz{font-size:13px;padding:3px 9px;border-radius:20px;background:var(--panel2);border:1px solid var(--linia)}
+.ucz.lider{border-color:var(--ziel);color:var(--ziel)}.ucz.pas{text-decoration:line-through;opacity:.5}.ucz.ja{font-weight:600}
+.historia{list-style:none;margin:0;padding:0;font-size:13px;color:var(--szary);display:flex;flex-direction:column;gap:3px}
+.historia li{display:grid;grid-template-columns:1fr auto auto;gap:10px}.historia b{color:var(--tekst);font-variant-numeric:tabular-nums}
+.lic-akcja{display:flex;gap:8px;align-items:center}.lic-akcja .kwota{flex:1;width:auto}
+.lic-akcja.prowadzisz{color:var(--ziel);font-weight:600;font-size:14px}
 `;
