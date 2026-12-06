@@ -621,6 +621,14 @@ def main():
                           'cena': float(r['cena']), 'prowadzi': r['prowadzi'], 'uczestnicy': [u for u in r['uczestnicy'].split(',') if u],
                           'koniec': r['koniec'], 'start': r['start']}
                          for r in gra.czytaj('stan/licytacje.csv') if r['status'] == 'trwa']
+    # kalendarz dla zakładki "Zgłoś skład" (termin: 12:00 czasu polskiego w dniu startu, pkt 9.4)
+    dane['kalendarz'] = [[r['pcs'].strip(), r['wyscig'], r['data_startu'], r['data_konca'], r['kategoria'],
+                          gra.termin_zgloszen(r['data_startu']).isoformat()]
+                         for r in gra.czytaj('dane/kalendarz.csv') if r.get('pcs', '').strip() and r.get('data_startu', '').strip()]
+    prio = gra.czytaj('stan/priorytety.csv')
+    for d_, v_ in dane['druzyny'].items():
+        moje = [r for r in prio if r['druzyna'] == d_]
+        v_['priorytety'] = {'razem': len(moje), 'gt': sum(r['klasa'] == 'gt' for r in moje), 'wt': sum(r['klasa'] == 'wt' for r in moje)}
     from oferty import lista_wolnych
     # wolni zawodnicy dla okna ofert: [slug, PD, nazwisko, kraj, rocznik, wartość, cena wywoławcza]
     dane['wolni'] = sorted(([s_, gra.pd(s_), w_['kolarz'], kraj_info(w_.get('kraj', ''))[0], w_.get('rocznik', ''),

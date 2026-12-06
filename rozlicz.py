@@ -306,6 +306,26 @@ def dopasuj_kolarza(fraza, kolarze):
     return None, f'nie rozpoznano „{fraza}”' + (f' (może: {", ".join(podobne)})' if podobne else '')
 
 
+def pobierz_panel(wid, problemy):
+    """Zgłoszenia złożone w panelu (zakładka Zgłoś skład) jako wiadomości w formacie wątku Discorda."""
+    import hashlib, hmac
+    klucz = os.environ.get('SESJA_KLUCZ', '').strip()
+    if not klucz:
+        return []
+    url = gra.cfg().get('panel', 'url', fallback='https://panel.pelotondynasty.workers.dev').rstrip('/')
+    try:
+        req = urllib.request.Request(f'{url}/api/zgloszenia?wyscig={wid}', headers={
+            'Authorization': 'Bearer ' + hmac.new(klucz.encode(), b'panel-api', hashlib.sha256).hexdigest(),
+            'User-Agent': 'PelotonDynasty-sync/1.0'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            dane = json.load(r)['zgloszenia']
+    except Exception as e:
+        problemy.append(f'Nie udało się pobrać zgłoszeń z panelu ({e}) - liczę tylko Discord.')
+        return []
+    return [{'autor': z['discord_id'], 'nick': z['druzyna'], 'czas': z['czas'].replace('Z', '+00:00'), 'edycja': None,
+             'tresc': z['tresc'], 'bot': False} for z in dane]
+
+
 def zgloszenia_dla_wyscigu(wiad, st, druzyny, termin, wymaga_skladu=True):
     """Ostatnie ważne zgłoszenie każdej drużyny do tego wyścigu."""
     po_id = {d['discord_id']: n for n, d in druzyny.items()}
@@ -463,11 +483,19 @@ def main(argv):
         if opt('--offline'):
             wiad = wczytaj_offline(opt('--offline'))
         else:
-            wiad, n_watkow = pobierz_discord(cfg, st)
+            try:
+                wiad, n_watkow = pobierz_discord(cfg, st)
+            except Exception as e:  # brak Discorda (np. sam panel) - zgłoszenia tylko z panelu
+                wiad, n_watkow = [], 0
+                problemy.append(f'Discord niedostępny ({type(e).__name__}) - zgłoszenia tylko z panelu.')
             if n_watkow == 0:
                 problemy.append('Nie znaleziono wątku zgłoszeń dla tego wyścigu na forum #zgloszenia.')
             elif n_watkow > 1:
                 problemy.append(f'Znaleziono {n_watkow} wątki pasujące do wyścigu - zgłoszenia ze wszystkich.')
+        z_panelu = pobierz_panel(wid, problemy) if not opt('--offline') else []
+        if z_panelu:
+            problemy[:] = [p for p in problemy if not p.startswith('Nie znaleziono wątku')]
+        wiad = wiad + z_panelu  # panel i Discord razem; liczy się ostatnie ważne zgłoszenie
         zgl, prob_zgl = zgloszenia_dla_wyscigu(wiad, st, druzyny, termin, g[0] in ('prestiz', 'glowne'))
     problemy += prob_zgl
     start_slugi = {w['slug'] for w in startujacy}

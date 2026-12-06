@@ -28,6 +28,7 @@ jobs:
       - name: Rozlicz nowe wyścigi
         env:
           PD_SEKRETY: ${{ secrets.SEKRETY }}
+          SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
           PYTHONIOENCODING: utf-8
         run: |
           set +e

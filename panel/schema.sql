@@ -62,3 +62,13 @@ CREATE TABLE IF NOT EXISTS zadania (
   utworzono TEXT NOT NULL,
   zakonczono TEXT
 );
+CREATE TABLE IF NOT EXISTS zgloszenia_skladu (
+  wyscig TEXT NOT NULL,
+  discord_id TEXT NOT NULL,
+  druzyna TEXT NOT NULL,
+  sklad TEXT NOT NULL,           -- JSON lista identyfikatorów kolarzy
+  rezerwa TEXT NOT NULL,
+  priorytet INTEGER NOT NULL DEFAULT 0,
+  czas TEXT NOT NULL,
+  PRIMARY KEY (wyscig, discord_id)
+);

@@ -29,6 +29,7 @@ jobs:
         env:
           POLECENIE: ${{ inputs.polecenie }}
           PD_SEKRETY: ${{ secrets.SEKRETY }}
+          SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
           PYTHONIOENCODING: utf-8
         run: python uruchom_skrypt.py
       - name: Zapis zmian

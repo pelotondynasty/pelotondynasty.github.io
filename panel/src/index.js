@@ -4,6 +4,7 @@
 import { KRAJE } from './kraje.js';
 import { CSS } from './styl.js';
 import { stanWszystkich, sprawdz, minimum, stronaLicytacji } from './licytacje.js';
+import { stronaListy, stronaFormularza, sprawdzZgloszenie, tresc as trescZgloszenia } from './zglos.js';
 import { wyslijBlob, zlecRozliczenie, stronaRozliczen } from './rozlicz.js';
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
@@ -105,7 +106,7 @@ const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="
 // ---------- szablon ----------
 function strona(env, s, tytul, tresc, { admin = false } = {}) {
   const nav = s
-    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a><a href="/licytacje">Licytacje</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
+    ? `<a href="/">Start</a><a href="/druzyna">Moja drużyna</a><a href="/oferty">Oferty</a><a href="/licytacje">Licytacje</a><a href="/zglos">Zgłoś skład</a>${admin ? '<a href="/admin">Admin</a>' : ''}<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`
     : `<a href="${env.STRONA_URL}" target="_blank" rel="noopener">Tabela ↗</a>`;
   const kto = s
     ? `<div class="kto">${s.avatar ? `<img src="https://cdn.discordapp.com/avatars/${E(s.id)}/${E(s.avatar)}.png?size=64" alt="">` : ''}<span>${E(s.nazwa)}</span><a class="wyloguj" href="/auth/logout">Wyloguj</a></div>`
@@ -157,7 +158,7 @@ ${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">Okno ot
   : '<div class="kafel wkrotce"><span class="etykieta">Okno zamknięte</span><strong>Oferty w ciemno</strong><span class="mal">Termin kolejnego okna poda boss.</span></div>'}
 ${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">Bierzesz udział</span><strong>Licytacje →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} licytacji z Twoim udziałem.</span></a>`
   : `<a class="kafel" href="/licytacje"><span class="etykieta">${(dane.licytacje || []).length} trwa</span><strong>Licytacje</strong><span class="mal">Podbij albo spasuj.</span></a>`}
-<div class="kafel wkrotce"><span class="etykieta">Wkrótce</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia jednym kliknięciem.</span></div>
+<a class="kafel" href="/zglos"><span class="etykieta">Wyścigi</span><strong>Zgłoś skład</strong><span class="mal">Najbliższe wyścigi i zgłoszenia.</span></a>
 </div>`, { admin: jestAdminem(env, s) }));
 }
 
@@ -450,6 +451,48 @@ async function apiZadania(req, env) {
   return json({ ok: true });
 }
 
+// ---------- zgłoszenia składów ----------
+async function zglos(req, env, s, url) {
+  if (!s) return przekieruj('/auth/login');
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  const adm = { admin: jestAdminem(env, s) };
+  if (!d) return html(strona(env, s, 'Zgłoś skład', komunikat('info', 'Zgłoszenia składa drużyna przyjęta do gry.'), adm));
+  const wid = decodeURIComponent(url.pathname.slice('/zglos/'.length));
+  if (url.pathname === '/zglos' || !wid) {
+    const r = (await env.DB.prepare('SELECT wyscig, sklad, priorytet FROM zgloszenia_skladu WHERE discord_id=?').bind(s.id).all()).results || [];
+    const moje = Object.fromEntries(r.map((z) => [z.wyscig, { n: JSON.parse(z.sklad).length, prio: !!z.priorytet }]));
+    return html(strona(env, s, 'Zgłoś skład', `<section class="powitanie">${PROFIL}<p class="nadtytul">Zgłoszenia</p><h1>Zgłoś skład</h1></section>` + stronaListy(dane, moje, E, poPolsku), adm));
+  }
+  const w = (dane.kalendarz || []).find((x) => x[0] === wid);
+  if (!w) return html(strona(env, s, 'Zgłoś skład', komunikat('blad', 'Nie ma takiego wyścigu. <a href="/zglos">Wróć do listy</a>.'), adm), 404);
+  const z = await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=? AND discord_id=?').bind(wid, s.id).first();
+  return html(strona(env, s, w[1], `<section class="powitanie">${PROFIL}<p class="nadtytul"><a href="/zglos">← Zgłoś skład</a> · ${E(w[4])} · ${E(w[2])}</p><h1>${E(w[1])}</h1></section>`
+    + stronaFormularza(w, d, dane, z, E, poPolsku, env.STRONA_URL), adm));
+}
+async function apiZglos(req, env, s) {
+  if (!s) return json({ blad: 'Zaloguj się.' }, 401);
+  const dane = await daneGry(env);
+  const d = mojaDruzyna(dane, s);
+  if (!d) return json({ blad: 'Nie masz drużyny w grze.' }, 403);
+  let b;
+  try { b = await req.json(); } catch { return json({ blad: 'Zły format.' }, 400); }
+  const w = (dane.kalendarz || []).find((x) => x[0] === String(b.wyscig));
+  const v = sprawdzZgloszenie(w, d, dane, b);
+  if (typeof v === 'string') return json({ blad: v }, 400);
+  const t = teraz();
+  await env.DB.prepare(`INSERT INTO zgloszenia_skladu (wyscig, discord_id, druzyna, sklad, rezerwa, priorytet, czas) VALUES (?,?,?,?,?,?,?)
+ON CONFLICT(wyscig, discord_id) DO UPDATE SET druzyna=excluded.druzyna, sklad=excluded.sklad, rezerwa=excluded.rezerwa, priorytet=excluded.priorytet, czas=excluded.czas`)
+    .bind(w[0], s.id, d.nazwa, JSON.stringify(v.sklad), JSON.stringify(v.rez), b.priorytet ? 1 : 0, t).run();
+  return json({ ok: true, czas: t });
+}
+async function apiZgloszenia(req, env, url) {
+  const klucz = await hmacHex(env.SESJA_KLUCZ, 'panel-api');
+  if (!rowne((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), klucz)) return json({ blad: 'brak dostępu' }, 401);
+  const r = (await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=?').bind(url.searchParams.get('wyscig') || '').all()).results || [];
+  return json({ zgloszenia: r.map((z) => ({ discord_id: z.discord_id, druzyna: z.druzyna, czas: z.czas, tresc: trescZgloszenia(z) })) });
+}
+
 // ---------- logowanie Discord ----------
 async function logowanie(req, env) {
   const stan = b64u(crypto.getRandomValues(new Uint8Array(18)));
@@ -504,12 +547,15 @@ export default {
         case '/admin': return admin(req, env, s);
         case '/admin/rundy': return jestAdminem(env, s) && req.method === 'POST' ? adminRundy(req, env) : przekieruj('/admin');
         case '/oferty': return oferty(req, env, s);
+        case '/zglos': return zglos(req, env, s, url);
         case '/api/rynek': return apiRynek(req, env, s);
         case '/api/oferty': return req.method === 'POST' ? apiOferty(req, env, s) : json({ blad: 'POST' }, 405);
         case '/api/rundy': return apiRundy(req, env, url);
         case '/licytacje': return licytacje(req, env, s);
         case '/api/licytacje': return apiLicytacje(req, env, s);
         case '/api/przebicia': return apiPrzebicia(req, env);
+        case '/api/zglos': return req.method === 'POST' ? apiZglos(req, env, s) : json({ blad: 'POST' }, 405);
+        case '/api/zgloszenia': return apiZgloszenia(req, env, url);
         case '/admin/rozlicz': return jestAdminem(env, s) ? html(strona(env, s, 'Rozlicz wyścig', stronaRozliczen().replace('<!--profil-->', PROFIL), { admin: true })) : przekieruj('/');
         case '/api/admin/blob': case '/api/admin/rozlicz': case '/api/admin/zadania': return apiAdminRozlicz(req, env, s, url);
         case '/api/zadania': return req.method === 'POST' ? apiZadania(req, env) : json({ blad: 'POST' }, 405);
@@ -518,7 +564,9 @@ export default {
         case '/auth/callback': return powrot(req, env);
         case '/auth/logout': return przekieruj('/', { 'Set-Cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
         case '/api/druzyny': return apiDruzyny(req, env);
-        default: return html(strona(env, s, 'Nie ma takiej strony', komunikat('blad', 'Nie ma takiej strony. <a href="/">Wróć na start</a>.')), 404);
+        default:
+          if (url.pathname === '/zglos' || url.pathname.startsWith('/zglos/')) return zglos(req, env, s, url);
+          return html(strona(env, s, 'Nie ma takiej strony', komunikat('blad', 'Nie ma takiej strony. <a href="/">Wróć na start</a>.')), 404);
       }
     } catch (e) {
       console.error(e);
