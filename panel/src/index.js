@@ -483,6 +483,8 @@ async function adminReset(req, env, s) {
     return wynik('blad', 'Nie udało się uruchomić automatu: ' + E(e.message) + '. Nic nie wyczyszczono.');
   }
   await env.DB.batch(['przebicia', 'oferty', 'kolarze_spoza', 'rundy', 'zgloszenia_skladu', 'zadania'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  // po czyszczeniu testów każdy może raz jeszcze zaprojektować strój na pierwszy sezon
+  await env.DB.prepare('UPDATE zgloszenia_druzyn SET stroj_sezon=NULL').run();
   return wynik('ok', 'Panel wyczyszczony. Automat czyści pliki gry i wpisuje budżety – za 2–3 minuty strona gry i panel pokażą czysty stan. Przebieg: GitHub → Actions → „Uruchom skrypt”.');
 }
 
