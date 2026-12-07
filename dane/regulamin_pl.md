@@ -38,7 +38,7 @@ Słowniczek:
 - wskaźnik obsady (WO): liczba mówiąca, jak mocna jest lista startowa wyścigu; od niej zależy, ile punktów wyścig daje (pkt 8.4),
 - mediana: wartość środkowa – połowa wyścigów danej kategorii ma wyższy WO, połowa niższy.
 
-Liczby oznaczone **[K]** zostaną skalibrowane na danych z sezonu 2026 i w symulacji z botami przed startem gry.
+Wszystkie liczby w regulaminie są ostateczne na sezon 2027. Między sezonami boss może je zmienić na zasadach z pkt 13.2–13.4.
 
 ## 1. Założenia ogólne
 
@@ -146,14 +146,14 @@ Po rozstrzygnięciu publikuje się wszystkie złożone oferty z kwotami i nazwam
 
 4.7 W okienku transferowym w trakcie sezonu (pkt 11.1) przeprowadza się też rundę pozyskiwania wolnych kolarzy na tych samych zasadach.
 
-Cena wywoławcza w oknie w trakcie sezonu to 70% większej z dwóch liczb: wartości z poprzedniego sezonu albo punktów z bieżącego sezonu przeliczonych na pełny rok. Przeliczenie: punkty kolarza w bieżącym sezonie × (liczba wyścigów w kalendarzu gry ÷ liczba wyścigów już rozliczonych) [K].
+Cena wywoławcza w oknie w trakcie sezonu to 70% większej z dwóch liczb: wartości z poprzedniego sezonu albo punktów z bieżącego sezonu przeliczonych na pełny rok. Przeliczenie: punkty kolarza w bieżącym sezonie × (liczba wyścigów w kalendarzu gry ÷ liczba wyścigów już rozliczonych).
 
 4.8 **Draft.** Po sezonie, przed publikacją listy wolnych zawodników, odbywa się draft kolarzy z rocznika, który właśnie wchodzi w wiek dozwolony (po sezonie 2027: rocznik 2010).
 
 - Uczestnicy: drużyny najniższej ligi. Gdy jest tylko jedna liga, dolna połowa tabeli.
 - Każda drużyna wybiera jednego kolarza, w kolejności od najsłabszej w tabeli.
 - Z wyboru można zrezygnować.
-- Kontrakt draftowanego wynosi 50 C **[K]**.
+- Kontrakt draftowanego wynosi 50 C.
 - Draftowanego kolarza nie można sprzedać ani wymienić do końca pierwszego sezonu po drafcie; zwolnić go można na zwykłych zasadach (pkt 11.5). Draft obejmuje każdego kolarza z tego rocznika; wybranego kolarza dopisuje się do bazy. Wzór zgłoszenia wyboru ogłasza boss przed draftem.
 
 4.9 **Kolejność przerwy międzysezonowej.** Terminy każdego kroku podaje boss.
@@ -186,27 +186,27 @@ $$ cena przedłużenia = (kontrakt + punkty w sezonie) ÷ 2 $$
 
 5.6 **Premia za lojalność.** Po przedłużeniu kontrakt kolarza zapisuje się jako 90% zapłaconej ceny przedłużenia. Od tej kwoty liczy się kolejne przedłużenie, zwolnienie i minimum transferu. Gdy kolarz zmieni drużynę, nowy kontrakt ustala się normalnie (oferta, licytacja, transfer).
 
-5.7 **Limit przedłużeń.** Na przedłużenia można wydać maksymalnie 60% stanu kasy po sezonie **[K]**. Resztę można wydać tylko w ofertach i licytacjach. Silna drużyna nie zatrzyma więc wszystkich gwiazd i musi wybierać.
+5.7 **Limit przedłużeń.** Na przedłużenia można wydać maksymalnie 60% stanu kasy po sezonie. Resztę można wydać tylko w ofertach i licytacjach. Silna drużyna nie zatrzyma więc wszystkich gwiazd i musi wybierać.
 
 ## 6. Finanse
 
-6.1 **Budżet startowy** jest ciasny i równy dla wszystkich. Wystarcza na 1–2 gwiazdy i skład uzupełniony bardzo tanimi kolarzami albo na szeroki, solidny skład bez lidera. Budżet wynosi 25 000 C, więc dwóch najcenniejszych kolarzy (cena wywoławcza ponad 25 000 C) jest poza zasięgiem pierwszego sezonu **[K]**. Budżet startowy dostaje się tylko raz: to gra wielosezonowa, więc stan kasy po sezonie w całości przechodzi na kolejny sezon i nic nie przepada.
+6.1 **Budżet startowy** jest ciasny i równy dla wszystkich. Wystarcza na 1–2 gwiazdy i skład uzupełniony bardzo tanimi kolarzami albo na szeroki, solidny skład bez lidera. Budżet wynosi 25 000 C, więc dwóch najcenniejszych kolarzy (cena wywoławcza ponad 25 000 C) jest poza zasięgiem pierwszego sezonu. Budżet startowy dostaje się tylko raz: to gra wielosezonowa, więc stan kasy po sezonie w całości przechodzi na kolejny sezon i nic nie przepada.
 
 6.2 Głównym przychodem są punkty zdobyte w wyścigach (1 pkt = 1 C). Nie ma dopłat od sponsorów ani przelewów między drużynami.
 
 6.3 **Startowe** pobiera się tylko za zgłoszonych kolarzy, którzy faktycznie wystartowali, z góry za cały wyścig:
 
-Startowe za kolarza wynosi 0,6% punktów za zwycięstwo **[K]**: w jednodniówce od zwycięstwa w wyścigu, w etapówce od zwycięstwa etapu, za każdy etap. Przykłady na kolarza: Monument 26 C, jednodniówka WorldTour 14,4 C, jednodniówka 1.1 4,7 C, etap Wielkiego Touru 3,9 C (cały Wielki Tour ok. 82 C), etap 2.1 1,05 C, etap 2.2 0,39 C. Zaokrągla się dopiero sumę startowego drużyny za cały wyścig. Mistrzostwa krajowe, MŚ, IO, ME i mistrzostwa pozostałych kontynentów (elita) są bez startowego; MŚ i ME U23 mają startowe jak inne wyścigi U23. Stawka rośnie razem ze skalą punktów, więc nie trzeba jej przeliczać przy kalibracji.
+Startowe za kolarza wynosi 0,6% punktów za zwycięstwo: w jednodniówce od zwycięstwa w wyścigu, w etapówce od zwycięstwa etapu, za każdy etap. Przykłady na kolarza: Monument 26 C, jednodniówka WorldTour 14,4 C, jednodniówka 1.1 4,7 C, etap Wielkiego Touru 3,9 C (cały Wielki Tour ok. 82 C), etap 2.1 1,05 C, etap 2.2 0,39 C. Zaokrągla się dopiero sumę startowego drużyny za cały wyścig. Mistrzostwa krajowe, MŚ, IO, ME i mistrzostwa pozostałych kontynentów (elita) są bez startowego; MŚ i ME U23 mają startowe jak inne wyścigi U23. Stawka rośnie razem ze skalą punktów, więc nie trzeba jej przeliczać przy kalibracji.
 
 Wynik zaokrągla się do pełnych C (od 0,5 w górę). Po wprowadzeniu dywizji ligi płacą odpowiednio 175% / 100% / 50% stawek.
 
 W wyścigach .2 i U23 (bez zgłoszeń) startowe pobiera się za każdego kolarza drużyny, który wystartował, także tego, który nie był wśród 3 punktujących.
 
-6.4 **Opłata za miejsce w składzie:** 50 C za każdego kolarza [K]. Pobiera się ją przy każdej zmianie przynależności kolarza (oferta, licytacja, draft, przydział z pkt 3.5, transfer za gotówkę, wymiana – przy wymianie płacą obie drużyny), zawsze w pełnej wysokości, niezależnie od momentu sezonu. Za kolarzy przedłużonych opłatę pobiera się jednorazowo za cały skład po zakończeniu licytacji przed sezonem. Kolarz, który punktuje, z nawiązką na siebie zarabia, a „przechowywany” kosztuje.
+6.4 **Opłata za miejsce w składzie:** 50 C za każdego kolarza. Pobiera się ją przy każdej zmianie przynależności kolarza (oferta, licytacja, draft, przydział z pkt 3.5, transfer za gotówkę, wymiana – przy wymianie płacą obie drużyny), zawsze w pełnej wysokości, niezależnie od momentu sezonu. Za kolarzy przedłużonych opłatę pobiera się jednorazowo za cały skład po zakończeniu licytacji przed sezonem. Kolarz, który punktuje, z nawiązką na siebie zarabia, a „przechowywany” kosztuje.
 
-6.5 **Ujemny stan kasy.** Drużyna na minusie zgłasza do wyścigów o 3 kolarzy mniej niż limit (pkt 9.2), bez rezerwowych, a w wyścigach bez zgłoszeń punktuje u niej 2 kolarzy zamiast 3 i 5 zamiast 8 w MŚ, IO i mistrzostwach kontynentalnych [K]. Poniżej –500 C: najwyżej 3 kolarzy w zgłoszeniach i 1 punktujący w wyścigach bez zgłoszeń [K]. O ograniczeniu decyduje stan kasy w chwili terminu zgłoszeń (dla wyścigów bez zgłoszeń: o 12:00 w dniu startu). Mistrzostw krajowych ograniczenie nie dotyczy. Ograniczenie znika od pierwszego wyścigu po wyjściu na plus. Jeśli kasa jest na minusie nieprzerwanie dłużej niż 2 miesiące (od dnia, w którym spadła poniżej zera; datę pokazuje tabela gry), boss wystawia na licytację kolarzy tej drużyny, od najwyższego kontraktu, aż kasa wróci do zera. Licytacja startuje od ceny wywoławczej, licytować może każda inna drużyna, a pieniądze trafiają do zadłużonej drużyny; decyzja trafia na kanał #decyzje-bossa.
+6.5 **Ujemny stan kasy.** Drużyna na minusie zgłasza do wyścigów o 3 kolarzy mniej niż limit (pkt 9.2), bez rezerwowych, a w wyścigach bez zgłoszeń punktuje u niej 2 kolarzy zamiast 3 i 5 zamiast 8 w MŚ, IO i mistrzostwach kontynentalnych. Poniżej –500 C: najwyżej 3 kolarzy w zgłoszeniach i 1 punktujący w wyścigach bez zgłoszeń. O ograniczeniu decyduje stan kasy w chwili terminu zgłoszeń (dla wyścigów bez zgłoszeń: o 12:00 w dniu startu). Mistrzostw krajowych ograniczenie nie dotyczy. Ograniczenie znika od pierwszego wyścigu po wyjściu na plus. Jeśli kasa jest na minusie nieprzerwanie dłużej niż 2 miesiące (od dnia, w którym spadła poniżej zera; datę pokazuje tabela gry), boss wystawia na licytację kolarzy tej drużyny, od najwyższego kontraktu, aż kasa wróci do zera. Licytacja startuje od ceny wywoławczej, licytować może każda inna drużyna, a pieniądze trafiają do zadłużonej drużyny; decyzja trafia na kanał #decyzje-bossa.
 
-6.6 Wszystkie kwoty w regulaminie są w skali punktów z pkt 8 (najmniejsza nagroda 1 pkt). Debet wynosi 500 C; wszystkie kwoty zostaną sprawdzone w symulacji sezonu przed startem gry **[K]**.
+6.6 Wszystkie kwoty w regulaminie są w skali punktów z pkt 8 (najmniejsza nagroda 1 pkt). Debet wynosi 500 C.
 
 ## 7. Kalendarz i kategorie
 
@@ -230,7 +230,7 @@ W wyścigach .2 i U23 (bez zgłoszeń) startowe pobiera się za każdego kolarza
 
 8.1 Punkty za miejsce = punkty bazowe kategorii × udział procentowy miejsca × mnożnik obsady. Wynik zaokrągla się do pełnych punktów.
 
-8.2 **Krzywa miejsc** jest jedna dla wszystkich kategorii. Zwycięstwo jest warte 6,5× tyle co 10. miejsce. Od 11. miejsca do ostatniego punktowanego punkty maleją równo do 1 pkt, więc każde punktowane miejsce daje co najmniej 1 pkt. Punkty zaokrągla się do pełnych **[K]**:
+8.2 **Krzywa miejsc** jest jedna dla wszystkich kategorii. Zwycięstwo jest warte 6,5× tyle co 10. miejsce. Od 11. miejsca do ostatniego punktowanego punkty maleją równo do 1 pkt, więc każde punktowane miejsce daje co najmniej 1 pkt. Punkty zaokrągla się do pełnych:
 
 | Miejsce | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 … ostatnie punktowane |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -238,7 +238,7 @@ W wyścigach .2 i U23 (bez zgłoszeń) startowe pobiera się za każdego kolarza
 
 Przykład: etap .2 (zwycięstwo 65 pkt, punktuje 10): 65, 47, 37, 30, 25, 21, 18, 14, 12, 10. Etap Wielkiego Touru (650 pkt, punktuje 30): 10. miejsce 100 pkt, 20. miejsce 51 pkt, 30. miejsce 1 pkt.
 
-8.3 **Punkty bazowe i głębokość punktacji** **[K]**:
+8.3 **Punkty bazowe i głębokość punktacji**:
 
 | Kategoria | Zwycięstwo (jednodniówka) | Zwycięstwo etapu | Punktuje miejsc (wynik i GC / etap / koszulki) |
 |---|---|---|---|
@@ -259,7 +259,7 @@ Przykład: etap .2 (zwycięstwo 65 pkt, punktuje 10): 65, 47, 37, 30, 25, 21, 18
 
 Mistrzostwa pozostałych kontynentów (Azji, Afryki, Ameryk, Oceanii) traktuje się jak ME: bez zgłoszeń i startowego, stała punktacja bez mnożnika obsady, punktuje 8 najlepszych kolarzy drużyny.
 
-8.4 **Mnożnik obsady** dotyczy wszystkich wyścigów poza prestiżowymi oraz MŚ, IO i ME (te mają stałą punktację). **Wskaźnik obsady (WO)** gra liczy sama, z wartości kolarzy na starcie: to ważona suma wartości 50 najcenniejszych startujących (miejsca 1–10 w tym zestawieniu ×1, 11–25 ×0,6, 26–50 ×0,3). Jeden wskaźnik na cały wyścig, wspólny dla wszystkich etapów i klasyfikacji. Odniesieniem jest mediana WO rozliczonych wyścigów tej samej kategorii w bieżącym sezonie. Dopóki w danej kategorii nie ma 3 rozliczonych wyścigów, obowiązują wartości startowe [K], ogłoszone przed startem gry:
+8.4 **Mnożnik obsady** dotyczy wszystkich wyścigów poza prestiżowymi oraz MŚ, IO i ME (te mają stałą punktację). **Wskaźnik obsady (WO)** gra liczy sama, z wartości kolarzy na starcie: to ważona suma wartości 50 najcenniejszych startujących (miejsca 1–10 w tym zestawieniu ×1, 11–25 ×0,6, 26–50 ×0,3). Jeden wskaźnik na cały wyścig, wspólny dla wszystkich etapów i klasyfikacji. Odniesieniem jest mediana WO rozliczonych wyścigów tej samej kategorii w bieżącym sezonie. Dopóki w danej kategorii nie ma 3 rozliczonych wyścigów, obowiązują wartości startowe, ogłoszone przed startem gry:
 
 $$ m = min(1,4; max(0,7; √(WO ÷ mediana WO kategorii))) $$
 
@@ -336,7 +336,7 @@ Każdy menadżer może zgłosić bossowi, że lista startowa jest podejrzana: po
 
 10.2 Priorytet zgłasza się razem ze składem, przed terminem z pkt 9.4. Dla wyścigów bez zgłoszeń (.2, U23) priorytet zgłasza się w tym samym terminie.
 
-10.3 Mnożniki rosną im niższa kategoria **[K]**:
+10.3 Mnożniki rosną im niższa kategoria:
 
 | Kategoria | Mnożnik |
 |---|---|
@@ -401,7 +401,7 @@ Jeśli opublikowane wyniki są niepełne (np. tylko top 10), rozliczenie wstrzym
 
 13.3 Sprawy nieobjęte regulaminem rozstrzyga boss główny. Każda taka decyzja trafia na kanał #decyzje-bossa z uzasadnieniem.
 
-13.4 Liczby oznaczone **[K]** można zmienić po kalibracji przed startem gry bez głosowania. Po starcie sezonu obowiązuje pkt 13.2.
+13.4 Liczby w grze (budżet, punktacja, opłaty, mnożniki) w trakcie sezonu się nie zmieniają. Między sezonami boss może je skorygować na podstawie danych z zakończonego sezonu, ogłaszając zmianę zgodnie z pkt 13.2.
 
 13.5 Gracz, który obraża innych, spamuje, grozi albo oszukuje, dostaje ostrzeżenie na kanale #decyzje-bossa z uzasadnieniem. Po trzecim ostrzeżeniu w ciągu 3 miesięcy boss główny może go wykluczyć; wykluczenie też wymaga uzasadnienia na #decyzje-bossa, a drużyna jest traktowana jak porzucona (pkt 1.9).
 
@@ -442,10 +442,6 @@ Jeśli opublikowane wyniki są niepełne (np. tylko top 10), rozliczenie wstrzym
 | Biała – łowca okazji | drużyna z największą liczbą punktów na każdy 1 C wydany na kontrakty w tym sezonie (liczą się wszystkie kontrakty podpisane od końca poprzedniego sezonu, w tym przedłużenia, także kolarzy już sprzedanych lub zwolnionych) |
 
 Koszulki dotyczą zawsze bieżącego sezonu. Po sezonie mistrz (żółta), zwycięzcy wszystkich miesięcy (zielona), król koszulek i łowca okazji trafiają do palmares.
-
-## Załącznik: liczby do kalibracji
-
-Do kalibracji na danych z 2026 **[K]**: budżet startowy (6.1), krzywa miejsc (8.2), punkty bazowe (8.3), mnożniki priorytetów (10.3).
 
 ## Załącznik: koperty z ofertami w panelu – instrukcja dla gracza
 

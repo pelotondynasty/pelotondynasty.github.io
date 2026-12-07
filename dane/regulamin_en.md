@@ -38,7 +38,7 @@ Glossary:
 - field strength index (FSI): a number describing how strong a race's start list is; it determines how many points the race gives (rule 8.4),
 - median: the middle value – half of the races of a category have a higher FSI, half a lower one.
 
-Numbers marked **[K]** will be calibrated on 2026 season data and in a bot simulation before the game starts.
+All numbers in these rules are final for the 2027 season. Between seasons the boss may change them under rules 13.2–13.4.
 
 ## 1. General principles
 
@@ -146,14 +146,14 @@ After the resolution all offers are published with amounts and manager names.
 
 4.7 During the in-season transfer window (rule 11.1) there is also a round for signing free agents on the same terms.
 
-The reserve price in the in-season window is 70% of the larger of two numbers: the value from the previous season, or the points from the current season extrapolated to a full year. Extrapolation: the rider's points in the current season × (number of races in the game calendar ÷ number of races already scored) [K].
+The reserve price in the in-season window is 70% of the larger of two numbers: the value from the previous season, or the points from the current season extrapolated to a full year. Extrapolation: the rider's points in the current season × (number of races in the game calendar ÷ number of races already scored).
 
 4.8 **Draft.** After the season, before the free agent list is published, there is a draft of riders from the birth year that is just becoming eligible (after the 2027 season: born 2010).
 
 - Participants: teams in the lowest league. With only one league, the bottom half of the standings.
 - Each team picks one rider, from the weakest in the standings.
 - A pick can be skipped.
-- A drafted rider's contract is 50 C **[K]**.
+- A drafted rider's contract is 50 C.
 - A drafted rider cannot be sold or swapped until the end of his first season after the draft; he can be released on normal terms (rule 11.5). The draft covers every rider of that birth year; the picked rider is added to the database. The boss announces the pick format before the draft.
 
 4.9 **Off-season order.** The boss sets the date of each step.
@@ -186,27 +186,27 @@ $$ renewal price = (contract + points in the season) ÷ 2 $$
 
 5.6 **Loyalty bonus.** After a renewal the rider's contract is recorded as 90% of the renewal price paid. The next renewal, release and transfer minimum are calculated from that amount. When the rider changes teams, the new contract is set as normal (offer, auction, transfer).
 
-5.7 **Renewal limit.** At most 60% of the cash after the season **[K]** can be spent on renewals. The rest can only be spent on offers and auctions. A strong team therefore cannot keep all its stars and has to choose.
+5.7 **Renewal limit.** At most 60% of the cash after the season can be spent on renewals. The rest can only be spent on offers and auctions. A strong team therefore cannot keep all its stars and has to choose.
 
 ## 6. Finances
 
-6.1 **The starting budget** is tight and equal for everyone. It is enough for 1–2 stars and a squad filled with very cheap riders, or for a wide, solid squad without a leader. The budget is 25,000 C, so the two most valuable riders (reserve price above 25,000 C) are out of reach in the first season **[K]**. The starting budget is given only once: this is a multi-season game, so all cash left after a season carries over to the next one and nothing is lost.
+6.1 **The starting budget** is tight and equal for everyone. It is enough for 1–2 stars and a squad filled with very cheap riders, or for a wide, solid squad without a leader. The budget is 25,000 C, so the two most valuable riders (reserve price above 25,000 C) are out of reach in the first season. The starting budget is given only once: this is a multi-season game, so all cash left after a season carries over to the next one and nothing is lost.
 
 6.2 The main income is points scored in races (1 pt = 1 C). There are no sponsor payments or transfers of money between teams.
 
 6.3 **The entry fee** is charged only for entered riders who actually started, in advance for the whole race:
 
-The entry fee per rider is 0.6% of the points for a win **[K]**: in a one-day race of the race win, in a stage race of the stage win, for every stage. Examples per rider: Monument 26 C, WorldTour one-day race 14.4 C, 1.1 one-day race 4.7 C, Grand Tour stage 3.9 C (whole Grand Tour approx. 82 C), 2.1 stage 1.05 C, 2.2 stage 0.39 C. Only the team's total entry fee for the whole race is rounded. National championships, Worlds, Olympics, European and other continental championships (elite) have no entry fee; U23 Worlds and Europeans have the same entry fee as other U23 races. The rate grows with the points scale, so it does not need recalculating during calibration.
+The entry fee per rider is 0.6% of the points for a win: in a one-day race of the race win, in a stage race of the stage win, for every stage. Examples per rider: Monument 26 C, WorldTour one-day race 14.4 C, 1.1 one-day race 4.7 C, Grand Tour stage 3.9 C (whole Grand Tour approx. 82 C), 2.1 stage 1.05 C, 2.2 stage 0.39 C. Only the team's total entry fee for the whole race is rounded. National championships, Worlds, Olympics, European and other continental championships (elite) have no entry fee; U23 Worlds and Europeans have the same entry fee as other U23 races. The rate grows with the points scale, so it does not need recalculating during calibration.
 
 The result is rounded to whole C (0.5 up). Once divisions are introduced, the leagues pay 175% / 100% / 50% of the rates respectively.
 
 In .2 and U23 races (no entries) the entry fee is charged for every team rider who started, including those who were not among the 3 scorers.
 
-6.4 **Squad place fee:** 50 C per rider [K]. It is charged on every change of a rider's team (offer, auction, draft, assignment under rule 3.5, cash transfer, swap – in a swap both teams pay), always in full, regardless of the time of season. For renewed riders the fee is charged once for the whole squad after the pre-season auctions. A rider who scores more than pays for himself, while a "hoarded" one costs money.
+6.4 **Squad place fee:** 50 C per rider. It is charged on every change of a rider's team (offer, auction, draft, assignment under rule 3.5, cash transfer, swap – in a swap both teams pay), always in full, regardless of the time of season. For renewed riders the fee is charged once for the whole squad after the pre-season auctions. A rider who scores more than pays for himself, while a "hoarded" one costs money.
 
-6.5 **Negative cash.** A team in the red enters 3 riders fewer than the limit (rule 9.2), with no reserves, and in races without entries 2 of its riders score instead of 3, and 5 instead of 8 at the Worlds, Olympics and continental championships [K]. Below –500 C: at most 3 riders in entries and 1 scorer in races without entries [K]. The cash balance at the entry deadline decides (for races without entries: at 12:00 on the start day). National championships are not affected. The restriction ends from the first race after cash is back above zero. If cash is negative continuously for more than 2 months (from the day it dropped below zero; the date is shown in the game standings), the boss auctions the team's riders, from the highest contract, until cash is back at zero. The auction starts at the reserve price, any other team can bid, and the money goes to the indebted team; the decision is posted on #decyzje-bossa.
+6.5 **Negative cash.** A team in the red enters 3 riders fewer than the limit (rule 9.2), with no reserves, and in races without entries 2 of its riders score instead of 3, and 5 instead of 8 at the Worlds, Olympics and continental championships. Below –500 C: at most 3 riders in entries and 1 scorer in races without entries. The cash balance at the entry deadline decides (for races without entries: at 12:00 on the start day). National championships are not affected. The restriction ends from the first race after cash is back above zero. If cash is negative continuously for more than 2 months (from the day it dropped below zero; the date is shown in the game standings), the boss auctions the team's riders, from the highest contract, until cash is back at zero. The auction starts at the reserve price, any other team can bid, and the money goes to the indebted team; the decision is posted on #decyzje-bossa.
 
-6.6 All amounts in the rules are on the points scale from rule 8 (the smallest reward is 1 pt). The overdraft is 500 C; all amounts will be checked in a season simulation before the game starts **[K]**.
+6.6 All amounts in the rules are on the points scale from rule 8 (the smallest reward is 1 pt). The overdraft is 500 C.
 
 ## 7. Calendar and categories
 
@@ -230,7 +230,7 @@ In .2 and U23 races (no entries) the entry fee is charged for every team rider w
 
 8.1 Points for a place = base points of the category × percentage share of the place × field multiplier. The result is rounded to whole points.
 
-8.2 **The place curve** is the same for all categories. A win is worth 6.5× as much as 10th place. From 11th place to the last scoring place, points decrease evenly to 1 pt, so every scoring place gives at least 1 pt. Points are rounded to whole numbers **[K]**:
+8.2 **The place curve** is the same for all categories. A win is worth 6.5× as much as 10th place. From 11th place to the last scoring place, points decrease evenly to 1 pt, so every scoring place gives at least 1 pt. Points are rounded to whole numbers:
 
 | Place | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 … last scoring |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -238,7 +238,7 @@ In .2 and U23 races (no entries) the entry fee is charged for every team rider w
 
 Example: a .2 stage (win 65 pts, 10 places score): 65, 47, 37, 30, 25, 21, 18, 14, 12, 10. A Grand Tour stage (650 pts, 30 places score): 10th place 100 pts, 20th place 51 pts, 30th place 1 pt.
 
-8.3 **Base points and scoring depth** **[K]**:
+8.3 **Base points and scoring depth**:
 
 | Category | Win (one-day race) | Stage win | Scoring places (result and GC / stage / jerseys) |
 |---|---|---|---|
@@ -259,7 +259,7 @@ Example: a .2 stage (win 65 pts, 10 places score): 65, 47, 37, 30, 25, 21, 18, 1
 
 The other continental championships (Asia, Africa, the Americas, Oceania) are treated like the Europeans: no entries and no entry fee, fixed scoring without the field multiplier, the team's 8 best riders score.
 
-8.4 **The field multiplier** applies to all races except the prestige races and the Worlds, Olympics and Europeans (these have fixed scoring). The game calculates the **field strength index (FSI)** itself, from the values of the riders at the start: a weighted sum of the values of the 50 most valuable starters (places 1–10 in this ranking ×1, 11–25 ×0.6, 26–50 ×0.3). One index per race, shared by all stages and classifications. The reference is the median FSI of scored races of the same category in the current season. Until a category has 3 scored races, starting values [K] apply, announced before the game starts:
+8.4 **The field multiplier** applies to all races except the prestige races and the Worlds, Olympics and Europeans (these have fixed scoring). The game calculates the **field strength index (FSI)** itself, from the values of the riders at the start: a weighted sum of the values of the 50 most valuable starters (places 1–10 in this ranking ×1, 11–25 ×0.6, 26–50 ×0.3). One index per race, shared by all stages and classifications. The reference is the median FSI of scored races of the same category in the current season. Until a category has 3 scored races, starting values apply, announced before the game starts:
 
 $$ m = min(1.4; max(0.7; √(FSI ÷ category median FSI))) $$
 
@@ -336,7 +336,7 @@ Any manager can report to the boss that a start list is suspicious: it appeared 
 
 10.2 A priority is entered together with the squad, before the deadline from rule 9.4. For races without entries (.2, U23) the priority is entered by the same deadline.
 
-10.3 The lower the category, the higher the multiplier **[K]**:
+10.3 The lower the category, the higher the multiplier:
 
 | Category | Multiplier |
 |---|---|
@@ -401,7 +401,7 @@ If published results are incomplete (e.g. top 10 only), scoring is held for at m
 
 13.3 Matters not covered by the rules are decided by the head boss. Every such decision is posted on #decyzje-bossa with reasons.
 
-13.4 Numbers marked **[K]** can be changed after calibration before the game starts without a vote. After the season starts, rule 13.2 applies.
+13.4 Game numbers (budget, scoring, fees, multipliers) do not change during a season. Between seasons the boss may adjust them based on data from the finished season, announcing the change under rule 13.2.
 
 13.5 A player who insults others, spams, threatens or cheats gets a warning on #decyzje-bossa with reasons. After the third warning within 3 months the head boss can exclude him; an exclusion also requires reasons on #decyzje-bossa, and the team is treated as abandoned (rule 1.9).
 
@@ -442,10 +442,6 @@ If published results are incomplete (e.g. top 10 only), scoring is held for at m
 | White – bargain hunter | the team with the most points per 1 C spent on contracts this season (all contracts signed since the end of the previous season count, renewals included, also for riders already sold or released) |
 
 Jerseys always refer to the current season. After the season, the champion (yellow), the winners of every month (green), the jersey king and the bargain hunter go to the palmares.
-
-## Appendix: numbers to calibrate
-
-To be calibrated on 2026 data **[K]**: starting budget (6.1), place curve (8.2), base points (8.3), priority multipliers (10.3).
 
 ## Appendix: offer envelopes in the panel – player guide
 
