@@ -1,0 +1,22 @@
+KOPIA BAZY PANELU (Cloudflare D1 "peloton")
+============================================
+
+Automat "Kopia bazy panelu" (.github/workflows/kopia.yml) co noc o 3:41 (czasu polskiego zimą)
+zapisuje do folderu kopie/ plik peloton-RRRR-MM-DD.sql.gz.enc. Trzyma 14 ostatnich.
+Pliki są zaszyfrowane, bo repozytorium jest publiczne, a w bazie są tajne rzeczy
+(zgłoszenia składów przed terminem, koperty ofert, przebicia).
+
+Hasło: sekret KOPIA_HASLO na GitHubie. Jeśli go nie ustawisz, automat użyje SESJA_KLUCZ.
+Zalecane: ustaw osobne KOPIA_HASLO (Settings -> Secrets and variables -> Actions -> New repository secret)
+i zapisz je w menedżerze haseł. Bez hasła kopii nie da się odczytać.
+
+ODSZYFROWANIE (Git Bash na Windows albo Linux/Mac):
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in kopie/peloton-2027-01-15.sql.gz.enc -out peloton.sql.gz
+  (zapyta o hasło)
+  gzip -d peloton.sql.gz        -> peloton.sql (zwykły plik SQL, można go obejrzeć w Notatniku)
+
+PRZYWRÓCENIE (tylko po awarii - nadpisuje bazę panelu!):
+  1. Zrób najpierw świeżą kopię: Actions -> "Kopia bazy panelu" -> Run workflow.
+  2. W Cloudflare: Workers & Pages -> D1 -> peloton -> Console - usuń tabele albo załóż nową bazę.
+  3. Na komputerze z Node.js:  npx wrangler d1 execute peloton --remote --file=peloton.sql
+Przy przywracaniu napisz do mnie (Claude) - przejdziemy przez to krok po kroku.

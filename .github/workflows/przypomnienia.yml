@@ -1,0 +1,27 @@
+# Codziennie rano: przypomnienie na Discordzie (z @oznaczeniem) dla drużyn bez zgłoszenia składu
+# na wyścigi, których termin zgłoszeń (12:00 czasu polskiego w dniu startu) mija w ciągu 30 godzin.
+name: Przypomnienia
+
+on:
+  schedule:
+    - cron: "13 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  przypomnij:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Przypomnienia o zgłoszeniach
+        env:
+          SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
+          PD_SEKRETY: ${{ secrets.SEKRETY }}
+          PD_WEBHOOK_POWIADOMIENIA: ${{ secrets.DISCORD_WEBHOOK_POWIADOMIENIA }}
+          PYTHONIOENCODING: utf-8
+        run: python przypomnienia.py --wyslij | tee -a "$GITHUB_STEP_SUMMARY"

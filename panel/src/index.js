@@ -111,9 +111,31 @@ function stroj(kod, zap, rozmiar, wariant) {
   if (dekoduj(kod)) return `<span class="stroj">${PDKit.render(kod, { size: rozmiar, variant: wariant })}</span>`;
   return koszulka(zap?.kolor1, zap?.kolor2, zap?.wzor, rozmiar);
 }
+// jeden strój na sezon (bez alternatywnego)
 function paraStrojow(kod, zap, rozmiar) {
-  return dekoduj(kod) ? `<div class="stroje-para">${stroj(kod, zap, rozmiar)}${stroj(kod, zap, rozmiar, 'alt')}</div>` : koszulka(zap?.kolor1, zap?.kolor2, zap?.wzor, rozmiar);
+  return dekoduj(kod) ? `<div class="stroje-para">${stroj(kod, zap, rozmiar)}</div>` : koszulka(zap?.kolor1, zap?.kolor2, zap?.wzor, rozmiar);
 }
+// prawdziwe marki i sponsorzy zawodowych grup - w grze tylko fikcyjni sponsorzy (prawa do znaków towarowych)
+const MARKI = ['uae', 'emirates', 'visma', 'lease a bike', 'jumbo', 'ineos', 'grenadiers', 'soudal', 'quick step', 'quickstep', 'alpecin', 'deceuninck',
+  'lidl', 'trek', 'bora', 'hansgrohe', 'red bull', 'redbull', 'ef education', 'easypost', 'movistar', 'groupama', 'fdj', 'decathlon', 'ag2r', 'cofidis',
+  'arkea', 'b&b hotels', 'intermarche', 'wanty', 'lotto', 'dstny', 'jayco', 'alula', 'astana', 'qazaqstan', 'bahrain victorious', 'dsm', 'firmenich',
+  'picnic', 'postnl', 'israel premier tech', 'premier tech', 'uno x', 'tudor', 'q36 5', 'totalenergies', 'caja rural', 'euskaltel', 'kern pharma',
+  'burgos bh', 'polti', 'kometa', 'vf group', 'bardiani', 'csf', 'corratec', 'eolo', 'novo nordisk', 'human powered health', 'baloise', 'bingoal',
+  'orlen', 'voster', 'mazowsze serce polski', 'nike', 'adidas', 'puma', 'castelli', 'rapha', 'santini', 'specialized', 'cannondale', 'pinarello', 'colnago',
+  'giant', 'canyon', 'cervelo', 'shimano', 'sram', 'campagnolo', 'coca cola', 'pepsi', 'skoda', 'tissot', 'michelin', 'strava', 'zwift',
+  'garmin', 'wahoo', 'tour de france', 'giro d italia', 'la vuelta', 'amazon', 'google', 'apple', 'samsung', 'mcdonalds', 'nestle', 'heineken', 'santander',
+  'carrefour', 'rabobank', 'telekom', 't mobile', 'mapei', 'saeco', 'gerolsteiner', 'festina', 'banesto', 'liquigas', 'katusha', 'tinkoff'];
+const bezOgonkow = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase();
+function prawdziwaMarka(teksty) {
+  for (const t of teksty) {
+    const x = ' ' + bezOgonkow(t).replace(/[^a-z0-9&]+/g, ' ').trim() + ' ';
+    const m = MARKI.find((k) => x.includes(' ' + k + ' '));
+    if (m) return { tekst: t, marka: m };
+  }
+  return null;
+}
+const bladMarki = (m) => L(`„${m.tekst}” to nazwa prawdziwej marki lub sponsora (${m.marka}). W grze używamy tylko fikcyjnych sponsorów – wymyśl własną nazwę albo wylosuj ją w kreatorze.`,
+  `“${m.tekst}” is a real brand or sponsor name (${m.marka}). The game uses fictional sponsors only – make up your own or randomise one in the kit creator.`);
 async function kodyStrojow(env) {
   return ((await env.DB.prepare("SELECT id, nazwa, stroj FROM zgloszenia_druzyn WHERE status IN ('oczekuje','przyjeta') AND stroj IS NOT NULL AND stroj != ''").all()).results || []);
 }
@@ -131,6 +153,8 @@ async function sprawdzStroj(env, kod, pominId) {
   const st = dekoduj(String(kod || '').trim().slice(0, 800));
   if (!st) return { blad: L('Zaprojektuj strój w kreatorze i kliknij „Wczytaj strój z kreatora” (albo wklej kod stroju).', 'Design a kit in the kit creator and click “Load kit from creator” (or paste a kit code).') };
   const inne = (await kodyStrojow(env)).filter((r) => r.id !== pominId);
+  const m = prawdziwaMarka([st.name, st.sp1, st.sp2, st.p0, st.p1, st.p2, st.p3]);
+  if (m) return { blad: bladMarki(m) };
   const n = najpodobniejszy(st, inne);
   if (n && n.sim >= 1) return { blad: L(`Taki sam strój ma już drużyna ${n.nazwa}.`, `${n.nazwa} already has exactly this kit.`) };
   if (n && n.sim >= 0.85) return { blad: L(`Strój jest prawie identyczny ze strojem drużyny ${n.nazwa} (${Math.round(n.sim * 100)}%). Zmień kolory albo wzór – w peletonie drużyny muszą się odróżniać.`, `Your kit is nearly identical to ${n.nazwa}'s (${Math.round(n.sim * 100)}%). Change the colours or pattern – teams must be distinguishable in the peloton.`) };
@@ -143,7 +167,7 @@ const h=document.getElementById('stroj'),p=document.getElementById('podglad'),in
 const wypelnij=!!f.nazwa,D=PDKit.DEF;
 function ustaw(kod,tekst){let st;try{st=PDKit.decode(kod)}catch(e){info.textContent='${L('To nie jest poprawny kod stroju', 'This is not a valid kit code')} ('+e.message+').';return}
  kod=PDKit.encode(st);h.value=kod;
- p.innerHTML='<div class="stroje-para"><span class="stroj">'+PDKit.render(kod,{size:130})+'</span><span class="stroj">'+PDKit.render(kod,{variant:'alt',size:130})+'</span></div>';
+ p.innerHTML='<div class="stroje-para"><span class="stroj">'+PDKit.render(kod,{size:150})+'</span></div>';
  if(wypelnij){if(!f.nazwa.value&&st.name&&st.name!==D.name)f.nazwa.value=st.name.slice(0,40);
   if(!f.skrot.value&&st.code!==D.code&&/^[A-Za-z]{3}$/.test(st.code||''))f.skrot.value=st.code.toUpperCase();
   if(!f.sponsor1.value&&st.sp1&&st.sp1!==D.sp1)f.sponsor1.value=st.sp1.slice(0,30);}
@@ -243,10 +267,13 @@ async function druzyna(req, env, s, wiadomosc = '') {
   const d = mojaDruzyna(dane, s);
   if (!d) return przekieruj('/');
   const inf = d.info || {};
-  const zg = await env.DB.prepare("SELECT id, stroj FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
+  const zg = await env.DB.prepare("SELECT id, stroj, stroj_sezon FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
   const kod = zg?.stroj || inf.stroj || '';
-  const zmiana = zg ? `<details class="zmiana-stroju"${wiadomosc.includes('blad') ? ' open' : ''}><summary>${L('Zmień strój', 'Change kit')}</summary>
-<form method="post" action="/druzyna/stroj" class="formularz">${poleStroju('', L('Zaprojektuj nowy strój w kreatorze (otworzy się w nowej karcie), wróć tutaj i kliknij „Zapisz strój”. Strój nie może być prawie identyczny z cudzym.', 'Design a new kit in the kit creator (opens in a new tab), come back here and click “Save kit”. It must not be nearly identical to another team’s kit.'))}
+  const sezon = Number(dane.sezon) || 0;
+  const zablokowany = zg && wolnoZmienic(zg, sezon) === false;
+  const zmiana = zablokowany ? `<p class="mal">${L(`Strój na sezon ${sezon} jest ustalony – jeden wzór na rok. Nowy zaprojektujesz przed sezonem ${sezon + 1}.`, `Your kit for the ${sezon} season is set – one design per year. You can design a new one before the ${sezon + 1} season.`)}</p>`
+    : zg ? `<details class="zmiana-stroju"${wiadomosc.includes('blad') ? ' open' : ''}><summary>${zg.stroj ? L('Zmień strój', 'Change kit') : L('Ustaw strój drużyny', 'Set your team kit')}</summary>
+<form method="post" action="/druzyna/stroj" class="formularz">${poleStroju('', L(`Zaprojektuj strój w kreatorze (otworzy się w nowej karcie), wróć tutaj i kliknij „Zapisz strój”. Uwaga: jeden wzór na sezon – po zapisaniu zmienisz go dopiero przed sezonem ${sezon + 1}. Strój nie może być prawie identyczny z cudzym.`, `Design your kit in the kit creator (opens in a new tab), come back here and click “Save kit”. Note: one design per season – once saved, you can only change it before the ${sezon + 1} season. It must not be nearly identical to another team’s kit.`))}
 <button class="przycisk" type="submit">${L('Zapisz strój', 'Save kit')}</button></form>
 <script src="/pd-kit.js"></script><script>${KLIENT_STROJ()}</script></details>` : '';
   const wiersze = (d.sklad || []).map((k) => `<tr><td class="mono">${E(k.pd)}</td><td>${flaga(env, k.kraj)} <a href="${stronaGry(env)}kolarz/${E(k.slug)}.html" target="_blank" rel="noopener">${E(k.kolarz)}</a></td>
@@ -270,15 +297,19 @@ ${wiadomosc}${zmiana}
     { admin: jestAdminem(env, s) }));
 }
 
+// jeden wzór stroju na sezon: zmiana tylko gdy drużyna nie ma stroju albo ma go z poprzedniego sezonu
+const wolnoZmienic = (zg, sezon) => !zg.stroj || !zg.stroj_sezon || Number(zg.stroj_sezon) < sezon;
 async function druzynaStroj(req, env, s) {
   if (!s) return przekieruj('/auth/login');
-  const zg = await env.DB.prepare("SELECT id FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
+  const zg = await env.DB.prepare("SELECT id, stroj, stroj_sezon FROM zgloszenia_druzyn WHERE discord_id=? AND status='przyjeta' ORDER BY id DESC LIMIT 1").bind(s.id).first();
   if (!zg) return przekieruj('/druzyna');
+  const sezon = Number((await daneGry(env)).sezon) || 0;
+  if (!wolnoZmienic(zg, sezon)) return druzyna(req, env, s, komunikat('blad', L('Strój na ten sezon jest już ustalony – jeden wzór na rok.', 'Your kit for this season is already set – one design per year.')));
   const f = await req.formData();
   const w = await sprawdzStroj(env, f.get('stroj'), zg.id);
   if (w.blad) return druzyna(req, env, s, komunikat('blad', E(w.blad)));
-  await env.DB.prepare('UPDATE zgloszenia_druzyn SET stroj=?, kolor1=?, kolor2=? WHERE id=?').bind(w.kod, w.st.c1, w.st.c2, zg.id).run();
-  return druzyna(req, env, s, komunikat('ok', L('Nowy strój zapisany. Tutaj widać go od razu, na stronie gry pojawi się po najbliższej synchronizacji (do 30 minut).', 'New kit saved. You can see it here right away; the game website shows it after the next sync (up to 30 minutes).')));
+  await env.DB.prepare('UPDATE zgloszenia_druzyn SET stroj=?, stroj_sezon=?, kolor1=?, kolor2=? WHERE id=?').bind(w.kod, sezon || null, w.st.c1, w.st.c2, zg.id).run();
+  return druzyna(req, env, s, komunikat('ok', L('Strój zapisany na ten sezon. Tutaj widać go od razu, na stronie gry pojawi się po najbliższej synchronizacji (do 30 minut).', 'Kit saved for this season. You can see it here right away; the game website shows it after the next sync (up to 30 minutes).')));
 }
 
 function formularz(env, w = {}, bledy = []) {
@@ -329,6 +360,8 @@ async function zaloz(req, env, s) {
   if (ks.blad) bledy.push(ks.blad);
   else { w.stroj = ks.kod; w.kolor1 = ks.st.c1; w.kolor2 = ks.st.c2; }
   w.wzor = 'jednolita';
+  const mf = prawdziwaMarka([w.nazwa, w.sponsor1, w.sponsor2]);
+  if (mf) bledy.push(bladMarki(mf));
   for (const k of ['miasto', 'sponsor1', 'sponsor2']) if (w[k] && !/^[\p{L}\p{N} .&'’-]{1,40}$/u.test(w[k])) bledy.push(L(`Pole ${k}: tylko litery, cyfry i spacje.`, `Field ${k}: letters, digits and spaces only.`));
   const male = w.nazwa.toLowerCase();
   const zajete = Object.keys(dane.druzyny || {}).map((n) => n.toLowerCase());
@@ -339,8 +372,8 @@ async function zaloz(req, env, s) {
   if (skroty.includes(w.skrot)) bledy.push(L('Taki skrót jest już zajęty.', 'This code is already taken.'));
   if (bledy.length) return html(strona(env, s, L('Załóż drużynę', 'Create a team'), tytul + formularz(env, w, bledy), { admin: jestAdminem(env, s) }), 400);
 
-  await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, stroj, utworzono)
-VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, w.stroj, teraz()).run();
+  await env.DB.prepare(`INSERT INTO zgloszenia_druzyn (discord_id, menadzer, nazwa, skrot, kraj, kolor1, kolor2, wzor, miasto, sponsor1, sponsor2, stroj, stroj_sezon, utworzono)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(s.id, s.nazwa, w.nazwa, w.skrot, w.kraj, w.kolor1, w.kolor2, w.wzor, w.miasto, w.sponsor1, w.sponsor2, w.stroj, Number(dane.sezon) || null, teraz()).run();
   return przekieruj('/');
 }
 
@@ -380,7 +413,30 @@ ${await sekcjaRund(env)}
 <p class="mal">Przyjęte drużyny automat dopisuje do gry (dane/gracze.csv) co 30 minut albo po ręcznym uruchomieniu „Synchronizuj panel” na GitHubie.</p>
 <h2>Czekają (${czeka.length})</h2>${czeka.map(karta).join('') || '<p class="pusto">Brak nowych zgłoszeń.</p>'}
 <h2>Wszystkie</h2>${wszystkie.filter((z) => z.status !== 'oczekuje').map(karta).join('') || '<p class="pusto">Jeszcze nic.</p>'}
+${await sekcjaKont(env, dane)}
 ${dane.zasady?.testy ? SEKCJA_RESETU : ''}`, { admin: true }));
+}
+
+// ---------- wiele kont jednej osoby: sygnały dla bossa ----------
+// Discord ID zawiera datę założenia konta (snowflake): świeże konta to częsty znak multikonta.
+const dataKonta = (id) => { try { return new Date(Number((BigInt(id) >> 22n) + 1420070400000n)); } catch { return null; } };
+async function sekcjaKont(env, dane) {
+  const druzynaPo = {};
+  for (const [n, d] of Object.entries(dane.druzyny || {})) if (d.discord_id) druzynaPo[d.discord_id] = n;
+  for (const z of (await env.DB.prepare("SELECT discord_id, nazwa FROM zgloszenia_druzyn WHERE status IN ('oczekuje','przyjeta')").all()).results || []) druzynaPo[z.discord_id] ||= z.nazwa + ' (zgłoszenie)';
+  const nazwy = Object.fromEntries(((await env.DB.prepare('SELECT discord_id, nazwa FROM uzytkownicy').all()).results || []).map((u) => [u.discord_id, u.nazwa]));
+  const grupy = (await env.DB.prepare(`SELECT ip, GROUP_CONCAT(DISTINCT discord_id) AS konta, COUNT(DISTINCT discord_id) AS n, MAX(czas) AS ost, MAX(kraj) AS kraj
+    FROM logowania GROUP BY ip HAVING n > 1 ORDER BY n DESC, ost DESC LIMIT 40`).all()).results || [];
+  const kto = (id) => `${E(nazwy[id] || id)}${druzynaPo[id] ? ` – <b>${E(druzynaPo[id])}</b>` : ' <span class="mal">(bez drużyny)</span>'}`;
+  const wiersze = grupy.filter((g) => g.konta.split(',').filter((id) => druzynaPo[id]).length > 1 || g.n > 2)
+    .map((g) => `<tr><td class="mono">${E(g.ip.slice(0, 8))}…</td><td>${g.konta.split(',').map(kto).join('<br>')}</td><td>${E(g.kraj || '')}</td><td class="mal">${E(g.ost.slice(0, 16).replace('T', ' '))}</td></tr>`).join('');
+  const teraz = Date.now();
+  const swieze = Object.keys(druzynaPo).map((id) => [id, dataKonta(id)]).filter(([, d]) => d && teraz - d < 60 * 864e5)
+    .map(([id, d]) => `<li>${kto(id)} – konto Discord z ${E(d.toISOString().slice(0, 10))}</li>`).join('');
+  return `<h2>Możliwe multikonta</h2>
+<p class="mal">Ten sam adres internetowy (zapisany tylko jako skrót, kasowany po 90 dniach) przy różnych kontach Discord. To sygnał, nie dowód: domownicy, akademik, praca czy sieć komórkowa też dają wspólny adres. Sprawdź transfery i licytacje między tymi drużynami, zanim podejmiesz decyzję.</p>
+${wiersze ? `<div class="tabela"><table><thead><tr><th>Adres (skrót)</th><th>Konta</th><th>Kraj</th><th>Ostatnio</th></tr></thead><tbody>${wiersze}</tbody></table></div>` : '<p class="pusto">Brak wspólnych adresów między drużynami.</p>'}
+${swieze ? `<h3>Świeże konta Discord (młodsze niż 60 dni)</h3><ul>${swieze}</ul>` : ''}`;
 }
 
 // ---------- czyszczenie testów przed startem gry ----------
@@ -574,13 +630,34 @@ async function apiLicytacje(req, env, s) {
     const kwota = Math.floor(Number(b.kwota));
     const blad = sprawdz(dane, prz, String(b.klucz), d.nazwa, akcja, kwota);
     if (blad) return json({ blad }, 400);
+    const czas = teraz(), tresc = akcja === 'pas' ? 'pas' : String(kwota);
     await env.DB.prepare('INSERT INTO przebicia (klucz, slug, discord_id, druzyna, tresc, czas) VALUES (?,?,?,?,?,?)')
-      .bind(String(b.klucz), String(b.klucz).split('|')[0], s.id, d.nazwa, akcja === 'pas' ? 'pas' : String(kwota), teraz()).run();
+      .bind(String(b.klucz), String(b.klucz).split('|')[0], s.id, d.nazwa, tresc, czas).run();
+    if (akcja === 'podbij') await powiadomOPrzebiciu(env, dane, prz, { klucz: String(b.klucz), druzyna: d.nazwa, tresc, czas, id: 9e15 });
     return json({ ok: true });
   }
   const { wyn, lic } = stanWszystkich(dane, prz);
   return json({ druzyna: d?.nazwa || '', strona: env.STRONA_URL,
     licytacje: lic.map((l) => ({ ...l, stan: wyn[l.klucz], min: minimum(wyn[l.klucz].cena, wyn[l.klucz].lider, dane.zasady) })) });
+}
+// "przebito Cię" na Discordzie: @oznaczenie poprzedniego prowadzącego (webhook DISCORD_WEBHOOK_POWIADOMIENIA)
+async function powiadomOPrzebiciu(env, dane, prz, nowe) {
+  if (!env.DISCORD_WEBHOOK_POWIADOMIENIA) return;
+  try {
+    const przed = stanWszystkich(dane, prz).wyn[nowe.klucz];
+    const po = stanWszystkich(dane, [...prz, nowe]).wyn[nowe.klucz];
+    if (!przed?.lider || przed.lider === po?.lider || po?.lider !== nowe.druzyna) return;
+    const kto = dane.druzyny?.[przed.lider]?.discord_id;
+    const l = (dane.licytacje || []).find((x) => x.klucz === nowe.klucz);
+    if (!kto || !l) return;
+    const en = (dane.zasady?.jezyk_discord || 'en') === 'en';
+    const kon = new Date(po.koniec).toLocaleString(en ? 'en-GB' : 'pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const tekst = en
+      ? `🔔 <@${kto}> you were outbid on **${l.kolarz}**: ${nowe.druzyna} leads with **${po.cena} C**. Ends ${kon} (Polish time). <${env.PANEL_URL}/licytacje>`
+      : `🔔 <@${kto}> przebito Cię: **${l.kolarz}** – prowadzi ${nowe.druzyna}, **${po.cena} C**. Koniec ${kon}. <${env.PANEL_URL}/licytacje>`;
+    await fetch(env.DISCORD_WEBHOOK_POWIADOMIENIA, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: tekst, allowed_mentions: { users: [kto] } }) });
+  } catch (e) { console.error('powiadomienie', e); }
 }
 // eksport przebić dla automatu (licytacje.py --offline)
 async function apiPrzebicia(req, env) {
@@ -689,6 +766,16 @@ async function powrot(req, env) {
   const nazwa = u.global_name || u.username;
   await env.DB.prepare(`INSERT INTO uzytkownicy (discord_id, nazwa, avatar, utworzono, ostatnio) VALUES (?,?,?,?,?)
 ON CONFLICT(discord_id) DO UPDATE SET nazwa=excluded.nazwa, avatar=excluded.avatar, ostatnio=excluded.ostatnio`).bind(u.id, nazwa, u.avatar || '', teraz(), teraz()).run();
+  try { // ślad logowania dla bossa (wiele kont): skrót IP i przeglądarki, bez surowych danych
+    const ip = req.headers.get('CF-Connecting-IP') || '';
+    if (ip) {
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO logowania (discord_id, ip, ua, kraj, czas) VALUES (?,?,?,?,?)')
+          .bind(u.id, (await hmacHex(env.SESJA_KLUCZ, 'ip|' + ip)).slice(0, 20), (await hmacHex(env.SESJA_KLUCZ, 'ua|' + (req.headers.get('User-Agent') || ''))).slice(0, 12), req.cf?.country || '', teraz()),
+        env.DB.prepare("DELETE FROM logowania WHERE czas < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()),
+      ]);
+    }
+  } catch (e) { console.error(e); }
   const h = new Headers({ Location: '/' });
   h.append('Set-Cookie', await ciastkoSesji(env, { id: u.id, nazwa, avatar: u.avatar || '' }));
   h.append('Set-Cookie', 'pd_stan=; Path=/auth; Max-Age=0');

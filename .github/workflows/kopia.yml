@@ -1,0 +1,44 @@
+# Kopia bazy panelu (Cloudflare D1 "peloton") raz na dobę - zaszyfrowana, w folderze kopie/ (14 ostatnich).
+# Baza ma tajne dane (zgłoszenia składów przed terminem, koperty), a repozytorium jest publiczne, dlatego szyfrujemy.
+# Hasło: sekret KOPIA_HASLO, a bez niego SESJA_KLUCZ. Odszyfrowanie i przywrócenie: INSTRUKCJA_KOPIA.txt.
+name: Kopia bazy panelu
+
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gra
+  cancel-in-progress: false
+
+jobs:
+  kopia:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HASLO: ${{ secrets.KOPIA_HASLO || secrets.SESJA_KLUCZ }}
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v6
+      - name: Eksport i szyfrowanie
+        run: |
+          if [ -z "$HASLO" ]; then echo "Brak sekretu KOPIA_HASLO i SESJA_KLUCZ"; exit 1; fi
+          mkdir -p kopie
+          PLIK="kopie/peloton-$(date -u +%Y-%m-%d).sql"
+          npx -y wrangler@4 d1 export peloton --remote --output="/tmp/peloton.sql"
+          test -s /tmp/peloton.sql
+          gzip -9 -c /tmp/peloton.sql | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:HASLO -out "$PLIK.gz.enc"
+          rm -f /tmp/peloton.sql
+          ls -1t kopie/peloton-*.sql.gz.enc | tail -n +15 | xargs -r rm -f
+          ls -la kopie
+      - name: Zapis
+        run: |
+          git config user.name "Peloton Dynasty bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A kopie
+          if git diff --cached --quiet; then echo "Bez zmian."; else git commit -m "Kopia bazy panelu $(date -u +%Y-%m-%d)" && git pull --rebase -q && git push; fi

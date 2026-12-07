@@ -612,8 +612,7 @@ def main():
                      f'<td class="n">{liczba(k["kontrakt"])}</td><td class="n">{liczba(wv) if wv is not None else ""}</td>'
                      f'<td class="n">{pkt_sez.get(s, "") or ""}</td></tr>')
         if ident(d) in stroje:
-            t = (f'<div class="stroje"><figure><img src="{A(1)}stroje/{ident(d)}.svg" alt="{L("Strój podstawowy", "Home kit")} {E(d)}"><figcaption>{L("podstawowy", "home")}</figcaption></figure>'
-                 f'<figure><img src="{A(1)}stroje/{ident(d)}_alt.svg" alt="{L("Strój alternatywny", "Away kit")} {E(d)}"><figcaption>{L("alternatywny", "away")}</figcaption></figure></div>')
+            t = (f'<div class="stroje"><figure><img src="{A(1)}stroje/{ident(d)}.svg" alt="{L("Strój", "Kit")} {E(d)}"><figcaption>{L("strój", "kit")} {sezon}</figcaption></figure></div>')
         else:
             t = ''
         t += f'<h1>{E(d)}</h1><p class="pod">{L("Menadżer", "Manager")}: {E(gracze[d].get("menadzer", ""))}</p>'
@@ -793,6 +792,7 @@ def main():
     dane['zasady'].update({k: gra.liczba(k, d) for k, d in [('przebicie_proc', 5), ('przebicie_min', 10)]})
     dane['zasady']['okno_w_sezonie'] = bool(c.get('gra', 'okno', fallback='').strip())
     dane['zasady']['testy'] = c.get('gra', 'testy', fallback='nie').strip().lower() in ('tak', '1', 'true')
+    dane['zasady']['jezyk_discord'] = jezyk.jezyk()
     # trwające licytacje (stan startowy; przebicia z panelu dolicza panel, zapisuje licytacje.py)
     dane['licytacje'] = [{'klucz': f"{r['slug']}|{r['start']}", 'slug': r['slug'], 'pd': gra.pd(r['slug']), 'kolarz': r['kolarz'],
                           'kraj': kraj_info(wart.get(r['slug'], {}).get('kraj', ''))[0],

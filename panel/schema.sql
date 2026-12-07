@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS zgloszenia_druzyn (
   sponsor1 TEXT,
   sponsor2 TEXT,
   stroj TEXT,
+  stroj_sezon INTEGER,
   status TEXT NOT NULL DEFAULT 'oczekuje',
   powod TEXT,
   utworzono TEXT NOT NULL,
@@ -88,3 +89,14 @@ CREATE TABLE IF NOT EXISTS kolarze_spoza (
   utworzono TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS spoza_runda ON kolarze_spoza(runda_id);
+-- logowania: do wykrywania wielu kont jednej osoby (pkt 1.x). IP tylko jako skrót HMAC, kasowane po 90 dniach.
+CREATE TABLE IF NOT EXISTS logowania (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  discord_id TEXT NOT NULL,
+  ip TEXT NOT NULL,
+  ua TEXT,
+  kraj TEXT,
+  czas TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS log_ip ON logowania(ip);
+CREATE INDEX IF NOT EXISTS log_discord ON logowania(discord_id);
