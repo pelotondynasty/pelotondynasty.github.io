@@ -193,6 +193,29 @@ function poleStroju(kod, opis) {
 <label class="szer">${L('…albo wklej kod stroju', '…or paste a kit code')}<input id="kod" class="mono" placeholder="PD2:…" autocomplete="off"></label></div></div>`;
 }
 
+// koszulki liderów gry (liczy je strona.py -> dane.json "koszulki")
+function koszulkiLiderow(env, dane) {
+  const k = dane.koszulki || {};
+  const MIES = L(['', 'styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'],
+    ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+  const opis = {
+    zolta: [L('Żółta · lider', 'Yellow · leader'), (x) => L(`${liczba(x.wartosc)} pkt w sezonie`, `${liczba(x.wartosc)} pts this season`)],
+    zielona: [L('Zielona · lider miesiąca', 'Green · leader of the month'), (x) => L(`+${liczba(x.wartosc)} pkt · ${MIES[x.miesiac]}`, `+${liczba(x.wartosc)} pts · ${MIES[x.miesiac]}`)],
+    grochy: [L('Grochy · król koszulek', 'Polka dots · jersey king'), (x) => L(`${x.wartosc} koszulek: ${x.gc} GC, ${x.pkt} pkt, ${x.gor} górskie`, `${x.wartosc} jerseys: ${x.gc} GC, ${x.pkt} points, ${x.gor} mountains`)],
+    biala: [L('Biała · łowca okazji', 'White · bargain hunter'), (x) => L(`${String(x.wartosc).replace('.', ',')} pkt za 1 C`, `${x.wartosc} pts per 1 C`)],
+  };
+  return '<div class="koszulki">' + Object.entries(opis).map(([kl, [tytul, f]]) => {
+    const x = k[kl];
+    const inf = x ? dane.druzyny?.[x.druzyna]?.info || {} : {};
+    const ik = x ? stroj(inf.stroj, inf, 48) : stroj('', { kolor1: '#8892a6', kolor2: '#ffffff' }, 48);
+    return x
+      ? `<a class="ksz ${kl}" href="${stronaGry(env)}druzyna/${encodeURIComponent(identDruzyny(x.druzyna))}.html" target="_blank" rel="noopener">${ik}<span class="t"><span class="e">${tytul}</span><b>${E(x.druzyna)}</b><span class="v">${E(f(x))}</span></span></a>`
+      : `<div class="ksz ${kl}">${ik}<span class="t"><span class="e">${tytul}</span><b>—</b><span class="v">${L('po pierwszych wynikach', 'after the first results')}</span></span></div>`;
+  }).join('') + '</div>';
+}
+// ten sam identyfikator strony drużyny co ident() w strona.py
+const identDruzyny = (d) => String(d).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
 // profil etapu w nagłówku (dekoracja)
 const PROFIL = `<svg class="profil" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 110 L80 104 L150 96 L210 100 L260 82 L300 86 L360 60 L400 66 L450 40 L480 46 L520 22 L560 30 L600 70 L650 78 L700 74 L760 50 L800 54 L840 34 L880 12 L910 18 L960 62 L1010 84 L1060 80 L1110 92 L1200 96 L1200 120 L0 120 Z"/>
@@ -211,9 +234,10 @@ function strona(env, s, tytul, tresc, { admin = false } = {}) {
   return `<!doctype html><html lang="${jezyk()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${E(tytul)} · Peloton Dynasty</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&family=Archivo:ital,wght@1,900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.motyw=localStorage.getItem('pd_motyw')||(matchMedia('(prefers-color-scheme: light)').matches?'jasny':'ciemny')}catch(e){}</script>
 <style>${CSS}</style></head><body>
-<header class="gora"><div class="w"><a class="logo" href="/"><span class="znak">PD</span>Peloton<b>Dynasty</b></a><nav>${nav}</nav>${przelacz}${kto}</div></header>
+<header class="gora"><div class="w"><a class="logo" href="/">PELOTON<span>DYNASTY</span></a><nav>${nav}</nav>${przelacz}<button class="motyw" type="button" aria-label="${L('Jasny / ciemny motyw', 'Light / dark theme')}" title="${L('Jasny / ciemny motyw', 'Light / dark theme')}" onclick="var m=document.documentElement.dataset.motyw==='jasny'?'ciemny':'jasny';document.documentElement.dataset.motyw=m;try{localStorage.setItem('pd_motyw',m)}catch(e){}"><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>${kto}</div></header>
 <main class="w">${tresc}</main>
 <footer class="w stopka">Peloton Dynasty · ${L('gra menadżerska na prawdziwych wynikach', 'a cycling manager game on real race results')} · <a href="${stronaGry(env)}">${L('strona gry', 'game website')}</a></footer>
 </body></html>`;
@@ -232,7 +256,7 @@ async function start(req, env, s) {
 <p class="lead">${L('Kupujesz kolarzy w tajnych ofertach, licytujesz się z innymi menadżerami i zbierasz punkty z każdego prawdziwego wyścigu – od Tour Down Under po Il Lombardia.', 'Sign riders with sealed bids, battle other managers in auctions and score points from every real race – from the Tour Down Under to Il Lombardia.')}</p>
 <a class="przycisk" href="/auth/login"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>${L('Zaloguj przez Discord', 'Log in with Discord')}</a>
 <p class="mal">${L('Logujesz się kontem Discord – nie zakładasz nowego konta i nie podajesz hasła.', 'You log in with your Discord account – no new account, no password.')}</p>
-</section>`));
+</section>${koszulkiLiderow(env, await daneGry(env))}`));
   }
   const dane = await daneGry(env);
   const moja = mojaDruzyna(dane, s);
@@ -251,7 +275,7 @@ async function start(req, env, s) {
 <span class="mal">${zgl && zgl.status === 'odrzucona' ? `${L('Poprzednie zgłoszenie odrzucone', 'Previous application rejected')}: ${E(zgl.powod || L('bez uzasadnienia', 'no reason given'))}` : L('Nazwa, skrót, kraj i strój z kreatora – zajmie kilka minut.', 'Name, code, country and a kit from the kit creator – takes a few minutes.')}</span></div></a>`;
   }
   return html(strona(env, s, L('Start', 'Home'), `
-<section class="powitanie">${PROFIL}<p class="nadtytul">${L('Cześć', 'Hi')}, ${E(s.nazwa)}</p><h1>${L('Pulpit menadżera', 'Manager dashboard')}</h1></section>
+<section class="powitanie">${PROFIL}<p class="nadtytul">${L('Cześć', 'Hi')}, ${E(s.nazwa)}</p><h1>${L('Pulpit menadżera', 'Manager dashboard')}</h1></section>${koszulkiLiderow(env, dane)}
 <div class="kafle">${karta}
 ${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">${L('Okno otwarte do', 'Window open until')} ${E(poPolsku(runda.termin))}</span><strong>${L('Oferty w ciemno', 'Sealed bids')} →</strong><span class="mal">${E(runda.nazwa)} – ${L('wybierz kolarzy i zapieczętuj oferty.', 'pick riders and seal your bids.')}</span></a>`
   : `<div class="kafel wkrotce"><span class="etykieta">${L('Okno zamknięte', 'Window closed')}</span><strong>${L('Oferty w ciemno', 'Sealed bids')}</strong><span class="mal">${L('Termin kolejnego okna poda boss.', 'The boss will announce the next window.')}</span></div>`}

@@ -218,54 +218,79 @@ def wyniki_gry():
 
 # ---------- HTML ----------
 CSS = """
-:root{--tlo:#0f1013;--panel:#17191e;--panel2:#1d2027;--linia:#2a2d35;--tekst:#ece8df;--szary:#8f8b83;--akcent:#f2c94c;--ziel:#5fbf8f;--czerw:#e5624f;
---fn:'Barlow',system-ui,sans-serif;--fh:'Barlow Condensed','Arial Narrow',sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace}
+:root{--tlo:#0b1020;--top:#060a16;--panel:#141b30;--panel2:#1b2442;--linia:#25304f;--tekst:#fff;--szary:#93a1c3;--akcent:#ffd400;--akt:#ffd400;--ziel:#3ddc84;--czerw:#ff6b6b;--hover:#18213b;--nasz:rgba(255,212,0,.06);
+--fn:'Saira',system-ui,sans-serif;--fh:'Saira Condensed','Arial Narrow',sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+[data-motyw="jasny"]{--tlo:#f5f4ef;--top:#ffffff;--panel:#ffffff;--panel2:#efede6;--linia:#dedbd2;--tekst:#111111;--szary:#5c5a52;--akt:#8a6d00;--ziel:#13854a;--czerw:#c0392b;--hover:#faf8f2;--nasz:rgba(255,212,0,.16);color-scheme:light}
 *{box-sizing:border-box}html{background:var(--tlo)}
-body{margin:0;color:var(--tekst);font:15.5px/1.5 var(--fn);background:radial-gradient(1200px 500px at 85% -10%,rgba(242,201,76,.07),transparent 60%),var(--tlo)}
-a{color:var(--tekst);text-decoration:none}a:hover{color:var(--akcent)}
-header{position:sticky;top:0;z-index:5;background:rgba(15,16,19,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--linia)}
-header .w{display:flex;align-items:center;gap:26px;height:60px}
-.logo{display:flex;align-items:center;gap:9px;font:700 20px/1 var(--fh);letter-spacing:.04em;text-transform:uppercase}.logo span{color:var(--akcent)}
-.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--akcent);color:#16130a;font:800 14px/1 var(--fh);font-style:normal;transform:skewX(-8deg)}
-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav a{color:var(--szary);font:600 14px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-radius:8px;white-space:nowrap}
-nav a:hover{color:var(--tekst);background:var(--panel)}nav a.panel{color:var(--akcent)}
-.jezyk{margin-left:auto;flex:none;font:700 12px/1 var(--fm);letter-spacing:.08em;padding:6px 8px;border:1px solid var(--linia);border-radius:8px;color:var(--szary)}.jezyk:hover{border-color:var(--akcent);color:var(--akcent)}
-.w{max-width:1100px;margin:0 auto;padding:0 20px}main{padding:30px 20px 60px}
-h1{font:800 clamp(30px,4.6vw,52px)/1 var(--fh);text-transform:uppercase;margin:6px 0 10px}
-h2{font:700 21px/1 var(--fh);letter-spacing:.07em;text-transform:uppercase;margin:38px 0 12px;display:flex;align-items:center;gap:12px}
-h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--linia),transparent)}
+body{margin:0;color:var(--tekst);font:15.5px/1.5 var(--fn);background:var(--tlo)}
+a{color:var(--tekst);text-decoration:none}a:hover{color:var(--akt)}
+header{position:sticky;top:0;z-index:5;background:var(--top);border-bottom:3px solid var(--akcent)}
+header .w{display:flex;align-items:center;gap:22px;height:62px}
+.logo{display:flex;align-items:center;font:italic 900 23px/1 'Archivo',var(--fh);letter-spacing:-.03em;white-space:nowrap;color:var(--tekst)}.logo span{background:var(--akcent);color:#111;padding:2px 6px;margin-left:4px}
+.logo:hover{color:var(--tekst)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav a{color:var(--szary);font:700 15px/1 var(--fh);letter-spacing:.09em;text-transform:uppercase;padding:9px 11px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--tekst);border-bottom-color:var(--akcent)}nav a.panel{color:var(--tekst);background:var(--panel2)}
+.jezyk{margin-left:auto;flex:none;font:700 12px/1 var(--fm);letter-spacing:.08em;padding:7px 9px;border:1px solid var(--linia);border-radius:6px;color:var(--szary)}.jezyk:hover{border-color:var(--akcent);color:var(--akt)}
+.motyw{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--linia);border-radius:6px;background:none;color:var(--szary);cursor:pointer}.motyw:hover{border-color:var(--akcent);color:var(--akt)}
+.motyw svg{width:17px;height:17px}.motyw .s{display:none}[data-motyw="jasny"] .motyw .s{display:block}[data-motyw="jasny"] .motyw .k{display:none}
+.w{max-width:1180px;margin:0 auto;padding:0 20px}main.w{padding:28px 20px 60px}
+h1{font:800 clamp(32px,4.8vw,56px)/.95 var(--fh);text-transform:uppercase;margin:6px 0 10px}
+h2{font:800 22px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;margin:36px 0 12px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:2px;background:var(--linia)}
 h3{font:700 17px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;margin:22px 0 8px;color:var(--szary)}
 .pod{color:var(--szary);margin:0 0 18px}
-.karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
-.karta{background:var(--panel);border:1px solid var(--linia);border-radius:12px;padding:14px 18px}.karta .e{font:600 11px/1 var(--fh);letter-spacing:.16em;text-transform:uppercase;color:var(--szary)}
-.karta .v{font:700 21px/1.3 var(--fh)}
-.tw{overflow-x:auto;border:1px solid var(--linia);border-radius:14px;background:var(--panel)}
+.karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:16px 0}
+.karta{background:var(--panel);border-top:3px solid var(--akcent);padding:12px 18px}.karta .e{font:700 12px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary)}
+.karta .v{font:800 24px/1.3 var(--fh)}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--linia)}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
-th{text-align:left;font:600 11.5px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary);padding:12px 12px;background:var(--panel2);border-bottom:1px solid var(--linia);white-space:nowrap}
-td{padding:9px 12px;border-bottom:1px solid #22252c;vertical-align:top}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:#1b1e24}
-img.fl{height:.78em;width:auto;vertical-align:baseline;border-radius:2px;margin-right:3px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+th{text-align:left;font:700 12px/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary);padding:12px;background:var(--panel2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--linia);vertical-align:top}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--hover)}
+img.fl{height:.78em;width:auto;vertical-align:baseline;border-radius:2px;margin-right:3px;box-shadow:0 0 0 1px rgba(127,127,127,.35)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.mal{font-size:12.5px;color:var(--szary)}
-.czas{font-family:var(--fm);font-size:13px;color:#cfcac0;white-space:nowrap}
+.czas{font-family:var(--fm);font-size:13px;white-space:nowrap}
 .suma td{font-weight:700;background:var(--panel2)}
-.pd,.wolny{display:inline-block;border-radius:5px;padding:1px 7px;font:600 12px/1.6 var(--fh);letter-spacing:.06em;text-transform:uppercase}
-.pd{background:var(--akcent);color:#16130a}.wolny{background:var(--panel2);color:var(--szary)}
-.dr img.ik{width:18px;height:18px;flex:none}.stroje{float:right;display:flex;gap:4px;margin:0 0 8px 16px}.stroje figure{margin:0;text-align:center}.stroje img{width:120px;height:auto;display:block}.stroje figcaption{font-size:11px;color:#8b909a;text-transform:uppercase;letter-spacing:.08em}@media(max-width:640px){.stroje{float:none;margin:0 0 8px}.stroje img{width:96px}}
-.dr{display:inline-flex;align-items:center;gap:6px}.dr i{width:9px;height:9px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
-tr.nasz td{background:rgba(242,201,76,.045)}
-.szukaj{width:100%;max-width:420px;padding:11px 14px;border:1px solid var(--linia);border-radius:10px;font:500 15px var(--fn);margin:6px 0 14px;background:var(--panel);color:var(--tekst)}
+.pd,.wolny{display:inline-block;padding:1px 7px;font:700 12px/1.6 var(--fh);letter-spacing:.06em;text-transform:uppercase}
+.pd{background:var(--akcent);color:#111}.wolny{background:var(--panel2);color:var(--szary)}
+.dr img.ik{width:20px;height:20px;flex:none}.stroje{float:right;display:flex;gap:4px;margin:0 0 8px 16px}.stroje figure{margin:0;text-align:center}.stroje img{width:130px;height:auto;display:block}.stroje figcaption{font:700 11px var(--fh);color:var(--szary);text-transform:uppercase;letter-spacing:.1em}@media(max-width:640px){.stroje{float:none;margin:0 0 8px}.stroje img{width:96px}}
+.dr{display:inline-flex;align-items:center;gap:7px}.dr i{width:10px;height:10px;flex:none;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
+tr.nasz td{background:var(--nasz)}
+.szukaj{width:100%;max-width:420px;padding:11px 14px;border:1px solid var(--linia);font:500 15px var(--fn);margin:6px 0 14px;background:var(--panel);color:var(--tekst)}
 .szukaj:focus{outline:none;border-color:var(--akcent)}
-table.sort th{cursor:pointer}table.sort th:hover{color:var(--akcent)}.pusto{color:var(--szary);font-style:italic}
-details.etap{background:var(--panel);border:1px solid var(--linia);border-radius:12px;margin-bottom:8px}
-details.etap summary{padding:12px 16px;cursor:pointer;font:700 16px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase}
-details.etap[open] summary{border-bottom:1px solid var(--linia)}details.etap .tw{border:0;border-radius:0 0 12px 12px}
-.mies{font:800 28px/1 var(--fh);text-transform:uppercase;margin:34px 0 10px;color:var(--szary)}
-.kal{display:flex;flex-direction:column;gap:6px}
-.kal a,.kal div{display:grid;grid-template-columns:110px 70px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--linia);border-radius:12px;padding:11px 16px}
-.kal a:hover{border-color:#3a3e48}.kal .d{font:600 14px var(--fm);color:var(--szary)}.kal .k{font:700 12px/1 var(--fm);text-align:center;background:var(--panel2);border-radius:6px;padding:6px 4px;color:var(--akcent)}
-.kal b{font:700 17px/1.15 var(--fh);text-transform:uppercase}.kal .s{font-size:13px;color:var(--szary);text-align:right}.kal .s.ok{color:var(--ziel)}
+table.sort th{cursor:pointer}table.sort th:hover{color:var(--akt)}.pusto{color:var(--szary);font-style:italic}
+details.etap{background:var(--panel);border:1px solid var(--linia);margin-bottom:6px}
+details.etap summary{padding:12px 16px;cursor:pointer;font:700 17px/1 var(--fh);letter-spacing:.05em;text-transform:uppercase}
+details.etap[open] summary{border-bottom:1px solid var(--linia)}details.etap .tw{border:0}
+.mies{font:800 30px/1 var(--fh);text-transform:uppercase;margin:34px 0 10px;color:var(--szary)}
+.kal{display:flex;flex-direction:column;gap:4px}
+.kal a,.kal div{display:grid;grid-template-columns:110px 70px 1fr auto;gap:14px;align-items:center;background:var(--panel);border-left:4px solid var(--linia);padding:11px 16px}
+.kal a{border-left-color:var(--akcent)}.kal a:hover{background:var(--hover)}.kal .d{font:600 14px var(--fm);color:var(--szary)}.kal .k{font:700 12px/1 var(--fm);text-align:center;background:var(--panel2);padding:6px 4px;color:var(--akt)}
+.kal b{font:700 18px/1.15 var(--fh);text-transform:uppercase}.kal .s{font-size:13px;color:var(--szary);text-align:right}.kal .s.ok{color:var(--ziel)}
 .kal .przyszly{opacity:.75}
-footer{border-top:1px solid #1f2127;color:#5d5a55;font-size:13px;padding:24px 20px 36px}
-@media(max-width:640px){td,th{padding:7px 6px;font-size:13.5px}.ukryj{display:none}.kal a,.kal div{grid-template-columns:62px 1fr}.kal .k{display:none}.kal .s{grid-column:2;text-align:left}}
+.koszulki{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 26px}
+.ksz{display:flex;gap:12px;align-items:center;padding:14px 16px;min-height:104px;clip-path:polygon(0 0,100% 0,95% 100%,0 100%);color:#111}
+.ksz svg,.ksz img{width:50px;height:50px;flex:none}.ksz .t{min-width:0;padding:3px 10px 3px 6px}
+.ksz .e,.ksz .v{display:block}.ksz .e{font:700 12px/1.15 var(--fh);letter-spacing:.12em;text-transform:uppercase;opacity:.85}.ksz b{display:block;font:800 19px/1.05 var(--fh);text-transform:uppercase;margin:3px 0}.ksz .v{font:600 13px/1.3 var(--fn)}
+.ksz.zolta{background:#ffd400}.ksz.zielona{background:#14a44d;color:#fff}.ksz.biala{background:#fff;box-shadow:inset 0 0 0 2px var(--linia)}
+.ksz.grochy{background:radial-gradient(circle,#e2231a 4px,transparent 4.5px) 0 0/22px 22px,#fff;box-shadow:inset 0 0 0 2px var(--linia)}.ksz.grochy .t{background:rgba(255,255,255,.9)}
+.glowna{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:30px;align-items:start}
+.wieza{display:flex;flex-direction:column;gap:4px}
+.wieza a{display:grid;grid-template-columns:48px 44px minmax(0,1fr) auto 80px;align-items:center;min-height:50px;background:var(--panel);color:var(--tekst)}
+.wieza a:hover{background:var(--hover);color:var(--tekst)}
+.wieza .p{align-self:stretch;display:grid;place-items:center;background:var(--panel2);font:800 23px var(--fh)}.wieza a:first-child .p{background:var(--akcent);color:#111}
+.wieza img,.wieza svg{width:30px;height:30px;justify-self:center}.wieza i{width:14px;height:14px;justify-self:center}
+.wieza .n{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding:4px 0;min-width:0}.wieza .n b{font:700 20px/1.1 var(--fh);text-transform:uppercase;letter-spacing:.02em}.wieza .n span{font-size:13px;color:var(--szary)}
+.wieza .pk{font:800 23px var(--fh);text-align:right}.wieza .s{font:600 15px var(--fh);color:var(--szary);text-align:right;padding-right:14px}
+.boczna{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);padding:16px 20px}.box.ak{border-top:4px solid var(--akcent)}
+.box .e{margin:0;font:700 13px/1.2 var(--fh);letter-spacing:.15em;text-transform:uppercase;color:var(--akt)}.box h3{margin:6px 0 2px;color:var(--tekst);font:800 30px/1 var(--fh)}
+.box ul{list-style:none;margin:6px 0 0;padding:0}.box li{padding:7px 0;border-top:1px solid var(--linia)}.box li b{font:700 16px/1.2 var(--fh);text-transform:uppercase}
+.belka{display:flex;justify-content:space-between;align-items:center;background:var(--akcent);color:#111;padding:14px 20px;font:800 20px var(--fh);text-transform:uppercase;letter-spacing:.04em}.belka:hover{color:#111;filter:brightness(1.05)}
+footer{border-top:1px solid var(--linia);color:var(--szary);font-size:13px;padding:24px 20px 36px}
+@media(max-width:900px){.koszulki{grid-template-columns:repeat(2,minmax(0,1fr))}.glowna{grid-template-columns:1fr}}
+@media(max-width:640px){td,th{padding:7px 6px;font-size:13.5px}.ukryj{display:none}.kal a,.kal div{grid-template-columns:62px 1fr}.kal .k{display:none}.kal .s{grid-column:2;text-align:left}
+header .w{flex-wrap:wrap;height:auto;padding-top:9px;padding-bottom:4px;row-gap:4px}nav{order:5;width:100%}
+.koszulki{grid-template-columns:1fr}.wieza a{grid-template-columns:40px 38px minmax(0,1fr) auto 0}.wieza .s{display:none}.wieza .n b{font-size:17px}.logo{font-size:19px}}
 """
 
 JS = """
@@ -276,8 +301,57 @@ document.querySelectorAll('table.sort').forEach(function(t){t.querySelectorAll('
 var b=t.tBodies[0],rs=[].slice.call(b.rows),num=th.classList.contains('n'),kier=th.dataset.k=th.dataset.k==='1'?'-1':'1';
 rs.sort(function(a,c){var x=a.cells[i].dataset.v||a.cells[i].innerText,y=c.cells[i].dataset.v||c.cells[i].innerText;
 if(num){x=parseFloat(x)||0;y=parseFloat(y)||0;return (x-y)*kier}return x.localeCompare(y,'pl')*kier});rs.forEach(function(r){b.appendChild(r)})})})});
+document.querySelectorAll('.motyw').forEach(function(b){b.addEventListener('click',function(){var m=document.documentElement.dataset.motyw==='jasny'?'ciemny':'jasny';document.documentElement.dataset.motyw=m;try{localStorage.setItem('pd_motyw',m)}catch(e){}})});
 document.querySelectorAll('a.jezyk').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('pd_jezyk',a.dataset.j)}catch(e){}})});
 """
+
+
+MIES_PELNE = (['', 'styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'],
+              ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'])
+
+
+def policz_koszulki(wg, arch, ranking, pkt_druz, sklady):
+    """Koszulki liderów gry: żółta (lider tabeli), zielona (najwięcej punktów w bieżącym miesiącu, a bez wyników
+    w nim - w ostatnim miesiącu z wynikami), grochy (najwięcej koszulek zdobytych w wyścigach etapowych: końcowa
+    generalna, punktowa, górska - liczy się drużyna, która zgłosiła tego kolarza), biała (punkty / suma kontraktów)."""
+    k = {}
+    if ranking and pkt_druz.get(ranking[0], 0) > 0:
+        k['zolta'] = {'druzyna': ranking[0], 'wartosc': pkt_druz[ranking[0]]}
+    mies = defaultdict(lambda: defaultdict(int))
+    for wid, rows in wg.items():
+        a = arch.get(wid)
+        if not a or not a.get('data'):
+            continue
+        for r in rows:
+            mies[(a['data'][0], a['data'][1])][r['druzyna']] += int(float(r['punkty'] or 0))
+    teraz = dt.date.today()
+    klucze = sorted((m for m in mies if any(v > 0 for v in mies[m].values())), reverse=True)
+    m = (teraz.year, teraz.month) if (teraz.year, teraz.month) in klucze else (klucze[0] if klucze else None)
+    if m:
+        d, v = max(mies[m].items(), key=lambda x: x[1])
+        k['zielona'] = {'druzyna': d, 'wartosc': v, 'miesiac': m[1]}
+    zdobyte = defaultdict(lambda: {'gc': 0, 'pkt': 0, 'gor': 0})
+    for wid, rows in wg.items():
+        a = arch.get(wid)
+        if not a or not a.get('etapowy') or not a.get('strony'):
+            continue
+        kto = {r['kolarz']: r['druzyna'] for r in rows if r.get('kolarz')}
+        for tab, pole in (('GC', 'gc'), ('Points', 'pkt'), ('KOM', 'gor')):
+            t = a['strony'][-1]['tabele'].get(tab) or []
+            if t and t[0].get('rnk') == '1' and t[0].get('slug') in kto:
+                zdobyte[kto[t[0]['slug']]][pole] += 1
+    if zdobyte:
+        d, z = max(zdobyte.items(), key=lambda x: (sum(x[1].values()), pkt_druz.get(x[0], 0)))
+        k['grochy'] = {'druzyna': d, 'wartosc': sum(z.values()), **z}
+    wsp = {}
+    for d, lst in sklady.items():
+        koszt = sum(float(x.get('kontrakt') or 0) for x in lst)
+        if koszt > 0 and pkt_druz.get(d, 0) > 0:
+            wsp[d] = pkt_druz[d] / koszt
+    if wsp:
+        d = max(wsp, key=wsp.get)
+        k['biala'] = {'druzyna': d, 'wartosc': round(wsp[d], 2)}
+    return k
 
 
 @functools.lru_cache(maxsize=None)
@@ -309,10 +383,11 @@ def strona(tytul, tresc, gleb=0):
     return f"""<!DOCTYPE html><html lang="{JEZ}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(tytul)} – Peloton Dynasty</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600&family=Archivo:ital,wght@1,900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{{document.documentElement.dataset.motyw=localStorage.getItem('pd_motyw')||(matchMedia('(prefers-color-scheme: light)').matches?'jasny':'ciemny')}}catch(e){{}}</script>
 <link rel="stylesheet" href="{A(gleb)}styl.css"></head><body>
-<header><div class="w"><a class="logo" href="{u}index.html"><i>PD</i>Peloton <span>Dynasty</span></a>
-<nav><a href="{u}index.html">{L('Tabela', 'Standings')}</a><a href="{u}kalendarz.html">{L('Kalendarz', 'Calendar')}</a><a href="{u}wyniki.html">{L('Wyniki', 'Results')}</a><a href="{u}kolarze.html">{L('Kolarze', 'Riders')}</a><a class="panel" href="https://panel.pelotondynasty.workers.dev/jezyk?l={JEZ}&amp;r=/">Panel ↗</a></nav><!--PRZELACZ--></div></header>
+<header><div class="w"><a class="logo" href="{u}index.html">PELOTON<span>DYNASTY</span></a>
+<nav><a href="{u}index.html">{L('Tabela', 'Standings')}</a><a href="{u}kalendarz.html">{L('Kalendarz', 'Calendar')}</a><a href="{u}wyniki.html">{L('Wyniki', 'Results')}</a><a href="{u}kolarze.html">{L('Kolarze', 'Riders')}</a><a class="panel" href="https://panel.pelotondynasty.workers.dev/jezyk?l={JEZ}&amp;r=/">Panel ↗</a></nav><!--PRZELACZ--><button class="motyw" type="button" aria-label="{L('Jasny / ciemny motyw', 'Light / dark theme')}" title="{L('Jasny / ciemny motyw', 'Light / dark theme')}"><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div></header>
 <main class="w">{tresc}</main>
 <footer class="w">Peloton Dynasty – {L('gra fantasy fanów kolarstwa', 'a fantasy game for cycling fans')}. {L('Aktualizacja', 'Updated')}: {teraz}.</footer><script src="{A(gleb)}skrypt.js"></script></body></html>"""
 
@@ -757,14 +832,62 @@ def main():
     zapisz('kalendarz.html', strona(L('Kalendarz', 'Calendar'), t))
 
     # ----- strona główna -----
-    w = [f'<tr><td class="n">{i}.</td><td>{link_d(d, 0)}<br><span class="mal">{E(gracze[d].get("menadzer", ""))}</span></td>'
-         f'<td class="n">{liczba(pkt_druz.get(d, 0))}</td><td class="n">{liczba(kasa.get(d, 0))} C</td>'
-         f'<td class="n">{len(sklady.get(d, []))}</td></tr>' for i, d in enumerate(ranking, 1)]
-    t = f'<h1>Peloton Dynasty</h1><p class="pod">{L("Sezon", "Season")} {E(sezon)}</p>'
-    t += f'<h2>{L("Tabela", "Standings")}</h2>' + tabela(['#', L('Drużyna', 'Team'), L('#Punkty', '#Points'), L('#Kasa', '#Cash'), L('#Kolarzy', '#Riders')], w, pusty=L('Brak drużyn w dane/gracze.csv.', 'No teams yet.'))
-    ost = [wid for wid in reversed(kolejnosc) if wid in wg][:8]
+    koszulki = policz_koszulki(wg, arch, ranking, pkt_druz, sklady)
+    info_d = {r['druzyna']: r for r in gra.czytaj('dane/druzyny_info.csv')}
+
+    def ikona(d, rozm=50):
+        if ident(d) in stroje:
+            return f'<img src="{A(0)}stroje/{ident(d)}_ikona.svg" alt="" width="{rozm}" height="{rozm}">'
+        c1 = info_d.get(d, {}).get('kolor1', '') or '#8892a6'
+        c2 = info_d.get(d, {}).get('kolor2', '') or '#ffffff'
+        c1, c2 = (x if re.fullmatch(r'#[0-9a-fA-F]{6}', x) else '#8892a6' for x in (c1, c2))
+        return (f'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4 20 7 27 4 37 11 33 18 29 15 29 36 11 36 11 15 7 18 3 11Z" fill="{c1}" stroke="#111" stroke-width="1.5"/>'
+                f'<path d="M11 19h18v5H11z" fill="{c2}"/></svg>')
+
+    OPIS_K = {'zolta': (L('Żółta · lider', 'Yellow · leader'), lambda k: L(f'{liczba(k["wartosc"])} pkt w sezonie', f'{liczba(k["wartosc"])} pts this season')),
+              'zielona': (L('Zielona · lider miesiąca', 'Green · leader of the month'), lambda k: L(f'+{liczba(k["wartosc"])} pkt · {MIES_PELNE[0][k["miesiac"]]}', f'+{liczba(k["wartosc"])} pts · {MIES_PELNE[1][k["miesiac"]]}')),
+              'grochy': (L('Grochy · król koszulek', 'Polka dots · jersey king'), lambda k: L(f'{k["wartosc"]} koszulek w wyścigach: {k["gc"]} GC, {k["pkt"]} pkt, {k["gor"]} górskie', f'{k["wartosc"]} race jerseys: {k["gc"]} GC, {k["pkt"]} points, {k["gor"]} mountains')),
+              'biala': (L('Biała · łowca okazji', 'White · bargain hunter'), lambda k: L(f'{liczba(k["wartosc"], 2)} pkt za każdy 1 C', f'{liczba(k["wartosc"], 2)} pts per 1 C spent'))}
+    t = '<div class="koszulki">'
+    for kl in ('zolta', 'zielona', 'grochy', 'biala'):
+        k = koszulki.get(kl)
+        tytul, opis = OPIS_K[kl]
+        if k:
+            t += (f'<a class="ksz {kl}" href="druzyna/{ident(k["druzyna"])}.html">{ikona(k["druzyna"])}<span class="t"><span class="e">{tytul}</span>'
+                  f'<b>{E(k["druzyna"])}</b><span class="v">{E(opis(k))}</span></span></a>')
+        else:
+            t += (f'<div class="ksz {kl}">{ikona("")}<span class="t"><span class="e">{tytul}</span><b>—</b>'
+                  f'<span class="v">{L("po pierwszych wynikach", "after the first results")}</span></span></div>')
+    t += '</div><div class="glowna"><section>'
+    t += f'<h1>{L("Klasyfikacja drużyn", "Team standings")}</h1><p class="pod">{L("Sezon", "Season")} {E(sezon)} · {L("po", "after")} {len(wg)} {L("wyścigach", "races")}</p>'
+    lider_pkt = pkt_druz.get(ranking[0], 0) if ranking else 0
+    if ranking:
+        t += '<div class="wieza">' + ''.join(
+            f'<a href="druzyna/{ident(d)}.html"><span class="p">{i}</span>{ikona(d, 30)}<span class="n"><b>{E(d)}</b><span>{E(gracze[d].get("menadzer", ""))}</span></span>'
+            f'<span class="pk">{liczba(pkt_druz.get(d, 0))}</span><span class="s">{L("lider", "leader") if i == 1 else "−" + liczba(lider_pkt - pkt_druz.get(d, 0))}</span></a>'
+            for i, d in enumerate(ranking, 1)) + '</div>'
+    else:
+        t += f'<p class="pusto">{L("Brak drużyn.", "No teams yet.")}</p>'
+    t += '</section><aside class="boczna">'
+    dzis = dt.date.today().isoformat()
+    nast = next((r for r in sorted(gra.czytaj('dane/kalendarz.csv'), key=lambda r: r['data_startu']) if r['data_startu'] >= dzis), None)
+    if nast:
+        za = (dt.date.fromisoformat(nast['data_startu']) - dt.date.today()).days
+        kiedy = L('dziś', 'today') if za == 0 else L(f'za {za} dni', f'in {za} days') if za > 1 else L('jutro', 'tomorrow')
+        t += (f'<div class="box ak"><p class="e">{L("Następny start", "Next start")} · {kiedy}</p><h3>{E(re.sub(r" 20\d\d$", "", nast["wyscig"]))}</h3>'
+              f'<p class="mal">{E(nast["kategoria"])} · {data_txt(tuple(int(x) for x in nast["data_startu"].split("-")))} · {L("zgłoszenia do 12:00 w dniu startu", "entries close 12:00 (Polish time) on the start day")}</p></div>')
+    ost = [wid for wid in reversed(kolejnosc) if wid in wg][:5]
     if ost:
-        t += f'<h2>{L("Ostatnie wyścigi", "Latest races")}</h2><ul>' + ''.join(f'<li>{link_w(wid, 0)}</li>' for wid in ost) + '</ul>'
+        t += f'<div class="box"><p class="e" style="color:var(--szary)">{L("Ostatnie wyścigi", "Latest races")}</p><ul>'
+        for wid in ost:
+            sumy = defaultdict(int)
+            for x in wg[wid]:
+                sumy[x['druzyna']] += int(float(x['punkty'] or 0))
+            najl = max(sumy.items(), key=lambda x: x[1]) if sumy else None
+            t += (f'<li><a href="wyscig/{wid}.html"><b>{E(arch[wid]["nazwa"] if wid in arch else wid)}</b></a><br><span class="mal">'
+                  + (f'{E(najl[0])} · {najl[1]} {L("pkt", "pts")}' if najl and najl[1] else L('bez punktów', 'no points')) + '</span></li>')
+        t += '</ul></div>'
+    t += f'<a class="belka" href="https://panel.pelotondynasty.workers.dev/jezyk?l={JEZ}&amp;r=/licytacje">{L("Licytacje na żywo", "Live auctions")} <span>▸</span></a></aside></div>'
     if JEZ == 'pl':  # pierwsza wizyta z nie-polskiej przeglądarki -> wersja angielska
         t += '<script>try{if(!localStorage.getItem("pd_jezyk")&&!/^pl/i.test(navigator.language||""))location.replace("en/")}catch(e){}</script>'
     zapisz('index.html', strona(L('Tabela', 'Standings'), t))
@@ -793,6 +916,7 @@ def main():
     dane['zasady']['okno_w_sezonie'] = bool(c.get('gra', 'okno', fallback='').strip())
     dane['zasady']['testy'] = c.get('gra', 'testy', fallback='nie').strip().lower() in ('tak', '1', 'true')
     dane['zasady']['jezyk_discord'] = jezyk.jezyk()
+    dane['koszulki'] = koszulki
     # trwające licytacje (stan startowy; przebicia z panelu dolicza panel, zapisuje licytacje.py)
     dane['licytacje'] = [{'klucz': f"{r['slug']}|{r['start']}", 'slug': r['slug'], 'pd': gra.pd(r['slug']), 'kolarz': r['kolarz'],
                           'kraj': kraj_info(wart.get(r['slug'], {}).get('kraj', ''))[0],
