@@ -286,6 +286,17 @@ details.etap[open] summary{border-bottom:1px solid var(--linia)}details.etap .tw
 .box .e{margin:0;font:700 13px/1.2 var(--fh);letter-spacing:.15em;text-transform:uppercase;color:var(--akt)}.box h3{margin:6px 0 2px;color:var(--tekst);font:800 30px/1 var(--fh)}
 .box ul{list-style:none;margin:6px 0 0;padding:0}.box li{padding:7px 0;border-top:1px solid var(--linia)}.box li b{font:700 16px/1.2 var(--fh);text-transform:uppercase}
 .belka{display:flex;justify-content:space-between;align-items:center;background:var(--akcent);color:#111;padding:14px 20px;font:800 20px var(--fh);text-transform:uppercase;letter-spacing:.04em}.belka:hover{color:#111;filter:brightness(1.05)}
+.regulamin{display:grid;grid-template-columns:230px minmax(0,1fr);gap:34px;align-items:start}
+.spis{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 100px);overflow:auto;font-size:13.5px}
+.spis b{font:700 13px var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--szary);margin-bottom:6px}.spis a{color:var(--szary);padding:4px 8px;border-left:2px solid var(--linia)}.spis a:hover{color:var(--tekst);border-left-color:var(--akcent)}
+.regulamin article{max-width:780px;font-size:16px;line-height:1.65}.regulamin article p{margin:0 0 12px}.regulamin article ul{margin:0 0 14px;padding-left:22px}.regulamin article li{margin:3px 0}
+.regulamin article h2{scroll-margin-top:84px}.regulamin article p[id]{scroll-margin-top:84px}.regulamin .nr{font:800 15px var(--fh);color:var(--akt);margin-right:4px}
+.regulamin .tw{margin:6px 0 16px}.regulamin td{vertical-align:top}.wzor{font:600 15px var(--fm);background:var(--panel);border-left:4px solid var(--akcent);padding:12px 16px;overflow-x:auto}
+.pml{list-style:none;padding:0;margin:10px 0 0}.pml li{display:flex;align-items:center;gap:8px;margin:5px 0}.sez{margin-top:26px}
+.pm{width:14px;height:14px;flex:none;border:1px solid var(--linia);border-radius:3px}.pm.zolta{background:#ffd400}.pm.zielona{background:#3ddc84}.pm.biala{background:#fff}
+.pm.grochy{background:#fff radial-gradient(circle,#e3262f 32%,transparent 34%) 0 0/7px 7px}
+.regulamin code{font:13.5px var(--fm);background:var(--panel2);padding:1px 5px}
+@media(max-width:900px){.regulamin{grid-template-columns:minmax(0,1fr)}.spis{position:static;max-height:none;flex-direction:row;flex-wrap:wrap}.spis b{width:100%}.spis a{border:1px solid var(--linia)}}
 footer{border-top:1px solid var(--linia);color:var(--szary);font-size:13px;padding:24px 20px 36px}
 @media(max-width:900px){.koszulki{grid-template-columns:repeat(2,minmax(0,1fr))}.glowna{grid-template-columns:1fr}}
 @media(max-width:640px){td,th{padding:7px 6px;font-size:13.5px}.ukryj{display:none}.kal a,.kal div{grid-template-columns:62px 1fr}.kal .k{display:none}.kal .s{grid-column:2;text-align:left}
@@ -310,28 +321,111 @@ MIES_PELNE = (['', 'styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec',
               ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'])
 
 
-def policz_koszulki(wg, arch, ranking, pkt_druz, sklady):
-    """Koszulki liderów gry: żółta (lider tabeli), zielona (najwięcej punktów w bieżącym miesiącu, a bez wyników
-    w nim - w ostatnim miesiącu z wynikami), grochy (najwięcej koszulek zdobytych w wyścigach etapowych: końcowa
-    generalna, punktowa, górska - liczy się drużyna, która zgłosiła tego kolarza), biała (punkty / suma kontraktów)."""
-    k = {}
-    if ranking and pkt_druz.get(ranking[0], 0) > 0:
-        k['zolta'] = {'druzyna': ranking[0], 'wartosc': pkt_druz[ranking[0]]}
+def md_na_html(tekst):
+    """Prosty markdown regulaminu (dane/regulamin_pl.md / _en.md): nagłówki #/##, akapity, listy "- " (wcięcie 2 spacje),
+    tabele |...|, wzory $$...$$, **pogrubienie**, `kod`. Akapit "4.2 ..." dostaje kotwicę #p4-2, rozdział "## 4." -> #r4."""
+    def inl(s):
+        s = E(s)
+        s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+        return re.sub(r'`(.+?)`', r'<code>\1</code>', s)
+    out, spis, lista, tab = [], [], 0, None
+
+    def zamknij_liste(do=0):
+        nonlocal lista
+        while lista > do:
+            out.append('</ul>')
+            lista -= 1
+
+    def zamknij_tabele():
+        nonlocal tab
+        if tab is not None:
+            out.append('<div class="tw"><table><thead><tr>' + ''.join(f'<th>{inl(c)}</th>' for c in tab[0]) + '</tr></thead><tbody>'
+                       + ''.join('<tr>' + ''.join(f'<td>{inl(c)}</td>' for c in w) + '</tr>' for w in tab[1:]) + '</tbody></table></div>')
+            tab = None
+    for linia in tekst.splitlines():
+        s = linia.rstrip()
+        if s.startswith('|'):
+            zamknij_liste()
+            kom = [c.strip() for c in s.strip('|').split('|')]
+            if all(re.fullmatch(r'-+', c) for c in kom):
+                continue
+            tab = (tab or []) + [kom]
+            continue
+        zamknij_tabele()
+        m = re.match(r'^( *)- (.*)$', s)
+        if m:
+            poz = len(m.group(1)) // 2 + 1
+            if poz > lista:
+                while lista < poz:
+                    out.append('<ul>')
+                    lista += 1
+            else:
+                zamknij_liste(poz)
+            out.append(f'<li>{inl(m.group(2))}</li>')
+            continue
+        if not s.strip():
+            continue
+        zamknij_liste()
+        if s.startswith('## '):
+            t = s[3:]
+            nr = re.match(r'(\d+)\.', t)
+            kotw = f'r{nr.group(1)}' if nr else 'z' + str(len(spis))
+            spis.append((kotw, t))
+            out.append(f'<h2 id="{kotw}">{inl(t)}</h2>')
+        elif s.startswith('# '):
+            out.append(f'<h1>{inl(s[2:])}</h1>')
+        elif s.startswith('$$'):
+            out.append(f'<p class="wzor">{E(s.strip("$ "))}</p>')
+        else:
+            m = re.match(r'^(\d+)\.(\d+) (.*)$', s)
+            if m:
+                out.append(f'<p id="p{m.group(1)}-{m.group(2)}"><a class="nr" href="#p{m.group(1)}-{m.group(2)}">{m.group(1)}.{m.group(2)}</a> {inl(m.group(3))}</p>')
+            else:
+                out.append(f'<p>{inl(s)}</p>')
+    zamknij_liste()
+    zamknij_tabele()
+    return '\n'.join(out), spis
+
+
+def policz_koszulki(wg, arch, ksiega, hist, sklady, rok, biezacy=True):
+    """Koszulki liderów sezonu `rok` (każdy sezon liczy się od nowa): żółta (lider tabeli), zielona (najwięcej
+    punktów w miesiącu; w bieżącym sezonie - bieżący miesiąc, a bez wyników w nim ostatni z wynikami), grochy
+    (najwięcej koszulek zdobytych w wyścigach etapowych: końcowa generalna, punktowa, górska - liczy się drużyna,
+    która zgłosiła kolarza), biała (punkty / suma kontraktów podpisanych w sezonie, także kolarzy już sprzedanych
+    lub zwolnionych). Dodatkowo 'miesiace': [(miesiac, druzyna, pkt)] - zwycięzcy wszystkich miesięcy sezonu."""
+    rok = int(rok)
+    pkt = gra.punkty_sezonu(rok, ksiega)
+    k = {'pkt': pkt}
+    ranking = sorted(pkt, key=lambda d: (-pkt[d], d))
+    if ranking and pkt[ranking[0]] > 0:
+        k['zolta'] = {'druzyna': ranking[0], 'wartosc': pkt[ranking[0]]}
+    k['ranking'] = ranking
+
+    def rok_w(wid):
+        a = arch.get(wid)
+        return gra.rok_wyscigu(wid) or (a['data'][0] if a and a.get('data') else None)
+    wg_s = {wid: rows for wid, rows in wg.items() if rok_w(wid) == rok}
+
     mies = defaultdict(lambda: defaultdict(int))
-    for wid, rows in wg.items():
+    for wid, rows in wg_s.items():
         a = arch.get(wid)
         if not a or not a.get('data'):
             continue
         for r in rows:
-            mies[(a['data'][0], a['data'][1])][r['druzyna']] += int(float(r['punkty'] or 0))
-    teraz = dt.date.today()
-    klucze = sorted((m for m in mies if any(v > 0 for v in mies[m].values())), reverse=True)
-    m = (teraz.year, teraz.month) if (teraz.year, teraz.month) in klucze else (klucze[0] if klucze else None)
-    if m:
-        d, v = max(mies[m].items(), key=lambda x: x[1])
-        k['zielona'] = {'druzyna': d, 'wartosc': v, 'miesiac': m[1]}
+            mies[a['data'][1]][r['druzyna']] += int(float(r['punkty'] or 0))
+    k['miesiace'] = []
+    for m in sorted(mies):
+        d, v = max(mies[m].items(), key=lambda x: (x[1], -ranking.index(x[0]) if x[0] in ranking else -999))
+        if v > 0:
+            k['miesiace'].append((m, d, v))
+    if k['miesiace']:
+        teraz = dt.date.today()
+        akt = [x for x in k['miesiace'] if biezacy and teraz.year == rok and x[0] == teraz.month]
+        m, d, v = (akt or k['miesiace'])[-1]
+        k['zielona'] = {'druzyna': d, 'wartosc': v, 'miesiac': m}
+
     zdobyte = defaultdict(lambda: {'gc': 0, 'pkt': 0, 'gor': 0})
-    for wid, rows in wg.items():
+    for wid, rows in wg_s.items():
         a = arch.get(wid)
         if not a or not a.get('etapowy') or not a.get('strony'):
             continue
@@ -341,20 +435,25 @@ def policz_koszulki(wg, arch, ranking, pkt_druz, sklady):
             if t and t[0].get('rnk') == '1' and t[0].get('slug') in kto:
                 zdobyte[kto[t[0]['slug']]][pole] += 1
     if zdobyte:
-        d, z = max(zdobyte.items(), key=lambda x: (sum(x[1].values()), pkt_druz.get(x[0], 0)))
+        d, z = max(zdobyte.items(), key=lambda x: (sum(x[1].values()), pkt.get(x[0], 0)))
         k['grochy'] = {'druzyna': d, 'wartosc': sum(z.values()), **z}
+
+    od, do = gra.okno_sezonu(rok, ksiega)
+    wydane = defaultdict(float)
+    for r in hist:
+        if r.get('do') and (r.get('kontrakt') or '').strip() and od <= (r.get('data') or '') <= do:
+            wydane[r['do']] += float(r['kontrakt'])
     wsp = {}
-    for d, lst in sklady.items():
-        koszt = sum(float(x.get('kontrakt') or 0) for x in lst)
-        if koszt > 0 and pkt_druz.get(d, 0) > 0:
-            wsp[d] = pkt_druz[d] / koszt
+    for d in set(pkt) | set(wydane):
+        koszt = wydane.get(d) or (sum(float(x.get('kontrakt') or 0) for x in sklady.get(d, [])) if biezacy else 0)
+        if koszt > 0 and pkt.get(d, 0) > 0:
+            wsp[d] = pkt[d] / koszt
     if wsp:
         d = max(wsp, key=wsp.get)
         k['biala'] = {'druzyna': d, 'wartosc': round(wsp[d], 2)}
     return k
 
 
-@functools.lru_cache(maxsize=None)
 def rysuj_stroje():
     """Kody strojów z kreatora (dane/druzyny_info.csv, kolumna stroj) -> strona/stroje/*.svg.
     Potrzebny Node.js (jest na GitHubie). Bez niego strona pokazuje kolorowe kwadraciki zamiast koszulek."""
@@ -387,7 +486,7 @@ def strona(tytul, tresc, gleb=0):
 <script>try{{document.documentElement.dataset.motyw=localStorage.getItem('pd_motyw')||(matchMedia('(prefers-color-scheme: light)').matches?'jasny':'ciemny')}}catch(e){{}}</script>
 <link rel="stylesheet" href="{A(gleb)}styl.css"></head><body>
 <header><div class="w"><a class="logo" href="{u}index.html">PELOTON<span>DYNASTY</span></a>
-<nav><a href="{u}index.html">{L('Tabela', 'Standings')}</a><a href="{u}kalendarz.html">{L('Kalendarz', 'Calendar')}</a><a href="{u}wyniki.html">{L('Wyniki', 'Results')}</a><a href="{u}kolarze.html">{L('Kolarze', 'Riders')}</a><a class="panel" href="https://panel.pelotondynasty.workers.dev/jezyk?l={JEZ}&amp;r=/">Panel ↗</a></nav><!--PRZELACZ--><button class="motyw" type="button" aria-label="{L('Jasny / ciemny motyw', 'Light / dark theme')}" title="{L('Jasny / ciemny motyw', 'Light / dark theme')}"><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div></header>
+<nav><a href="{u}index.html">{L('Tabela', 'Standings')}</a><a href="{u}kalendarz.html">{L('Kalendarz', 'Calendar')}</a><a href="{u}wyniki.html">{L('Wyniki', 'Results')}</a><a href="{u}kolarze.html">{L('Kolarze', 'Riders')}</a><a href="{u}palmares.html">Palmares</a><a href="{u}regulamin.html">{L('Regulamin', 'Rules')}</a><a class="panel" href="https://panel.pelotondynasty.workers.dev/jezyk?l={JEZ}&amp;r=/">Panel ↗</a></nav><!--PRZELACZ--><button class="motyw" type="button" aria-label="{L('Jasny / ciemny motyw', 'Light / dark theme')}" title="{L('Jasny / ciemny motyw', 'Light / dark theme')}"><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div></header>
 <main class="w">{tresc}</main>
 <footer class="w">Peloton Dynasty – {L('gra fantasy fanów kolarstwa', 'a fantasy game for cycling fans')}. {L('Aktualizacja', 'Updated')}: {teraz}.</footer><script src="{A(gleb)}skrypt.js"></script></body></html>"""
 
@@ -545,10 +644,9 @@ def main():
         for r in rows:
             if r.get('kolarz'):
                 pkt_kolarza[r['kolarz']].append((wid, r['druzyna'], int(float(r['punkty'] or 0))))
-    pkt_druz = defaultdict(int)
+    # punkty liczą się w każdym sezonie od nowa (kasa przechodzi dalej)
+    pkt_druz = defaultdict(int, gra.punkty_sezonu(sezon, ksiega))
     kasa = gra.kasa()
-    for r in ksiega:
-        pkt_druz[r['druzyna']] += int(float(r['punkty'] or 0))
 
     def nazwa_wyscigu(wid):
         a = arch.get(wid)
@@ -832,7 +930,8 @@ def main():
     zapisz('kalendarz.html', strona(L('Kalendarz', 'Calendar'), t))
 
     # ----- strona główna -----
-    koszulki = policz_koszulki(wg, arch, ranking, pkt_druz, sklady)
+    koszulki = policz_koszulki(wg, arch, ksiega, hist, sklady, sezon)
+    wyscigi_sezonu = sum(1 for wid in wg if (gra.rok_wyscigu(wid) or (arch[wid]['data'][0] if wid in arch and arch[wid].get('data') else 0)) == int(sezon))
     info_d = {r['druzyna']: r for r in gra.czytaj('dane/druzyny_info.csv')}
 
     def ikona(d, rozm=50):
@@ -859,7 +958,7 @@ def main():
             t += (f'<div class="ksz {kl}">{ikona("")}<span class="t"><span class="e">{tytul}</span><b>—</b>'
                   f'<span class="v">{L("po pierwszych wynikach", "after the first results")}</span></span></div>')
     t += '</div><div class="glowna"><section>'
-    t += f'<h1>{L("Klasyfikacja drużyn", "Team standings")}</h1><p class="pod">{L("Sezon", "Season")} {E(sezon)} · {L("po", "after")} {len(wg)} {L("wyścigach", "races")}</p>'
+    t += f'<h1>{L("Klasyfikacja drużyn", "Team standings")}</h1><p class="pod">{L("Sezon", "Season")} {E(sezon)} · {L("po", "after")} {wyscigi_sezonu} {L("wyścigach", "races")}</p>'
     lider_pkt = pkt_druz.get(ranking[0], 0) if ranking else 0
     if ranking:
         t += '<div class="wieza">' + ''.join(
@@ -892,6 +991,61 @@ def main():
         t += '<script>try{if(!localStorage.getItem("pd_jezyk")&&!/^pl/i.test(navigator.language||""))location.replace("en/")}catch(e){}</script>'
     zapisz('index.html', strona(L('Tabela', 'Standings'), t))
 
+    # ----- palmares: osiągnięcia z zakończonych sezonów -----
+    zakonczone = [rk for rk in gra.lata_z_punktami(ksiega) if rk < int(sezon)]
+    hall = defaultdict(lambda: defaultdict(int))
+    sezony_html = ''
+
+    def nazwa_d(d):
+        return link_d(d, 0) if d in gracze else E(d)
+    for rk in reversed(zakonczone):
+        ks = policz_koszulki(wg, arch, ksiega, hist, sklady, rk, biezacy=False)
+        rnk, pk = ks['ranking'], ks['pkt']
+        for i, d in enumerate(rnk[:3]):
+            hall[d]['podium'] += 1
+            if i == 0:
+                hall[d]['tytul'] += 1
+        for d in rnk:
+            hall[d]['pkt'] += pk[d]
+            hall[d]['sezony'] += 1
+        for kl in ('zolta', 'grochy', 'biala'):
+            if ks.get(kl):
+                hall[ks[kl]['druzyna']][kl] += 1
+        for _, d, _ in ks['miesiace']:
+            hall[d]['zielona'] += 1
+        wiersze = [f'<tr><td class="n">{i}.</td><td>{nazwa_d(d)}</td><td class="n">{liczba(pk[d])}</td></tr>' for i, d in enumerate(rnk[:3], 1)]
+        kosz = []
+        if ks.get('zolta'):
+            kosz.append(f'<li><span class="pm zolta"></span>{L("Żółta (mistrz)", "Yellow (champion)")}: {nazwa_d(ks["zolta"]["druzyna"])}</li>')
+        for m, d, v in ks['miesiace']:
+            kosz.append(f'<li><span class="pm zielona"></span>{L("Zielona", "Green")} · {MIES_PELNE[0 if JEZ == "pl" else 1][m]}: {nazwa_d(d)} ({liczba(v)} {L("pkt", "pts")})</li>')
+        if ks.get('grochy'):
+            kosz.append(f'<li><span class="pm grochy"></span>{L("Grochy", "Polka dots")}: {nazwa_d(ks["grochy"]["druzyna"])} ({ks["grochy"]["wartosc"]})</li>')
+        if ks.get('biala'):
+            kosz.append(f'<li><span class="pm biala"></span>{L("Biała", "White")}: {nazwa_d(ks["biala"]["druzyna"])} ({liczba(ks["biala"]["wartosc"], 2)} {L("pkt za 1 C", "pts per 1 C")})</li>')
+        sezony_html += (f'<section class="sez"><h2>{L("Sezon", "Season")} {rk}</h2>'
+                        + tabela(['#', L('Drużyna', 'Team'), L('#Punkty', '#Points')], wiersze)
+                        + '<ul class="pml">' + ''.join(kosz) + '</ul></section>')
+    t = f'<h1>Palmares</h1><p class="pod">{L("Osiągnięcia drużyn ze wszystkich zakończonych sezonów. Każdy sezon liczy się od nowa – tu zostaje historia.", "Team achievements from all completed seasons. Every season starts from zero – the history stays here.")}</p>'
+    if hall:
+        kol = sorted(hall, key=lambda d: (-hall[d]['tytul'], -hall[d]['podium'], -hall[d]['zolta'] - hall[d]['grochy'] - hall[d]['biala'] - hall[d]['zielona'], -hall[d]['pkt'], d))
+        t += f'<h2>{L("Tabela wszech czasów", "All-time table")}</h2>' + tabela(
+            ['#', L('Drużyna', 'Team'), L('#Tytuły', '#Titles'), L('#Podia', '#Podiums'), L('#Zielone', '#Green'), L('#Grochy', '#Polka'), L('#Białe', '#White'), L('~#Sezony', '~#Seasons'), L('#Punkty', '#Points')],
+            [f'<tr><td class="n">{i}.</td><td>{nazwa_d(d)}</td>' + ''.join(f'<td class="n{" ukryj" if x == "sezony" else ""}">{liczba(hall[d][x])}</td>' for x in ('tytul', 'podium', 'zielona', 'grochy', 'biala', 'sezony', 'pkt')) + '</tr>'
+             for i, d in enumerate(kol, 1)]) + sezony_html
+    else:
+        t += f'<p class="pusto">{L("Pierwszy sezon jeszcze trwa. Po jego zakończeniu pojawią się tu mistrz, podium i zdobywcy koszulek.", "The first season is still running. When it ends, the champion, podium and jersey winners will appear here.")}</p>'
+    zapisz('palmares.html', strona('Palmares', t))
+
+    # ----- regulamin (dane/regulamin_pl.md, dane/regulamin_en.md) -----
+    plik_reg = os.path.join(TU, 'dane', f'regulamin_{JEZ}.md')
+    if os.path.exists(plik_reg):
+        with open(plik_reg, encoding='utf-8') as f:
+            tresc_reg, spis = md_na_html(f.read())
+        t = ('<div class="regulamin"><aside class="spis" aria-label="' + L('Spis treści', 'Contents') + '"><b>' + L('Spis treści', 'Contents') + '</b>'
+             + ''.join(f'<a href="#{k}">{E(n)}</a>' for k, n in spis) + '</aside><article>' + tresc_reg + '</article></div>')
+        zapisz('regulamin.html', strona(L('Regulamin', 'Rules'), t))
+
     if JEZ != 'pl':
         print(f'English: {len(lista)} riders, {len(ranking)} teams.')
         return
@@ -916,7 +1070,7 @@ def main():
     dane['zasady']['okno_w_sezonie'] = bool(c.get('gra', 'okno', fallback='').strip())
     dane['zasady']['testy'] = c.get('gra', 'testy', fallback='nie').strip().lower() in ('tak', '1', 'true')
     dane['zasady']['jezyk_discord'] = jezyk.jezyk()
-    dane['koszulki'] = koszulki
+    dane['koszulki'] = {kl: v for kl, v in koszulki.items() if kl in ('zolta', 'zielona', 'grochy', 'biala')}
     # trwające licytacje (stan startowy; przebicia z panelu dolicza panel, zapisuje licytacje.py)
     dane['licytacje'] = [{'klucz': f"{r['slug']}|{r['start']}", 'slug': r['slug'], 'pd': gra.pd(r['slug']), 'kolarz': r['kolarz'],
                           'kraj': kraj_info(wart.get(r['slug'], {}).get('kraj', ''))[0],

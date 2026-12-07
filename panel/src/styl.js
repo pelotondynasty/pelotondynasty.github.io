@@ -171,4 +171,7 @@ header.gora .w{max-width:1340px}
 .ksz.zolta{background:#ffd400}.ksz.zielona{background:#14a44d;color:#fff}.ksz.zielona:hover{color:#fff}.ksz.biala{background:#fff;box-shadow:inset 0 0 0 2px var(--linia)}
 .ksz.grochy{background:radial-gradient(circle,#e2231a 4px,transparent 4.5px) 0 0/22px 22px,#fff;box-shadow:inset 0 0 0 2px var(--linia)}.ksz.grochy .t{background:rgba(255,255,255,.9)}
 @media(max-width:900px){.koszulki{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.koszulki{grid-template-columns:1fr}}
+.kroki{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:8px}
+.kroki li{display:flex;gap:18px;background:var(--panel);border-left:4px solid var(--akcent);padding:16px 20px}.kroki .nr{flex:none;display:grid;place-items:center;width:44px;height:44px;background:var(--akcent);color:#111;font:800 24px var(--fh)}
+.kroki h2{margin:0 0 4px}.kroki h2::after{display:none}.kroki p{margin:0 0 6px;color:var(--tekst2)}
 `;

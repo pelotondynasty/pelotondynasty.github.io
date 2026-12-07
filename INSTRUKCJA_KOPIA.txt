@@ -4,7 +4,7 @@ KOPIA BAZY PANELU (Cloudflare D1 "peloton")
 Automat "Kopia bazy panelu" (.github/workflows/kopia.yml) co noc o 3:41 (czasu polskiego zimą)
 zapisuje do folderu kopie/ plik peloton-RRRR-MM-DD.sql.gz.enc. Trzyma 14 ostatnich.
 Pliki są zaszyfrowane, bo repozytorium jest publiczne, a w bazie są tajne rzeczy
-(zgłoszenia składów przed terminem, koperty ofert, przebicia).
+(koperty ofert przed terminem, skróty logowań do wykrywania multikont).
 
 Hasło: sekret KOPIA_HASLO na GitHubie. Jeśli go nie ustawisz, automat użyje SESJA_KLUCZ.
 Zalecane: ustaw osobne KOPIA_HASLO (Settings -> Secrets and variables -> Actions -> New repository secret)

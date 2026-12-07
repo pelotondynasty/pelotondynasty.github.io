@@ -1,5 +1,5 @@
 # Kopia bazy panelu (Cloudflare D1 "peloton") raz na dobę - zaszyfrowana, w folderze kopie/ (14 ostatnich).
-# Baza ma tajne dane (zgłoszenia składów przed terminem, koperty), a repozytorium jest publiczne, dlatego szyfrujemy.
+# Baza ma dane, których nie publikujemy (koperty ofert przed terminem, skróty logowań), a repozytorium jest publiczne - szyfrujemy.
 # Hasło: sekret KOPIA_HASLO, a bez niego SESJA_KLUCZ. Odszyfrowanie i przywrócenie: INSTRUKCJA_KOPIA.txt.
 name: Kopia bazy panelu
 

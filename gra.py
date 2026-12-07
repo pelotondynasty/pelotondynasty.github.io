@@ -185,6 +185,50 @@ def kasa(przed=None):
     return k
 
 
+# ---------- sezony (każdy sezon liczy się od nowa; kasa przechodzi dalej) ----------
+def rok_wyscigu(wid, data=''):
+    """Sezon wyścigu: rok z końcówki id (np. tour-de-france-2027), a bez niego rok z daty wpisu."""
+    kon = str(wid).rsplit('-', 1)[-1]
+    if kon.isdigit() and len(kon) == 4:
+        return int(kon)
+    return int(data[:4]) if str(data)[:4].isdigit() else None
+
+
+def punkty_sezonu(rok, ksiega=None):
+    """druzyna -> punkty zdobyte w wyścigach danego sezonu."""
+    pkt = {}
+    for r in ksiega if ksiega is not None else czytaj('stan/ksiega.csv'):
+        p = int(float(r.get('punkty') or 0))
+        if p and rok_wyscigu(r.get('wyscig', ''), r.get('data', '')) == int(rok):
+            pkt[r['druzyna']] = pkt.get(r['druzyna'], 0) + p
+    return pkt
+
+
+def lata_z_punktami(ksiega=None):
+    lata = set()
+    for r in ksiega if ksiega is not None else czytaj('stan/ksiega.csv'):
+        if int(float(r.get('punkty') or 0)):
+            rok = rok_wyscigu(r.get('wyscig', ''), r.get('data', ''))
+            if rok:
+                lata.add(rok)
+    return sorted(lata)
+
+
+def okno_sezonu(rok, ksiega=None):
+    """(od, do) dat ISO operacji należących do sezonu: od dnia po ostatnim rozliczeniu poprzedniego sezonu
+    (przedłużenia, oferty, licytacje, draft) do ostatniego rozliczenia tego sezonu włącznie."""
+    ks = ksiega if ksiega is not None else czytaj('stan/ksiega.csv')
+    def ostatnie(r_):
+        d = [r['data'] for r in ks if int(float(r.get('punkty') or 0))
+             and rok_wyscigu(r.get('wyscig', ''), r.get('data', '')) == r_]
+        return max(d) if d else ''
+    od = ostatnie(int(rok) - 1)
+    if od:
+        od = (dt.date.fromisoformat(od) + dt.timedelta(days=1)).isoformat()
+    trwa = int(rok) >= int(liczba('sezon', 2027))
+    return od, '9999-12-31' if trwa else (ostatnie(int(rok)) or '9999-12-31')
+
+
 def minus_od():
     """druzyna -> data, od której kasa jest nieprzerwanie poniżej zera (pkt 6.5); brak = nie jest na minusie."""
     k, od = {}, {}

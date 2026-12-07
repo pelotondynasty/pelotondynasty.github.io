@@ -239,7 +239,7 @@ function strona(env, s, tytul, tresc, { admin = false } = {}) {
 <style>${CSS}</style></head><body>
 <header class="gora"><div class="w"><a class="logo" href="/">PELOTON<span>DYNASTY</span></a><nav>${nav}</nav>${przelacz}<button class="motyw" type="button" aria-label="${L('Jasny / ciemny motyw', 'Light / dark theme')}" title="${L('Jasny / ciemny motyw', 'Light / dark theme')}" onclick="var m=document.documentElement.dataset.motyw==='jasny'?'ciemny':'jasny';document.documentElement.dataset.motyw=m;try{localStorage.setItem('pd_motyw',m)}catch(e){}"><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>${kto}</div></header>
 <main class="w">${tresc}</main>
-<footer class="w stopka">Peloton Dynasty · ${L('gra menadżerska na prawdziwych wynikach', 'a cycling manager game on real race results')} · <a href="${stronaGry(env)}">${L('strona gry', 'game website')}</a></footer>
+<footer class="w stopka">Peloton Dynasty · ${L('gra menadżerska na prawdziwych wynikach', 'a cycling manager game on real race results')} · <a href="/jak-grac">${L('jak grać', 'how to play')}</a> · <a href="${stronaGry(env)}regulamin.html">${L('regulamin', 'rules')}</a> · <a href="${stronaGry(env)}palmares.html">palmares</a> · <a href="${stronaGry(env)}">${L('strona gry', 'game website')}</a></footer>
 </body></html>`;
 }
 // strona gry w języku panelu (angielska wersja jest w /en/)
@@ -281,6 +281,7 @@ ${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">${L('Ok
   : `<div class="kafel wkrotce"><span class="etykieta">${L('Okno zamknięte', 'Window closed')}</span><strong>${L('Oferty w ciemno', 'Sealed bids')}</strong><span class="mal">${L('Termin kolejnego okna poda boss.', 'The boss will announce the next window.')}</span></div>`}
 ${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">${L('Bierzesz udział', 'You are bidding')}</span><strong>${L('Licytacje', 'Auctions')} →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} ${L('licytacji z Twoim udziałem.', 'auctions with your team.')}</span></a>`
   : `<a class="kafel" href="/licytacje"><span class="etykieta">${(dane.licytacje || []).length} ${L('trwa', 'running')}</span><strong>${L('Licytacje', 'Auctions')}</strong><span class="mal">${L('Podbij albo spasuj.', 'Raise or pass.')}</span></a>`}
+<a class="kafel" href="/jak-grac"><span class="etykieta">${L('Nowy w grze?', 'New here?')}</span><strong>${L('Jak grać', 'How to play')} →</strong><span class="mal">${L('5 kroków i najważniejsze zasady.', '5 steps and the key rules.')}</span></a>
 <a class="kafel" href="/zglos"><span class="etykieta">${L('Wyścigi', 'Races')}</span><strong>${L('Zgłoś skład', 'Race entries')}</strong><span class="mal">${L('Najbliższe wyścigi i zgłoszenia.', 'Upcoming races and your entries.')}</span></a>
 </div>`, { admin: jestAdminem(env, s) }));
 }
@@ -743,7 +744,36 @@ async function zglos(req, env, s, url) {
   if (!w) return html(strona(env, s, L('Zgłoś skład', 'Race entries'), komunikat('blad', L('Nie ma takiego wyścigu. <a href="/zglos">Wróć do listy</a>.', 'No such race. <a href="/zglos">Back to the list</a>.')), adm), 404);
   const z = await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=? AND discord_id=?').bind(wid, s.id).first();
   return html(strona(env, s, w[1], `<section class="powitanie">${PROFIL}<p class="nadtytul"><a href="/zglos">← ${L('Zgłoś skład', 'Race entries')}</a> · ${E(w[4])} · ${E(w[2])}</p><h1>${E(w[1])}</h1></section>`
-    + stronaFormularza(w, d, dane, z, E, poPolsku, env.STRONA_URL), adm));
+    + stronaFormularza(w, d, dane, z, E, poPolsku, env.STRONA_URL) + await zgloszeniaInnych(env, dane, wid, s.id), adm));
+}
+// pkt 9.9 / 14.3: zgłoszenia są jawne dla wszystkich menadżerów
+async function zgloszeniaInnych(env, dane, wid, ja) {
+  const r = (await env.DB.prepare('SELECT * FROM zgloszenia_skladu WHERE wyscig=? ORDER BY druzyna').bind(wid).all()).results || [];
+  const imie = {};
+  for (const d of Object.values(dane.druzyny || {})) for (const k of d.sklad || []) imie[k.slug] = k.kolarz;
+  const lista = (sl) => sl.map((x) => E(imie[x] || x)).join(', ');
+  const wiersze = r.filter((z) => z.discord_id !== ja).map((z) => {
+    const sk = JSON.parse(z.sklad || '[]'), rez = JSON.parse(z.rezerwa || '[]');
+    return `<tr><td><b>${E(z.druzyna)}</b>${z.priorytet ? ` <span class="status przyjeta">${L('priorytet', 'priority')}</span>` : ''}</td><td>${sk.length ? lista(sk) : '<span class="mal">—</span>'}${rez.length ? `<br><span class="mal">${L('rez.', 'res.')}: ${lista(rez)}</span>` : ''}</td><td class="mal">${E(poPolsku(z.czas))}</td></tr>`;
+  }).join('');
+  return `<h2>${L('Zgłoszenia innych drużyn', 'Other teams\' entries')} (${r.filter((z) => z.discord_id !== ja).length})</h2>
+<p class="mal">${L('Zgłoszenia są jawne (regulamin, pkt 9.9) – każdy widzi je przed terminem, także boss.', 'Entries are public (rules, 9.9) – everyone sees them before the deadline, the boss included.')}</p>
+${wiersze ? `<div class="tabela"><table><thead><tr><th>${L('Drużyna', 'Team')}</th><th>${L('Skład', 'Squad')}</th><th>${L('Zapisano', 'Saved')}</th></tr></thead><tbody>${wiersze}</tbody></table></div>` : `<p class="pusto">${L('Nikt inny jeszcze nie zgłosił składu.', 'No other team has entered yet.')}</p>`}`;
+}
+
+// ---------- jak grać ----------
+function jakGrac(env, s) {
+  const kroki = [
+    [L('Załóż drużynę', 'Create a team'), L('Wymyśl fikcyjną nazwę, trzyliterowy skrót i kraj, zaprojektuj strój w kreatorze (jeden na sezon). Boss sprawdza zgłoszenie – dostaniesz wiadomość na Discordzie.', 'Pick a fictional name, a three-letter code and a country, and design your kit in the kit creator (one per season). The boss reviews the application – you get a message on Discord.'), '/zaloz'],
+    [L('Kup kolarzy w ofertach w ciemno', 'Sign riders with sealed bids'), L('W oknie ofert wpisujesz kwoty przy wybranych kolarzach i pieczętujesz koszyk. Nikt nie zobaczy ofert przed terminem, nawet boss. Budżet: 25 000 C, oferta co najmniej cena wywoławcza, każdy kolarz kosztuje też 50 C opłaty za miejsce.', 'In the offer window you type amounts next to the riders you want and seal your cart. Nobody sees offers before the deadline, not even the boss. Budget: 25,000 C, an offer must be at least the reserve price, and every rider also costs a 50 C squad place fee.'), '/oferty'],
+    [L('Licytuj, gdy jest konkurencja', 'Bid when there is competition'), L('Jeśli kilku menadżerów chce tego samego kolarza i nikt nie ma wyraźnej przewagi, rusza licytacja: przebijasz o co najmniej 5% (min. 10 C) albo pasujesz. Przebicie w ostatnich 24 h przedłuża licytację o dobę.', 'If several managers want the same rider and nobody has a clear lead, an auction starts: you raise by at least 5% (min. 10 C) or pass. A raise in the last 24 h extends the auction by a day.'), '/licytacje'],
+    [L('Zgłaszaj skład przed wyścigami', 'Enter your squad before races'), L('Do 12:00 czasu polskiego w dniu startu: 7 kolarzy (w Wielkim Tourze 8) i do 3 rezerwowych. Bez zgłoszenia system wystawi Twoich najcenniejszych kolarzy, ale z karą punktową. W wyścigach .2, U23 i mistrzostwach nic nie zgłaszasz.', 'By 12:00 Polish time on the start day: 7 riders (8 in a Grand Tour) and up to 3 reserves. Without an entry the system fields your most valuable riders, but with a points penalty. In .2, U23 races and championships you enter nothing.'), '/zglos'],
+    [L('Pilnuj kasy i punktów', 'Watch your cash and points'), L('1 punkt = 1 C, a kasa przechodzi na kolejne sezony – budujesz dynastię na lata. Za każdego startującego kolarza płacisz startowe. Na minusie zgłaszasz mniej kolarzy, a po 2 miesiącach na minusie boss sprzedaje Twoich kolarzy. 5 priorytetów na sezon mnoży punkty drużyny w wybranych wyścigach.', '1 point = 1 C, and your cash carries over to the next seasons – you build a dynasty for years. You pay an entry fee for every rider who starts. In the red you enter fewer riders, and after 2 months in the red the boss auctions your riders. 5 priorities per season multiply your team points in chosen races.'), '/druzyna'],
+  ];
+  return html(strona(env, s, L('Jak grać', 'How to play'), `<section class="powitanie">${PROFIL}<p class="nadtytul">Peloton Dynasty</p><h1>${L('Jak grać w 5 krokach', 'How to play in 5 steps')}</h1></section>
+<ol class="kroki">${kroki.map(([t, o, h], i) => `<li><span class="nr">${i + 1}</span><div><h2>${t}</h2><p>${o}</p>${s ? `<a href="${h}">${L('Przejdź', 'Go')} →</a>` : ''}</div></li>`).join('')}</ol>
+<div class="komunikat info">${L('Koszulki liderów: żółta (lider), zielona (lider miesiąca), w grochy (najwięcej koszulek w wyścigach), biała (najwięcej punktów za 1 C). Powiadomienia o zgłoszeniach i przebiciach dostajesz na Discordzie.', 'Leader jerseys: yellow (leader), green (leader of the month), polka dots (most race jerseys), white (most points per 1 C). Entry reminders and outbid alerts come on Discord.')}</div>
+<p><a class="przycisk" href="${stronaGry(env)}regulamin.html" target="_blank" rel="noopener">${L('Pełny regulamin', 'Full rules')} ↗</a></p>`, { admin: jestAdminem(env, s) }));
 }
 async function apiZglos(req, env, s) {
   if (!s) return json({ blad: L('Zaloguj się.', 'Please log in.') }, 401);
@@ -842,6 +872,7 @@ async function obsluz(req, env, url) {
       switch (url.pathname) {
         case '/': return start(req, env, s);
         case '/druzyna': return druzyna(req, env, s);
+        case '/jak-grac': return jakGrac(env, s);
         case '/druzyna/stroj': return req.method === 'POST' ? druzynaStroj(req, env, s) : przekieruj('/druzyna');
         case '/api/stroje': return apiStroje(env);
         case '/admin/reset': return jestAdminem(env, s) && req.method === 'POST' ? adminReset(req, env, s) : przekieruj('/admin');

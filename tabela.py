@@ -5,16 +5,17 @@ from collections import defaultdict
 import gra
 from jezyk import T, przetlumacz_uwagi
 
-pkt = defaultdict(int)
-for r in gra.czytaj('stan/ksiega.csv'):
-    pkt[r['druzyna']] += int(float(r['punkty']))
+# każdy sezon liczy się od nowa (punkty i zwycięstwa); kasa przechodzi dalej
+SEZON = int(gra.liczba('sezon', 2027))
+pkt = defaultdict(int, gra.punkty_sezonu(SEZON))
 zw = defaultdict(lambda: defaultdict(int))
 for r in gra.czytaj('stan/zwyciestwa.csv'):
-    zw[r['druzyna']][r['klasa']] += 1
+    if gra.rok_wyscigu(r['wyscig']) in (SEZON, None):
+        zw[r['druzyna']][r['klasa']] += 1
 KLASY = ('wt', 'pro', '1', '2')
 kasa, sk = gra.kasa(), gra.sklady()
 kolejnosc = sorted(gra.gracze(), key=lambda d: (-pkt[d],) + tuple(-zw[d][k] for k in KLASY))
-linie = [T('**Peloton Dynasty – tabela**', '**Peloton Dynasty – standings**')]
+linie = [T(f'**Peloton Dynasty – tabela sezonu {SEZON}**', f'**Peloton Dynasty – {SEZON} season standings**')]
 for i, d in enumerate(kolejnosc, 1):
     wygr = sum(zw[d].values())
     linie.append(f'{i}. {d}: **{pkt[d]} {T("pkt", "pts")}** | {T("zwycięstwa", "wins")} {wygr} | {T("kasa", "cash")} {kasa.get(d, 0)} C | {T("kolarzy", "riders")} {len(sk.get(d, []))}')
