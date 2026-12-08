@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS uzytkownicy (
   discord_id TEXT PRIMARY KEY,
   nazwa TEXT NOT NULL,
   avatar TEXT,
+  login TEXT,
   utworzono TEXT NOT NULL,
   ostatnio TEXT NOT NULL
 );

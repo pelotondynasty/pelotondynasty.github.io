@@ -41,6 +41,7 @@ jobs:
           # nowe kolumny w istniejących tabelach (błąd "duplicate column" = kolumna już jest, to normalne)
           npx -y wrangler@4 d1 execute peloton --remote --command "ALTER TABLE zgloszenia_druzyn ADD COLUMN stroj TEXT" || echo "kolumna stroj już jest"
           npx -y wrangler@4 d1 execute peloton --remote --command "ALTER TABLE zgloszenia_druzyn ADD COLUMN stroj_sezon INTEGER" || echo "kolumna stroj_sezon już jest"
+          npx -y wrangler@4 d1 execute peloton --remote --command "ALTER TABLE uzytkownicy ADD COLUMN login TEXT" || echo "kolumna login już jest"
       - name: Biblioteka kopert dla przeglądarki
         run: |
           npm install --no-save --no-audit --no-fund tlock-js@0.9.0 buffer@6.0.3 esbuild@0.24.2

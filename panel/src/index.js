@@ -416,7 +416,7 @@ async function admin(req, env, s) {
     if (decyzja === 'odrzuc') await env.DB.prepare("UPDATE zgloszenia_druzyn SET status='odrzucona', powod=?, decyzja=? WHERE id=? AND status='oczekuje'").bind(powod || 'bez uzasadnienia', teraz(), id).run();
     return przekieruj('/admin');
   }
-  const wszystkie = (await env.DB.prepare('SELECT * FROM zgloszenia_druzyn ORDER BY id DESC LIMIT 300').all()).results || [];
+  const wszystkie = (await env.DB.prepare('SELECT z.*, u.login FROM zgloszenia_druzyn z LEFT JOIN uzytkownicy u ON u.discord_id = z.discord_id ORDER BY z.id DESC LIMIT 300').all()).results || [];
   const czeka = wszystkie.filter((z) => z.status === 'oczekuje');
   const zeStrojem = wszystkie.filter((z) => z.stroj && z.status !== 'odrzucona');
   const podobny = (z) => {
@@ -428,7 +428,7 @@ async function admin(req, env, s) {
   const karta = (z) => `<article class="zgloszenie">${stroj(z.stroj, z, 72)}
 <div class="opis"><strong>${E(z.nazwa)}</strong> <span class="skrot">${E(z.skrot)}</span><br>
 <span class="mal">${flaga(env, z.kraj)} ${E(KRAJ[z.kraj] || z.kraj)}${z.miasto ? ' · ' + E(z.miasto) : ''}${z.sponsor1 ? ' · ' + E([z.sponsor1, z.sponsor2].filter(Boolean).join(' – ')) : ''}</span><br>
-<span class="mal">Menadżer: ${E(z.menadzer)} · Discord ID <span class="mono">${E(z.discord_id)}</span> · ${E(z.utworzono.slice(0, 16).replace('T', ' '))}</span>${podobny(z)}</div>
+<span class="mal">Menadżer: ${E(z.menadzer)}${z.login ? ` · login Discord <strong class="mono">${E(z.login)}</strong>` : ''} · <a href="https://discord.com/users/${E(z.discord_id)}" target="_blank" rel="noopener">profil Discord ↗</a> · ID <span class="mono">${E(z.discord_id)}</span> · ${E(z.utworzono.slice(0, 16).replace('T', ' '))}</span>${podobny(z)}</div>
 ${z.status === 'oczekuje' ? `<form method="post" class="decyzja"><input type="hidden" name="id" value="${z.id}">
 <button class="przycisk maly" name="decyzja" value="przyjmij">Przyjmij</button>
 <input name="powod" placeholder="powód odrzucenia" maxlength="200"><button class="przycisk maly drugi" name="decyzja" value="odrzuc">Odrzuć</button></form>`
@@ -823,8 +823,8 @@ async function powrot(req, env) {
   const u = await (await fetch('https://discord.com/api/users/@me', { headers: { Authorization: 'Bearer ' + access_token } })).json();
   if (!u.id) return html(strona(env, null, L('Błąd logowania', 'Login error'), komunikat('blad', L('Nie udało się pobrać konta Discord.', 'Could not fetch your Discord account.'))), 502);
   const nazwa = u.global_name || u.username;
-  await env.DB.prepare(`INSERT INTO uzytkownicy (discord_id, nazwa, avatar, utworzono, ostatnio) VALUES (?,?,?,?,?)
-ON CONFLICT(discord_id) DO UPDATE SET nazwa=excluded.nazwa, avatar=excluded.avatar, ostatnio=excluded.ostatnio`).bind(u.id, nazwa, u.avatar || '', teraz(), teraz()).run();
+  await env.DB.prepare(`INSERT INTO uzytkownicy (discord_id, nazwa, avatar, login, utworzono, ostatnio) VALUES (?,?,?,?,?,?)
+ON CONFLICT(discord_id) DO UPDATE SET nazwa=excluded.nazwa, avatar=excluded.avatar, login=excluded.login, ostatnio=excluded.ostatnio`).bind(u.id, nazwa, u.avatar || '', u.username || '', teraz(), teraz()).run();
   try { // ślad logowania dla bossa (wiele kont): skrót IP i przeglądarki, bez surowych danych
     const ip = req.headers.get('CF-Connecting-IP') || '';
     if (ip) {
