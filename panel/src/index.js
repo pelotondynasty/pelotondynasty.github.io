@@ -10,6 +10,8 @@ import './pd-kit.js'; // kreator strojów: ustawia globalThis.PDKit
 import { L, mn, lokal, wybierzJezyk, wJezyku, jezyk, sciezka } from './i18n.js';
 import { otwartaRunda, stronaOfert, rundaKoperty, rundaDrand, czasDrand, warszawa, poPolsku } from './oferty.js';
 
+const DISCORD_URL = 'https://discord.gg/cK8tAH7U3e';
+
 const KRAJ = Object.fromEntries(KRAJE);
 const PDKit = globalThis.PDKit;
 const WZORY = { jednolita: 'Jednolita', pas: 'Pas poziomy', szarfa: 'Szarfa', pasy: 'Pasy pionowe', ramiona: 'Kolorowe ramiona' };
@@ -239,7 +241,7 @@ function strona(env, s, tytul, tresc, { admin = false } = {}) {
 <style>${CSS}</style></head><body>
 <header class="gora"><div class="w"><a class="logo" href="/">PELOTON<span>DYNASTY</span></a><nav>${nav}</nav>${przelacz}<button class="motyw" type="button" aria-label="${L('Jasny / ciemny motyw', 'Light / dark theme')}" title="${L('Jasny / ciemny motyw', 'Light / dark theme')}" onclick="var m=document.documentElement.dataset.motyw==='jasny'?'ciemny':'jasny';document.documentElement.dataset.motyw=m;try{localStorage.setItem('pd_motyw',m)}catch(e){}"><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>${kto}</div></header>
 <main class="w">${tresc}</main>
-<footer class="w stopka">Peloton Dynasty · ${L('gra menadżerska na prawdziwych wynikach', 'a cycling manager game on real race results')} · <a href="/jak-grac">${L('jak grać', 'how to play')}</a> · <a href="${stronaGry(env)}regulamin.html">${L('regulamin', 'rules')}</a> · <a href="${stronaGry(env)}palmares.html">palmares</a> · <a href="${stronaGry(env)}">${L('strona gry', 'game website')}</a></footer>
+<footer class="w stopka">Peloton Dynasty · ${L('gra menadżerska na prawdziwych wynikach', 'a cycling manager game on real race results')} · <a href="/jak-grac">${L('jak grać', 'how to play')}</a> · <a href="${stronaGry(env)}regulamin.html">${L('regulamin', 'rules')}</a> · <a href="${stronaGry(env)}palmares.html">palmares</a> · <a href="${stronaGry(env)}">${L('strona gry', 'game website')}</a> · <a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord</a></footer>
 </body></html>`;
 }
 // strona gry w języku panelu (angielska wersja jest w /en/)
@@ -277,6 +279,7 @@ async function start(req, env, s) {
   return html(strona(env, s, L('Start', 'Home'), `
 <section class="powitanie">${PROFIL}<p class="nadtytul">${L('Cześć', 'Hi')}, ${E(s.nazwa)}</p><h1>${L('Pulpit menadżera', 'Manager dashboard')}</h1></section>${koszulkiLiderow(env, dane)}
 <div class="kafle">${karta}
+<a class="kafel" href="${DISCORD_URL}" target="_blank" rel="noopener"><span class="etykieta">${L('Ogłoszenia i powiadomienia', 'Announcements and alerts')}</span><strong>${L('Dołącz na Discorda', 'Join our Discord')} ↗</strong><span class="mal">${L('Tam są terminy okien ofert, przypomnienia o zgłoszeniach i pingi, gdy ktoś Cię przebije.', 'Offer window dates, entry reminders and a ping when someone outbids you.')}</span></a>
 ${runda ? `<a class="kafel akcent" href="/oferty"><span class="etykieta">${L('Okno otwarte do', 'Window open until')} ${E(poPolsku(runda.termin))}</span><strong>${L('Oferty w ciemno', 'Sealed bids')} →</strong><span class="mal">${E(runda.nazwa)} – ${L('wybierz kolarzy i zapieczętuj oferty.', 'pick riders and seal your bids.')}</span></a>`
   : `<div class="kafel wkrotce"><span class="etykieta">${L('Okno zamknięte', 'Window closed')}</span><strong>${L('Oferty w ciemno', 'Sealed bids')}</strong><span class="mal">${L('Termin kolejnego okna poda boss.', 'The boss will announce the next window.')}</span></div>`}
 ${moja && (dane.licytacje || []).some((l) => l.uczestnicy.includes(moja.nazwa)) ? `<a class="kafel akcent" href="/licytacje"><span class="etykieta">${L('Bierzesz udział', 'You are bidding')}</span><strong>${L('Licytacje', 'Auctions')} →</strong><span class="mal">${(dane.licytacje || []).filter((l) => l.uczestnicy.includes(moja.nazwa)).length} ${L('licytacji z Twoim udziałem.', 'auctions with your team.')}</span></a>`
